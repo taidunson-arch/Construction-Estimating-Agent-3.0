@@ -1,23 +1,18 @@
-import { Card, CardContent } from '@/components/ui/card';
-import { AlertCircle } from 'lucide-react';
+import { Link } from "wouter";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gray-50">
-      <Card className="w-full max-w-md mx-4">
-        <CardContent className="pt-6">
-          <div className="flex mb-4 gap-2">
-            <AlertCircle className="h-8 w-8 text-red-500" />
-            <h1 className="text-2xl font-bold text-gray-900">
-              404 Page Not Found
-            </h1>
-          </div>
-
-          <p className="mt-4 text-sm text-gray-600">
-            Did you forget to add the page to the router?
-          </p>
-        </CardContent>
-      </Card>
+    <div className="flex min-h-[70dvh] items-center justify-center">
+      <div className="tick-corners relative w-full max-w-lg border border-card-border bg-card p-8 reveal">
+        <div className="label-caps">Sheet not in set</div>
+        <div className="mt-2 font-display text-[96px] font-black leading-none text-primary/15">404</div>
+        <h1 className="-mt-6 font-display text-2xl font-bold text-primary">This drawing was never issued.</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Check the drawing index on the left, or return to the command center.</p>
+        <div className="mt-6 grid grid-cols-3 border-t border-card-border pt-3 font-mono text-[10px] text-muted-foreground">
+          <span>REV —</span><span>SCALE N.T.S.</span><span className="text-right">STATUS VOID</span>
+        </div>
+        <Link href="/" className="mt-5 inline-block bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90" data-testid="link-404-home">Back to command center</Link>
+      </div>
     </div>
   );
 }

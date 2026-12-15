@@ -12,6 +12,7 @@ import MemoryPageView from '@/pages/memory';
 import RegulatoryPage from '@/pages/regulatory';
 import AuditPage from '@/pages/audit';
 import SettingsPage from '@/pages/settings';
+import ReadinessPage from '@/pages/readiness';
 import { Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false, staleTime: 10_000 } } });
@@ -28,6 +29,7 @@ function Router() {
           <Route path="/regulatory" component={RegulatoryPage} />
           <Route path="/audit" component={AuditPage} />
           <Route path="/settings" component={SettingsPage} />
+          <Route path="/readiness" component={ReadinessPage} />
           <Route component={NotFound} />
         </Switch>
       </RoutedErrorBoundary>

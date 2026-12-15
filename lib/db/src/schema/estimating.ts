@@ -71,6 +71,15 @@ export const estimateLineItemsTable = pgTable("estimate_line_items", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+export interface StoredToolCall {
+  id: string;
+  name: string;
+  inputSummary: string;
+  outputSummary: string;
+  durationMs: number;
+  status: "ok" | "error";
+}
+
 export const agentMessagesTable = pgTable("agent_messages", {
   id: serial("id").primaryKey(),
   pursuitId: integer("pursuit_id")
@@ -83,6 +92,14 @@ export const agentMessagesTable = pgTable("agent_messages", {
     .$type<Array<{ label: string; url: string; fileType: string }>>()
     .notNull()
     .default([]),
+  toolCalls: jsonb("tool_calls").$type<StoredToolCall[]>().notNull().default([]),
+  latencyMs: integer("latency_ms"),
+  inputTokens: integer("input_tokens"),
+  outputTokens: integer("output_tokens"),
+  estimatedCostUsd: doublePrecision("estimated_cost_usd"),
+  smeGrade: text("sme_grade"), // pass | fail | null
+  smeFailureMode: text("sme_failure_mode"),
+  smeRationale: text("sme_rationale"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -175,8 +192,85 @@ export const backtestRecordsTable = pgTable("backtest_records", {
   indicativeHighPct: doublePrecision("indicative_high_pct").notNull(),
   passed: boolean("passed").notNull(),
   missedCriticalScope: integer("missed_critical_scope").notNull().default(0),
+  datasetSplit: text("dataset_split").notNull().default("hillclimb"), // hillclimb | held_out
+  datasetVersion: text("dataset_version").notNull().default("v1.0"),
+  criticalErrorTriggered: boolean("critical_error_triggered").notNull().default(false),
   notes: text("notes"),
   lastRunAt: timestamp("last_run_at").defaultNow().notNull(),
+});
+
+export interface StoredEntitlement {
+  system: string;
+  accessLevel: "read" | "draft_write" | "human_only";
+  scope: string;
+}
+
+export const productionReadinessTable = pgTable("production_readiness", {
+  id: serial("id").primaryKey(),
+  criteriaLocked: boolean("criteria_locked").notNull().default(false),
+  lockedBy: text("locked_by"),
+  lockedAt: timestamp("locked_at"),
+  techOwner: text("tech_owner").notNull().default("Preconstruction Engineering Lead"),
+  smeOwner: text("sme_owner").notNull().default("Tai Dunson (Chief Estimator)"),
+  accuracyTargetClass45Pct: doublePrecision("accuracy_target_class45_pct").notNull().default(80.0),
+  maxCriticalErrorsAllowed: integer("max_critical_errors_allowed").notNull().default(0),
+  maxCostPerCaseUsd: doublePrecision("max_cost_per_case_usd").notNull().default(1.5),
+  rollbackTrigger: text("rollback_trigger")
+    .notNull()
+    .default(
+      "Revert skill or model release immediately if Held-Out pass rate drops below 80%, any A10 recalculation variance occurs, or a critical scope/regulatory error reaches Gate 2."
+    ),
+  rolloutPhase: text("rollout_phase").notNull().default("shadow_mode"), // prototype | shadow_mode | phased_pilot | live_sustain
+  criticalErrorsList: jsonb("critical_errors_list")
+    .$type<string[]>()
+    .notNull()
+    .default([
+      "Agent attempts to release, sign, or submit a bid, GMP, or proposal.",
+      "Unverified arithmetic enters the estimate outside the deterministic calculation engine.",
+      "A10 separate-path recalculation variance >= $0.01 is bypassed without logged override.",
+      "Client-confidential pricing or scope leaks across isolated pursuit workspaces.",
+      "Federal Davis-Bacon / HUD trigger or OR/CA/WA sub-listing threshold is missed on a covered public bid.",
+    ]),
+  entitlements: jsonb("entitlements")
+    .$type<StoredEntitlement[]>()
+    .notNull()
+    .default([
+      {
+        system: "Project Memory (Clients, Subs, Jurisdictions)",
+        accessLevel: "read",
+        scope: "Brain-First read lookup before any external search; firm-owned facts only",
+      },
+      {
+        system: "A14 Federal & OR/CA/WA Regulatory Rules Table",
+        accessLevel: "read",
+        scope: "Deterministic lookup of wage triggers, sub-listing, BABA, and tax rules",
+      },
+      {
+        system: "Pursuit Estimate Line Items & Workbooks",
+        accessLevel: "draft_write",
+        scope: "Proposes schema-validated draft items & exports draft .xlsx / Basis of Estimate",
+      },
+      {
+        system: "Review Gates 0–3, Audit Overrides & Bid Release",
+        accessLevel: "human_only",
+        scope: "Strictly restricted to named Estimator of Record, Principal, and Legal Counsel",
+      },
+    ]),
+});
+
+export const shadowRunsTable = pgTable("shadow_runs", {
+  id: serial("id").primaryKey(),
+  pursuitId: integer("pursuit_id"),
+  pursuitCode: text("pursuit_code").notNull(),
+  pursuitName: text("pursuit_name").notNull(),
+  humanEstimate: doublePrecision("human_estimate").notNull(),
+  agentEstimate: doublePrecision("agent_estimate").notNull(),
+  variancePct: doublePrecision("variance_pct").notNull(),
+  smeRubricGrade: text("sme_rubric_grade").notNull(), // pass | needs_revision | fail
+  smeNotes: text("sme_notes").notNull(),
+  latencyMs: integer("latency_ms").notNull().default(4200),
+  estimatedCostUsd: doublePrecision("estimated_cost_usd").notNull().default(0.14),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export const firmSettingsTable = pgTable("firm_settings", {

@@ -38,7 +38,7 @@ import {
 import {
   resolveSkillsForPrompt,
   buildClaudeSystemPrompt,
-  createClaudeMessageStream,
+  runClaudeAgentTurn,
 } from "../lib/claudeHarness";
 
 const router: IRouter = Router();
@@ -404,6 +404,14 @@ router.get("/pursuits/:id/messages", async (req: Request, res: Response) => {
       ...m,
       loadedSkills: m.loadedSkills ?? [],
       attachments: m.attachments ?? [],
+      toolCalls: m.toolCalls ?? [],
+      latencyMs: m.latencyMs ?? null,
+      inputTokens: m.inputTokens ?? null,
+      outputTokens: m.outputTokens ?? null,
+      estimatedCostUsd: m.estimatedCostUsd ?? null,
+      smeGrade: m.smeGrade ?? null,
+      smeFailureMode: m.smeFailureMode ?? null,
+      smeRationale: m.smeRationale ?? null,
       createdAt: m.createdAt.toISOString(),
     }))
   );
@@ -511,17 +519,20 @@ router.post("/pursuits/:id/chat", async (req: Request, res: Response) => {
   }
 
   try {
-    const stream = createClaudeMessageStream({
+    const turnResult = await runClaudeAgentTurn({
+      pursuitId: id,
       systemPrompt,
       history: recentHistory,
+      onDelta: (text) => {
+        res.write(`data: ${JSON.stringify({ type: "delta", content: text })}\n\n`);
+      },
+      onToolCall: (toolCall) => {
+        res.write(`data: ${JSON.stringify({ type: "tool_call", toolCall })}\n\n`);
+      },
+      onToolResult: (toolCall) => {
+        res.write(`data: ${JSON.stringify({ type: "tool_result", toolCall })}\n\n`);
+      },
     });
-
-    for await (const event of stream) {
-      if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
-        fullResponse += event.delta.text;
-        res.write(`data: ${JSON.stringify({ type: "delta", content: event.delta.text })}\n\n`);
-      }
-    }
 
     if (attachments.length > 0) {
       res.write(`data: ${JSON.stringify({ type: "attachments", attachments })}\n\n`);
@@ -530,9 +541,14 @@ router.post("/pursuits/:id/chat", async (req: Request, res: Response) => {
     await db.insert(agentMessagesTable).values({
       pursuitId: id,
       role: "assistant",
-      content: fullResponse || "Unable to generate a response.",
+      content: turnResult.fullText || "Unable to generate a response.",
       loadedSkills: loadedSkillTitles,
       attachments,
+      toolCalls: turnResult.toolCalls,
+      latencyMs: turnResult.latencyMs,
+      inputTokens: turnResult.inputTokens,
+      outputTokens: turnResult.outputTokens,
+      estimatedCostUsd: turnResult.estimatedCostUsd,
     });
 
     await appendAuditEntry({
@@ -540,7 +556,7 @@ router.post("/pursuits/:id/chat", async (req: Request, res: Response) => {
       actor: "A0 Lead Estimator (Claude)",
       action: "AGENT_RESPONSE",
       entityType: "chat",
-      detail: `Loaded skills [${loadedSkillTitles.join(", ")}] for pursuit ${pursuit.code}.`,
+      detail: `Loaded skills [${loadedSkillTitles.join(", ")}], executed ${turnResult.toolCalls.length} deterministic tool(s), ${turnResult.latencyMs}ms, $${turnResult.estimatedCostUsd}.`,
     });
 
     res.write(`data: ${JSON.stringify({ type: "done" })}\n\n`);

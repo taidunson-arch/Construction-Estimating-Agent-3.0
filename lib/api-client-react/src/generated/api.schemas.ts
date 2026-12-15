@@ -274,12 +274,40 @@ export interface PursuitUpdate {
   laborMode?: PursuitUpdateLaborMode;
 }
 
+export type AgentToolCallStatus = typeof AgentToolCallStatus[keyof typeof AgentToolCallStatus];
+
+
+export const AgentToolCallStatus = {
+  ok: 'ok',
+  error: 'error',
+} as const;
+
+export interface AgentToolCall {
+  id: string;
+  name: string;
+  inputSummary: string;
+  outputSummary: string;
+  durationMs: number;
+  status: AgentToolCallStatus;
+}
+
 export type AgentMessageRole = typeof AgentMessageRole[keyof typeof AgentMessageRole];
 
 
 export const AgentMessageRole = {
   user: 'user',
   assistant: 'assistant',
+} as const;
+
+/**
+ * @nullable
+ */
+export type AgentMessageSmeGrade = typeof AgentMessageSmeGrade[keyof typeof AgentMessageSmeGrade] | null;
+
+
+export const AgentMessageSmeGrade = {
+  pass: 'pass',
+  fail: 'fail',
 } as const;
 
 export interface ChatAttachment {
@@ -295,7 +323,41 @@ export interface AgentMessage {
   content: string;
   loadedSkills: string[];
   attachments: ChatAttachment[];
+  toolCalls: AgentToolCall[];
+  /** @nullable */
+  latencyMs?: number | null;
+  /** @nullable */
+  inputTokens?: number | null;
+  /** @nullable */
+  outputTokens?: number | null;
+  /** @nullable */
+  estimatedCostUsd?: number | null;
+  /** @nullable */
+  smeGrade?: AgentMessageSmeGrade;
+  /** @nullable */
+  smeFailureMode?: string | null;
+  /** @nullable */
+  smeRationale?: string | null;
   createdAt: string;
+}
+
+export type SmeReviewInputGrade = typeof SmeReviewInputGrade[keyof typeof SmeReviewInputGrade];
+
+
+export const SmeReviewInputGrade = {
+  pass: 'pass',
+  fail: 'fail',
+} as const;
+
+export interface SmeReviewInput {
+  grade: SmeReviewInputGrade;
+  /** @minLength 1 */
+  reviewerName: string;
+  /** @nullable */
+  failureMode?: string | null;
+  /** @minLength 3 */
+  rationale: string;
+  promoteToEval?: boolean;
 }
 
 export interface AgentChatInput {
@@ -696,6 +758,14 @@ export interface AuditLogResponse {
   entries: AuditLogEntry[];
 }
 
+export type BacktestRecordDatasetSplit = typeof BacktestRecordDatasetSplit[keyof typeof BacktestRecordDatasetSplit];
+
+
+export const BacktestRecordDatasetSplit = {
+  hillclimb: 'hillclimb',
+  held_out: 'held_out',
+} as const;
+
 export interface BacktestRecord {
   id: number;
   projectName: string;
@@ -709,6 +779,9 @@ export interface BacktestRecord {
   indicativeHighPct: number;
   passed: boolean;
   missedCriticalScope: number;
+  datasetSplit: BacktestRecordDatasetSplit;
+  datasetVersion: string;
+  criticalErrorTriggered: boolean;
   /** @nullable */
   notes?: string | null;
   lastRunAt: string;
@@ -718,9 +791,154 @@ export interface BacktestSuiteSummary {
   totalProjects: number;
   passedCount: number;
   passRatePct: number;
+  hillclimbPassRatePct: number;
+  heldOutPassRatePct: number;
+  datasetVersion: string;
   meetsPassCriterion: boolean;
   lastRunAt: string;
   records: BacktestRecord[];
+}
+
+export interface FailureCluster {
+  failureMode: string;
+  count: number;
+  sampleRationales: string[];
+}
+
+export interface HillclimbSummary {
+  totalReviewed: number;
+  passCount: number;
+  failCount: number;
+  clusters: FailureCluster[];
+  avgLatencyMs: number;
+  avgCostPerTurnUsd: number;
+}
+
+export interface HillclimbAnalyzeInput {
+  /** @nullable */
+  failureMode?: string | null;
+}
+
+export interface ProposedSkillPatch {
+  failureMode: string;
+  targetSkillSlug: string;
+  rootCause: string;
+  proposedRule: string;
+  backtestReminder: string;
+}
+
+export type ShadowRunSmeRubricGrade = typeof ShadowRunSmeRubricGrade[keyof typeof ShadowRunSmeRubricGrade];
+
+
+export const ShadowRunSmeRubricGrade = {
+  pass: 'pass',
+  needs_revision: 'needs_revision',
+  fail: 'fail',
+} as const;
+
+export interface ShadowRun {
+  id: number;
+  /** @nullable */
+  pursuitId: number | null;
+  pursuitCode: string;
+  pursuitName: string;
+  humanEstimate: number;
+  agentEstimate: number;
+  variancePct: number;
+  smeRubricGrade: ShadowRunSmeRubricGrade;
+  smeNotes: string;
+  latencyMs: number;
+  estimatedCostUsd: number;
+  createdAt: string;
+}
+
+export type ShadowRunInputSmeRubricGrade = typeof ShadowRunInputSmeRubricGrade[keyof typeof ShadowRunInputSmeRubricGrade];
+
+
+export const ShadowRunInputSmeRubricGrade = {
+  pass: 'pass',
+  needs_revision: 'needs_revision',
+  fail: 'fail',
+} as const;
+
+export interface ShadowRunInput {
+  /** @nullable */
+  pursuitId?: number | null;
+  pursuitCode: string;
+  pursuitName: string;
+  humanEstimate: number;
+  agentEstimate: number;
+  smeRubricGrade: ShadowRunInputSmeRubricGrade;
+  smeNotes: string;
+}
+
+export type EntitlementItemAccessLevel = typeof EntitlementItemAccessLevel[keyof typeof EntitlementItemAccessLevel];
+
+
+export const EntitlementItemAccessLevel = {
+  read: 'read',
+  draft_write: 'draft_write',
+  human_only: 'human_only',
+} as const;
+
+export interface EntitlementItem {
+  system: string;
+  accessLevel: EntitlementItemAccessLevel;
+  scope: string;
+}
+
+export type ProductionReadinessRolloutPhase = typeof ProductionReadinessRolloutPhase[keyof typeof ProductionReadinessRolloutPhase];
+
+
+export const ProductionReadinessRolloutPhase = {
+  prototype: 'prototype',
+  shadow_mode: 'shadow_mode',
+  phased_pilot: 'phased_pilot',
+  live_sustain: 'live_sustain',
+} as const;
+
+export interface ProductionReadiness {
+  id: number;
+  criteriaLocked: boolean;
+  /** @nullable */
+  lockedBy: string | null;
+  /** @nullable */
+  lockedAt: string | null;
+  techOwner: string;
+  smeOwner: string;
+  accuracyTargetClass45Pct: number;
+  maxCriticalErrorsAllowed: number;
+  maxCostPerCaseUsd: number;
+  rollbackTrigger: string;
+  rolloutPhase: ProductionReadinessRolloutPhase;
+  criticalErrorsList: string[];
+  entitlements: EntitlementItem[];
+  shadowRuns: ShadowRun[];
+  shadowPassRatePct: number;
+  goLiveReady: boolean;
+}
+
+export type AcceptanceCriteriaUpdateRolloutPhase = typeof AcceptanceCriteriaUpdateRolloutPhase[keyof typeof AcceptanceCriteriaUpdateRolloutPhase];
+
+
+export const AcceptanceCriteriaUpdateRolloutPhase = {
+  prototype: 'prototype',
+  shadow_mode: 'shadow_mode',
+  phased_pilot: 'phased_pilot',
+  live_sustain: 'live_sustain',
+} as const;
+
+export interface AcceptanceCriteriaUpdate {
+  criteriaLocked?: boolean;
+  /** @nullable */
+  lockedBy?: string | null;
+  techOwner?: string;
+  smeOwner?: string;
+  accuracyTargetClass45Pct?: number;
+  maxCriticalErrorsAllowed?: number;
+  maxCostPerCaseUsd?: number;
+  rollbackTrigger?: string;
+  rolloutPhase?: AcceptanceCriteriaUpdateRolloutPhase;
 }
 
 export type FirmSettingsDefaultProfile = typeof FirmSettingsDefaultProfile[keyof typeof FirmSettingsDefaultProfile];

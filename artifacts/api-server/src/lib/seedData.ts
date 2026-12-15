@@ -1,4 +1,4 @@
-import { count } from "drizzle-orm";
+import { count, eq } from "drizzle-orm";
 import {
   db,
   pursuitsTable,
@@ -10,6 +10,8 @@ import {
   memoryPagesTable,
   backtestRecordsTable,
   firmSettingsTable,
+  productionReadinessTable,
+  shadowRunsTable,
 } from "@workspace/db";
 import {
   computeFullEstimate,
@@ -869,6 +871,69 @@ export async function ensureSeedData(): Promise<void> {
           detail: `Created isolated workspace ${inserted.code} with ${insertedItems.length} parametric items; A10 separate-path variance $0.00.`,
         });
       }
+    }
+
+    // 6. Ensure Held-Out split on 2 back-test records (Anthropic FDE Step 07)
+    const heldOutExisting = await db
+      .select()
+      .from(backtestRecordsTable)
+      .where(eq(backtestRecordsTable.datasetSplit, "held_out"));
+    if (heldOutExisting.length === 0) {
+      await db
+        .update(backtestRecordsTable)
+        .set({ datasetSplit: "held_out" })
+        .where(eq(backtestRecordsTable.projectName, "Portland Hawthorne Transit Hub (OR)"));
+      await db
+        .update(backtestRecordsTable)
+        .set({ datasetSplit: "held_out" })
+        .where(eq(backtestRecordsTable.projectName, "Fresno Civic Corridor Rehab (CA)"));
+    }
+
+    // 7. Production Readiness & Acceptance Criteria (Anthropic FDE Phase 2 Step 05 & Phase 3 Step 10)
+    const [{ value: readinessCount }] = await db
+      .select({ value: count() })
+      .from(productionReadinessTable);
+    if (readinessCount === 0) {
+      await db.insert(productionReadinessTable).values({
+        criteriaLocked: true,
+        lockedBy: "Tai Dunson",
+        lockedAt: new Date(),
+        rolloutPhase: "shadow_mode",
+      });
+    }
+
+    const [{ value: shadowCount }] = await db
+      .select({ value: count() })
+      .from(shadowRunsTable);
+    if (shadowCount === 0) {
+      await db.insert(shadowRunsTable).values([
+        {
+          pursuitId: 1,
+          pursuitCode: "PRS-2026-014",
+          pursuitName: "Pearl District 1928 Warehouse Adaptive Reuse",
+          humanEstimate: 21450000,
+          agentEstimate: 22310000,
+          variancePct: 4.0,
+          smeRubricGrade: "pass",
+          smeNotes:
+            "Agent diarized window sash rot & lead paint allowance accurately; circular CAT + bond matched human workbook to the dollar.",
+          latencyMs: 3920,
+          estimatedCostUsd: 0.15,
+        },
+        {
+          pursuitId: 2,
+          pursuitCode: "PRS-2026-015",
+          pursuitName: "Capitol Hill 5-Over-1 Mixed-Use Podium",
+          humanEstimate: 37800000,
+          agentEstimate: 39480000,
+          variancePct: 4.4,
+          smeRubricGrade: "pass",
+          smeNotes:
+            "Flagged WA RCW 39.30.060 sub-listing and 15% apprenticeship automatically; tiered bond solver converged in 4 iterations.",
+          latencyMs: 4480,
+          estimatedCostUsd: 0.18,
+        },
+      ]);
     }
   } catch (err) {
     logger.error({ err }, "Failed to ensure seed data");

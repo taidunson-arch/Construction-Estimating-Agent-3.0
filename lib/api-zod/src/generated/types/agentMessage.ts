@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { AgentMessageRole } from './agentMessageRole';
+import type { AgentMessageSmeGrade } from './agentMessageSmeGrade';
+import type { AgentToolCall } from './agentToolCall';
 import type { ChatAttachment } from './chatAttachment';
 
 export interface AgentMessage {
@@ -15,5 +17,20 @@ export interface AgentMessage {
   content: string;
   loadedSkills: string[];
   attachments: ChatAttachment[];
+  toolCalls: AgentToolCall[];
+  /** @nullable */
+  latencyMs?: number | null;
+  /** @nullable */
+  inputTokens?: number | null;
+  /** @nullable */
+  outputTokens?: number | null;
+  /** @nullable */
+  estimatedCostUsd?: number | null;
+  /** @nullable */
+  smeGrade?: AgentMessageSmeGrade;
+  /** @nullable */
+  smeFailureMode?: string | null;
+  /** @nullable */
+  smeRationale?: string | null;
   createdAt: string;
 }

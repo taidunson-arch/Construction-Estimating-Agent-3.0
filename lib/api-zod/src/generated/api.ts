@@ -264,13 +264,28 @@ export const ListPursuitMessagesResponseItem = zod.object({
   "url": zod.string(),
   "fileType": zod.string()
 })),
+  "toolCalls": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "inputSummary": zod.string(),
+  "outputSummary": zod.string(),
+  "durationMs": zod.int(),
+  "status": zod.enum(['ok', 'error'])
+})),
+  "latencyMs": zod.int().nullish(),
+  "inputTokens": zod.int().nullish(),
+  "outputTokens": zod.int().nullish(),
+  "estimatedCostUsd": zod.number().nullish(),
+  "smeGrade": zod.union([zod.literal('pass'),zod.literal('fail'),zod.literal(null)]).nullish(),
+  "smeFailureMode": zod.string().nullish(),
+  "smeRationale": zod.string().nullish(),
   "createdAt": zod.string()
 })
 export const ListPursuitMessagesResponse = zod.array(ListPursuitMessagesResponseItem)
 
 
 /**
- * @summary Stream a Claude estimating agent response (SSE)
+ * @summary Stream a Claude estimating agent response with tool-use traces (SSE)
  */
 export const SendPursuitChatMessageParams = zod.object({
   "id": zod.coerce.number().int()
@@ -286,6 +301,58 @@ export const SendPursuitChatMessageBody = zod.object({
 })
 
 export const SendPursuitChatMessageResponse = zod.unknown()
+
+
+/**
+ * @summary Submit SME trace review (pass/fail, failure cluster, rationale) and optionally promote to Golden Eval Set
+ */
+export const ReviewAgentMessageParams = zod.object({
+  "id": zod.coerce.number().int(),
+  "messageId": zod.coerce.number().int()
+})
+
+export const reviewAgentMessageBodyReviewerNameMin = 1;
+
+export const reviewAgentMessageBodyRationaleMin = 3;
+
+
+
+export const ReviewAgentMessageBody = zod.object({
+  "grade": zod.enum(['pass', 'fail']),
+  "reviewerName": zod.string().min(reviewAgentMessageBodyReviewerNameMin),
+  "failureMode": zod.string().nullish(),
+  "rationale": zod.string().min(reviewAgentMessageBodyRationaleMin),
+  "promoteToEval": zod.boolean().optional()
+})
+
+export const ReviewAgentMessageResponse = zod.object({
+  "id": zod.int(),
+  "pursuitId": zod.int(),
+  "role": zod.enum(['user', 'assistant']),
+  "content": zod.string(),
+  "loadedSkills": zod.array(zod.string()),
+  "attachments": zod.array(zod.object({
+  "label": zod.string(),
+  "url": zod.string(),
+  "fileType": zod.string()
+})),
+  "toolCalls": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "inputSummary": zod.string(),
+  "outputSummary": zod.string(),
+  "durationMs": zod.int(),
+  "status": zod.enum(['ok', 'error'])
+})),
+  "latencyMs": zod.int().nullish(),
+  "inputTokens": zod.int().nullish(),
+  "outputTokens": zod.int().nullish(),
+  "estimatedCostUsd": zod.number().nullish(),
+  "smeGrade": zod.union([zod.literal('pass'),zod.literal('fail'),zod.literal(null)]).nullish(),
+  "smeFailureMode": zod.string().nullish(),
+  "smeRationale": zod.string().nullish(),
+  "createdAt": zod.string()
+})
 
 
 /**
@@ -1086,6 +1153,9 @@ export const ListBacktestsResponse = zod.object({
   "totalProjects": zod.int(),
   "passedCount": zod.int(),
   "passRatePct": zod.number(),
+  "hillclimbPassRatePct": zod.number(),
+  "heldOutPassRatePct": zod.number(),
+  "datasetVersion": zod.string(),
   "meetsPassCriterion": zod.boolean(),
   "lastRunAt": zod.string(),
   "records": zod.array(zod.object({
@@ -1101,6 +1171,9 @@ export const ListBacktestsResponse = zod.object({
   "indicativeHighPct": zod.number(),
   "passed": zod.boolean(),
   "missedCriticalScope": zod.int(),
+  "datasetSplit": zod.enum(['hillclimb', 'held_out']),
+  "datasetVersion": zod.string(),
+  "criticalErrorTriggered": zod.boolean(),
   "notes": zod.string().nullish(),
   "lastRunAt": zod.string()
 }))
@@ -1108,12 +1181,15 @@ export const ListBacktestsResponse = zod.object({
 
 
 /**
- * @summary Re-run deterministic back-test suite against historical bids
+ * @summary Re-run deterministic back-test suite against historical bids (hillclimb + held-out)
  */
 export const RunBacktestSuiteResponse = zod.object({
   "totalProjects": zod.int(),
   "passedCount": zod.int(),
   "passRatePct": zod.number(),
+  "hillclimbPassRatePct": zod.number(),
+  "heldOutPassRatePct": zod.number(),
+  "datasetVersion": zod.string(),
   "meetsPassCriterion": zod.boolean(),
   "lastRunAt": zod.string(),
   "records": zod.array(zod.object({
@@ -1129,9 +1205,166 @@ export const RunBacktestSuiteResponse = zod.object({
   "indicativeHighPct": zod.number(),
   "passed": zod.boolean(),
   "missedCriticalScope": zod.int(),
+  "datasetSplit": zod.enum(['hillclimb', 'held_out']),
+  "datasetVersion": zod.string(),
+  "criticalErrorTriggered": zod.boolean(),
   "notes": zod.string().nullish(),
   "lastRunAt": zod.string()
 }))
+})
+
+
+/**
+ * @summary Get SME trace review failure clusters and hillclimbing history
+ */
+export const GetHillclimbSummaryResponse = zod.object({
+  "totalReviewed": zod.int(),
+  "passCount": zod.int(),
+  "failCount": zod.int(),
+  "clusters": zod.array(zod.object({
+  "failureMode": zod.string(),
+  "count": zod.int(),
+  "sampleRationales": zod.array(zod.string())
+})),
+  "avgLatencyMs": zod.number(),
+  "avgCostPerTurnUsd": zod.number()
+})
+
+
+/**
+ * @summary Use Claude to cluster SME failures and propose a targeted Fat Skill rule patch
+ */
+export const AnalyzeFailureClustersBody = zod.object({
+  "failureMode": zod.string().nullish()
+})
+
+export const AnalyzeFailureClustersResponse = zod.object({
+  "failureMode": zod.string(),
+  "targetSkillSlug": zod.string(),
+  "rootCause": zod.string(),
+  "proposedRule": zod.string(),
+  "backtestReminder": zod.string()
+})
+
+
+/**
+ * @summary Get Acceptance Criteria, Entitlements Matrix, Rollback Triggers, and Production Shadow Mode runs
+ */
+export const GetProductionReadinessResponse = zod.object({
+  "id": zod.int(),
+  "criteriaLocked": zod.boolean(),
+  "lockedBy": zod.string().nullable(),
+  "lockedAt": zod.string().nullable(),
+  "techOwner": zod.string(),
+  "smeOwner": zod.string(),
+  "accuracyTargetClass45Pct": zod.number(),
+  "maxCriticalErrorsAllowed": zod.int(),
+  "maxCostPerCaseUsd": zod.number(),
+  "rollbackTrigger": zod.string(),
+  "rolloutPhase": zod.enum(['prototype', 'shadow_mode', 'phased_pilot', 'live_sustain']),
+  "criticalErrorsList": zod.array(zod.string()),
+  "entitlements": zod.array(zod.object({
+  "system": zod.string(),
+  "accessLevel": zod.enum(['read', 'draft_write', 'human_only']),
+  "scope": zod.string()
+})),
+  "shadowRuns": zod.array(zod.object({
+  "id": zod.int(),
+  "pursuitId": zod.int().nullable(),
+  "pursuitCode": zod.string(),
+  "pursuitName": zod.string(),
+  "humanEstimate": zod.number(),
+  "agentEstimate": zod.number(),
+  "variancePct": zod.number(),
+  "smeRubricGrade": zod.enum(['pass', 'needs_revision', 'fail']),
+  "smeNotes": zod.string(),
+  "latencyMs": zod.int(),
+  "estimatedCostUsd": zod.number(),
+  "createdAt": zod.string()
+})),
+  "shadowPassRatePct": zod.number(),
+  "goLiveReady": zod.boolean()
+})
+
+
+/**
+ * @summary Update and lock or unlock Acceptance Criteria and named owners
+ */
+export const UpdateAcceptanceCriteriaBody = zod.object({
+  "criteriaLocked": zod.boolean().optional(),
+  "lockedBy": zod.string().nullish(),
+  "techOwner": zod.string().optional(),
+  "smeOwner": zod.string().optional(),
+  "accuracyTargetClass45Pct": zod.number().optional(),
+  "maxCriticalErrorsAllowed": zod.int().optional(),
+  "maxCostPerCaseUsd": zod.number().optional(),
+  "rollbackTrigger": zod.string().optional(),
+  "rolloutPhase": zod.enum(['prototype', 'shadow_mode', 'phased_pilot', 'live_sustain']).optional()
+})
+
+export const UpdateAcceptanceCriteriaResponse = zod.object({
+  "id": zod.int(),
+  "criteriaLocked": zod.boolean(),
+  "lockedBy": zod.string().nullable(),
+  "lockedAt": zod.string().nullable(),
+  "techOwner": zod.string(),
+  "smeOwner": zod.string(),
+  "accuracyTargetClass45Pct": zod.number(),
+  "maxCriticalErrorsAllowed": zod.int(),
+  "maxCostPerCaseUsd": zod.number(),
+  "rollbackTrigger": zod.string(),
+  "rolloutPhase": zod.enum(['prototype', 'shadow_mode', 'phased_pilot', 'live_sustain']),
+  "criticalErrorsList": zod.array(zod.string()),
+  "entitlements": zod.array(zod.object({
+  "system": zod.string(),
+  "accessLevel": zod.enum(['read', 'draft_write', 'human_only']),
+  "scope": zod.string()
+})),
+  "shadowRuns": zod.array(zod.object({
+  "id": zod.int(),
+  "pursuitId": zod.int().nullable(),
+  "pursuitCode": zod.string(),
+  "pursuitName": zod.string(),
+  "humanEstimate": zod.number(),
+  "agentEstimate": zod.number(),
+  "variancePct": zod.number(),
+  "smeRubricGrade": zod.enum(['pass', 'needs_revision', 'fail']),
+  "smeNotes": zod.string(),
+  "latencyMs": zod.int(),
+  "estimatedCostUsd": zod.number(),
+  "createdAt": zod.string()
+})),
+  "shadowPassRatePct": zod.number(),
+  "goLiveReady": zod.boolean()
+})
+
+
+/**
+ * @summary Record a live Production Shadow Mode comparison between Agent and Human Estimator
+ */
+export const CreateShadowRunBody = zod.object({
+  "pursuitId": zod.int().nullish(),
+  "pursuitCode": zod.string(),
+  "pursuitName": zod.string(),
+  "humanEstimate": zod.number(),
+  "agentEstimate": zod.number(),
+  "smeRubricGrade": zod.enum(['pass', 'needs_revision', 'fail']),
+  "smeNotes": zod.string()
+})
+
+export const CreateShadowRunResponse = zod.object({
+  "id": zod.int(),
+  "pursuitId": zod.int().nullable(),
+  "pursuitCode": zod.string(),
+  "pursuitName": zod.string(),
+  "humanEstimate": zod.number(),
+  "agentEstimate": zod.number(),
+  "variancePct": zod.number(),
+  "smeRubricGrade": zod.enum(['pass', 'needs_revision', 'fail']),
+  "smeNotes": zod.string(),
+  "latencyMs": zod.int(),
+  "estimatedCostUsd": zod.number(),
+  "createdAt": zod.string()
 })
 
 

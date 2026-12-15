@@ -28,6 +28,8 @@ tags:
     description: Federal and OR/CA/WA regulatory rules engine
   - name: backtests
     description: Validation back-tests and learning loop
+  - name: readiness
+    description: Acceptance criteria, production shadow mode, and SME hillclimbing
   - name: settings
     description: Firm defaults and sign-off matrix configuration
 
@@ -185,7 +187,7 @@ paths:
     post:
       operationId: sendPursuitChatMessage
       tags: [pursuits]
-      summary: Stream a Claude estimating agent response (SSE)
+      summary: Stream a Claude estimating agent response with tool-use traces (SSE)
       parameters:
         - name: id
           in: path
@@ -200,9 +202,39 @@ paths:
               $ref: "#/components/schemas/AgentChatInput"
       responses:
         "200":
-          description: SSE stream of agent chunks
+          description: SSE stream of agent chunks and tool calls
           content:
             text/event-stream: {}
+
+  /pursuits/{id}/messages/{messageId}/review:
+    post:
+      operationId: reviewAgentMessage
+      tags: [readiness]
+      summary: Submit SME trace review (pass/fail, failure cluster, rationale) and optionally promote to Golden Eval Set
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: messageId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SmeReviewInput"
+      responses:
+        "200":
+          description: Updated agent message with SME review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentMessage"
 
   /pursuits/{id}/estimate:
     get:
@@ -669,7 +701,7 @@ paths:
     post:
       operationId: runBacktestSuite
       tags: [backtests]
-      summary: Re-run deterministic back-test suite against historical bids
+      summary: Re-run deterministic back-test suite against historical bids (hillclimb + held-out)
       responses:
         "200":
           description: Updated back-test suite summary
@@ -677,6 +709,89 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/BacktestSuiteSummary"
+
+  /evals/hillclimb:
+    get:
+      operationId: getHillclimbSummary
+      tags: [readiness]
+      summary: Get SME trace review failure clusters and hillclimbing history
+      responses:
+        "200":
+          description: Hillclimb summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HillclimbSummary"
+
+  /evals/hillclimb/analyze:
+    post:
+      operationId: analyzeFailureClusters
+      tags: [readiness]
+      summary: Use Claude to cluster SME failures and propose a targeted Fat Skill rule patch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HillclimbAnalyzeInput"
+      responses:
+        "200":
+          description: Proposed skill patch
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProposedSkillPatch"
+
+  /readiness:
+    get:
+      operationId: getProductionReadiness
+      tags: [readiness]
+      summary: Get Acceptance Criteria, Entitlements Matrix, Rollback Triggers, and Production Shadow Mode runs
+      responses:
+        "200":
+          description: Production readiness state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductionReadiness"
+
+  /readiness/criteria:
+    patch:
+      operationId: updateAcceptanceCriteria
+      tags: [readiness]
+      summary: Update and lock or unlock Acceptance Criteria and named owners
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcceptanceCriteriaUpdate"
+      responses:
+        "200":
+          description: Updated production readiness state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductionReadiness"
+
+  /readiness/shadow-runs:
+    post:
+      operationId: createShadowRun
+      tags: [readiness]
+      summary: Record a live Production Shadow Mode comparison between Agent and Human Estimator
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShadowRunInput"
+      responses:
+        "201":
+          description: Created shadow run
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShadowRun"
 
   /settings:
     get:
@@ -947,9 +1062,35 @@ components:
           type: string
           enum: [open_shop, prevailing_wage, both]
 
+    AgentToolCall:
+      type: object
+      required: [id, name, inputSummary, outputSummary, durationMs, status]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        inputSummary:
+          type: string
+        outputSummary:
+          type: string
+        durationMs:
+          type: integer
+        status:
+          type: string
+          enum: [ok, error]
+
     AgentMessage:
       type: object
-      required: [id, pursuitId, role, content, loadedSkills, attachments, createdAt]
+      required:
+        - id
+        - pursuitId
+        - role
+        - content
+        - loadedSkills
+        - attachments
+        - toolCalls
+        - createdAt
       properties:
         id:
           type: integer
@@ -968,8 +1109,45 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ChatAttachment"
+        toolCalls:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentToolCall"
+        latencyMs:
+          type: ["integer", "null"]
+        inputTokens:
+          type: ["integer", "null"]
+        outputTokens:
+          type: ["integer", "null"]
+        estimatedCostUsd:
+          type: ["number", "null"]
+        smeGrade:
+          type: ["string", "null"]
+          enum: [pass, fail, null]
+        smeFailureMode:
+          type: ["string", "null"]
+        smeRationale:
+          type: ["string", "null"]
         createdAt:
           type: string
+
+    SmeReviewInput:
+      type: object
+      required: [grade, reviewerName, rationale]
+      properties:
+        grade:
+          type: string
+          enum: [pass, fail]
+        reviewerName:
+          type: string
+          minLength: 1
+        failureMode:
+          type: ["string", "null"]
+        rationale:
+          type: string
+          minLength: 3
+        promoteToEval:
+          type: boolean
 
     ChatAttachment:
       type: object
@@ -1703,6 +1881,9 @@ components:
         - indicativeHighPct
         - passed
         - missedCriticalScope
+        - datasetSplit
+        - datasetVersion
+        - criticalErrorTriggered
         - lastRunAt
       properties:
         id:
@@ -1729,6 +1910,13 @@ components:
           type: boolean
         missedCriticalScope:
           type: integer
+        datasetSplit:
+          type: string
+          enum: [hillclimb, held_out]
+        datasetVersion:
+          type: string
+        criticalErrorTriggered:
+          type: boolean
         notes:
           type: ["string", "null"]
         lastRunAt:
@@ -1740,6 +1928,9 @@ components:
         - totalProjects
         - passedCount
         - passRatePct
+        - hillclimbPassRatePct
+        - heldOutPassRatePct
+        - datasetVersion
         - meetsPassCriterion
         - lastRunAt
         - records
@@ -1750,6 +1941,12 @@ components:
           type: integer
         passRatePct:
           type: number
+        hillclimbPassRatePct:
+          type: number
+        heldOutPassRatePct:
+          type: number
+        datasetVersion:
+          type: string
         meetsPassCriterion:
           type: boolean
         lastRunAt:
@@ -1758,6 +1955,216 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/BacktestRecord"
+
+    FailureCluster:
+      type: object
+      required: [failureMode, count, sampleRationales]
+      properties:
+        failureMode:
+          type: string
+        count:
+          type: integer
+        sampleRationales:
+          type: array
+          items:
+            type: string
+
+    HillclimbSummary:
+      type: object
+      required: [totalReviewed, passCount, failCount, clusters, avgLatencyMs, avgCostPerTurnUsd]
+      properties:
+        totalReviewed:
+          type: integer
+        passCount:
+          type: integer
+        failCount:
+          type: integer
+        clusters:
+          type: array
+          items:
+            $ref: "#/components/schemas/FailureCluster"
+        avgLatencyMs:
+          type: number
+        avgCostPerTurnUsd:
+          type: number
+
+    HillclimbAnalyzeInput:
+      type: object
+      properties:
+        failureMode:
+          type: ["string", "null"]
+
+    ProposedSkillPatch:
+      type: object
+      required: [failureMode, targetSkillSlug, rootCause, proposedRule, backtestReminder]
+      properties:
+        failureMode:
+          type: string
+        targetSkillSlug:
+          type: string
+        rootCause:
+          type: string
+        proposedRule:
+          type: string
+        backtestReminder:
+          type: string
+
+    ShadowRun:
+      type: object
+      required:
+        - id
+        - pursuitId
+        - pursuitCode
+        - pursuitName
+        - humanEstimate
+        - agentEstimate
+        - variancePct
+        - smeRubricGrade
+        - smeNotes
+        - latencyMs
+        - estimatedCostUsd
+        - createdAt
+      properties:
+        id:
+          type: integer
+        pursuitId:
+          type: ["integer", "null"]
+        pursuitCode:
+          type: string
+        pursuitName:
+          type: string
+        humanEstimate:
+          type: number
+        agentEstimate:
+          type: number
+        variancePct:
+          type: number
+        smeRubricGrade:
+          type: string
+          enum: [pass, needs_revision, fail]
+        smeNotes:
+          type: string
+        latencyMs:
+          type: integer
+        estimatedCostUsd:
+          type: number
+        createdAt:
+          type: string
+
+    ShadowRunInput:
+      type: object
+      required: [pursuitCode, pursuitName, humanEstimate, agentEstimate, smeRubricGrade, smeNotes]
+      properties:
+        pursuitId:
+          type: ["integer", "null"]
+        pursuitCode:
+          type: string
+        pursuitName:
+          type: string
+        humanEstimate:
+          type: number
+        agentEstimate:
+          type: number
+        smeRubricGrade:
+          type: string
+          enum: [pass, needs_revision, fail]
+        smeNotes:
+          type: string
+
+    EntitlementItem:
+      type: object
+      required: [system, accessLevel, scope]
+      properties:
+        system:
+          type: string
+        accessLevel:
+          type: string
+          enum: [read, draft_write, human_only]
+        scope:
+          type: string
+
+    ProductionReadiness:
+      type: object
+      required:
+        - id
+        - criteriaLocked
+        - lockedBy
+        - lockedAt
+        - techOwner
+        - smeOwner
+        - accuracyTargetClass45Pct
+        - maxCriticalErrorsAllowed
+        - maxCostPerCaseUsd
+        - rollbackTrigger
+        - rolloutPhase
+        - criticalErrorsList
+        - entitlements
+        - shadowRuns
+        - shadowPassRatePct
+        - goLiveReady
+      properties:
+        id:
+          type: integer
+        criteriaLocked:
+          type: boolean
+        lockedBy:
+          type: ["string", "null"]
+        lockedAt:
+          type: ["string", "null"]
+        techOwner:
+          type: string
+        smeOwner:
+          type: string
+        accuracyTargetClass45Pct:
+          type: number
+        maxCriticalErrorsAllowed:
+          type: integer
+        maxCostPerCaseUsd:
+          type: number
+        rollbackTrigger:
+          type: string
+        rolloutPhase:
+          type: string
+          enum: [prototype, shadow_mode, phased_pilot, live_sustain]
+        criticalErrorsList:
+          type: array
+          items:
+            type: string
+        entitlements:
+          type: array
+          items:
+            $ref: "#/components/schemas/EntitlementItem"
+        shadowRuns:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShadowRun"
+        shadowPassRatePct:
+          type: number
+        goLiveReady:
+          type: boolean
+
+    AcceptanceCriteriaUpdate:
+      type: object
+      properties:
+        criteriaLocked:
+          type: boolean
+        lockedBy:
+          type: ["string", "null"]
+        techOwner:
+          type: string
+        smeOwner:
+          type: string
+        accuracyTargetClass45Pct:
+          type: number
+        maxCriticalErrorsAllowed:
+          type: integer
+        maxCostPerCaseUsd:
+          type: number
+        rollbackTrigger:
+          type: string
+        rolloutPhase:
+          type: string
+          enum: [prototype, shadow_mode, phased_pilot, live_sustain]
 
     FirmSettings:
       type: object

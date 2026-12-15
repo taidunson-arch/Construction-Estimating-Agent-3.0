@@ -7,7 +7,9 @@ import {
   getGetPursuitEstimateQueryKey,
   getGetPursuitQueryKey,
   type ChatAttachment,
+  type AgentMessage,
 } from "@workspace/api-client-react";
+import { TraceBar, SmeReview, LiveTrace, type LiveTool } from "@/components/pursuit/agent-trace";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Tag, Rows, ErrorState } from "@/components/kit";
@@ -39,7 +41,7 @@ function Attachment({ a }: { a: ChatAttachment }) {
   );
 }
 
-function Bubble({ role, content, skills, attachments, at, streaming }: { role: string; content: string; skills: string[]; attachments: ChatAttachment[]; at?: string; streaming?: boolean }) {
+function Bubble({ role, content, skills, attachments, at, streaming, msg, pursuitId, live }: { role: string; content: string; skills: string[]; attachments: ChatAttachment[]; at?: string; streaming?: boolean; msg?: AgentMessage; pursuitId?: number; live?: LiveTool[] }) {
   const user = role === "user";
   return (
     <div className={cn("reveal flex flex-col gap-1.5", user ? "items-end" : "items-start")}>
@@ -53,7 +55,10 @@ function Bubble({ role, content, skills, attachments, at, streaming }: { role: s
       <div className={cn("max-w-[92%] whitespace-pre-wrap px-3 py-2 text-[13px] leading-relaxed", user ? "bg-primary text-primary-foreground" : "border border-card-border bg-background/70", streaming && "caret-blink")}>
         {content || (streaming ? "" : "(empty)")}
       </div>
+      {live && <LiveTrace tools={live} />}
       {attachments.length > 0 && <div className="grid w-full max-w-[92%] gap-1.5">{attachments.map((a) => <Attachment key={a.url + a.label} a={a} />)}</div>}
+      {!user && msg && <TraceBar m={msg} />}
+      {!user && msg && pursuitId && <SmeReview m={msg} pursuitId={pursuitId} />}
     </div>
   );
 }
@@ -68,6 +73,7 @@ export function ChatPanel({ pursuitId }: { pursuitId: number }) {
   const [draft, setDraft] = useState("");
   const [skills, setSkills] = useState<string[]>([]);
   const [atts, setAtts] = useState<ChatAttachment[]>([]);
+  const [tools, setTools] = useState<LiveTool[]>([]);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -83,6 +89,7 @@ export function ChatPanel({ pursuitId }: { pursuitId: number }) {
     setDraft("");
     setSkills([]);
     setAtts([]);
+    setTools([]);
     setInput("");
     setHint(null);
     setStreaming(true);
@@ -110,10 +117,12 @@ export function ChatPanel({ pursuitId }: { pursuitId: number }) {
         for (const part of parts) {
           const line = part.split("\n").find((l) => l.startsWith("data:"));
           if (!line) continue;
-          let evt: { type: string; skills?: string[]; content?: string; attachments?: ChatAttachment[]; error?: string };
+          let evt: { type: string; skills?: string[]; content?: string; attachments?: ChatAttachment[]; error?: string; toolCall?: LiveTool };
           try { evt = JSON.parse(line.slice(5).trim()); } catch { continue; }
           if (evt.type === "skills") setSkills(evt.skills ?? []);
           else if (evt.type === "delta") setDraft((d) => d + (evt.content ?? ""));
+          else if (evt.type === "tool_call" && evt.toolCall) { const tc = { id: evt.toolCall.id, name: evt.toolCall.name, inputSummary: evt.toolCall.inputSummary }; setTools((t) => [...t.filter((x) => x.id !== tc.id), tc]); }
+          else if (evt.type === "tool_result" && evt.toolCall) { const tc = evt.toolCall; setTools((t) => (t.some((x) => x.id === tc.id) ? t.map((x) => (x.id === tc.id ? tc : x)) : [...t, tc])); }
           else if (evt.type === "attachments") setAtts(evt.attachments ?? []);
           else if (evt.type === "error") setError(evt.error ?? "Agent error");
           else if (evt.type === "done") finished = true;
@@ -131,6 +140,7 @@ export function ChatPanel({ pursuitId }: { pursuitId: number }) {
       ]);
       setPendingUser(null);
       setDraft("");
+      setTools([]);
     }
   };
 
@@ -154,9 +164,9 @@ export function ChatPanel({ pursuitId }: { pursuitId: number }) {
           </div>
         ) : (
           <>
-            {list.map((m) => <Bubble key={m.id} role={m.role} content={m.content} skills={m.loadedSkills} attachments={m.attachments} at={m.createdAt} />)}
+            {list.map((m) => <Bubble key={m.id} role={m.role} content={m.content} skills={m.loadedSkills} attachments={m.attachments} at={m.createdAt} msg={m.role === "assistant" ? m : undefined} pursuitId={pursuitId} />)}
             {pendingUser && <Bubble role="user" content={pendingUser} skills={[]} attachments={[]} />}
-            {pendingUser && <Bubble role="assistant" content={draft} skills={skills} attachments={atts} streaming={streaming} />}
+            {pendingUser && <Bubble role="assistant" content={draft} skills={skills} attachments={atts} streaming={streaming} live={tools} />}
           </>
         )}
         {error && <div className="border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive" data-testid="text-chat-error">{error}</div>}

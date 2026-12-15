@@ -262,33 +262,56 @@ router.get("/audit-log", async (req: Request, res: Response) => {
   });
 });
 
-// --- BACK-TESTS (Section 21) ---
+function summarizeBacktests(records: Array<typeof backtestRecordsTable.$inferSelect>) {
+  const passedCount = records.filter((r) => r.passed).length;
+  const passRatePct =
+    records.length > 0 ? Math.round((passedCount / records.length) * 1000) / 10 : 0;
+
+  const hillclimb = records.filter((r) => r.datasetSplit !== "held_out");
+  const heldOut = records.filter((r) => r.datasetSplit === "held_out");
+
+  const hillclimbPassRatePct =
+    hillclimb.length > 0
+      ? Math.round((hillclimb.filter((r) => r.passed).length / hillclimb.length) * 1000) / 10
+      : 0;
+  const heldOutPassRatePct =
+    heldOut.length > 0
+      ? Math.round((heldOut.filter((r) => r.passed).length / heldOut.length) * 1000) / 10
+      : 100;
+
+  const multiMissedScope = records.filter((r) => r.missedCriticalScope > 0).length > 1;
+  const anyCriticalError = records.some((r) => r.criticalErrorTriggered);
+  const meetsPassCriterion =
+    passRatePct >= 80 && heldOutPassRatePct >= 80 && !multiMissedScope && !anyCriticalError;
+
+  return {
+    totalProjects: records.length,
+    passedCount,
+    passRatePct,
+    hillclimbPassRatePct,
+    heldOutPassRatePct,
+    datasetVersion: records[0]?.datasetVersion ?? "v1.0",
+    meetsPassCriterion,
+    lastRunAt:
+      records.length > 0 ? records[0].lastRunAt.toISOString() : new Date().toISOString(),
+    records: records.map((r) => ({
+      ...r,
+      datasetSplit: r.datasetSplit === "held_out" ? "held_out" : "hillclimb",
+      datasetVersion: r.datasetVersion ?? "v1.0",
+      criticalErrorTriggered: r.criticalErrorTriggered ?? false,
+      notes: r.notes ?? null,
+      lastRunAt: r.lastRunAt.toISOString(),
+    })),
+  };
+}
+
+// --- BACK-TESTS (Section 21 + Anthropic FDE Hillclimb/Held-Out Split) ---
 router.get("/backtests", async (_req: Request, res: Response) => {
   const records = await db
     .select()
     .from(backtestRecordsTable)
     .orderBy(asc(backtestRecordsTable.id));
-  const passedCount = records.filter((r) => r.passed).length;
-  const passRatePct =
-    records.length > 0 ? Math.round((passedCount / records.length) * 1000) / 10 : 0;
-  const multiMissedScope = records.filter((r) => r.missedCriticalScope > 0).length > 1;
-  const meetsPassCriterion = passRatePct >= 80 && !multiMissedScope;
-
-  res.json({
-    totalProjects: records.length,
-    passedCount,
-    passRatePct,
-    meetsPassCriterion,
-    lastRunAt:
-      records.length > 0
-        ? records[0].lastRunAt.toISOString()
-        : new Date().toISOString(),
-    records: records.map((r) => ({
-      ...r,
-      notes: r.notes ?? null,
-      lastRunAt: r.lastRunAt.toISOString(),
-    })),
-  });
+  res.json(summarizeBacktests(records));
 });
 
 router.post("/backtests/run", async (_req: Request, res: Response) => {
@@ -299,31 +322,17 @@ router.post("/backtests/run", async (_req: Request, res: Response) => {
     .from(backtestRecordsTable)
     .orderBy(asc(backtestRecordsTable.id));
 
-  const passedCount = records.filter((r) => r.passed).length;
-  const passRatePct =
-    records.length > 0 ? Math.round((passedCount / records.length) * 1000) / 10 : 0;
-  const meetsPassCriterion = passRatePct >= 80;
+  const summary = summarizeBacktests(records);
 
   await appendAuditEntry({
     pursuitId: null,
     actor: "Validation Runner",
     action: "BACKTEST_SUITE_EXECUTED",
     entityType: "backtest",
-    detail: `Re-ran Profile A back-test suite: ${passedCount}/${records.length} passed (${passRatePct}% vs. 80% criterion).`,
+    detail: `Re-ran Golden Eval ${summary.datasetVersion}: ${summary.passedCount}/${summary.totalProjects} passed (Hillclimb ${summary.hillclimbPassRatePct}%, Held-Out ${summary.heldOutPassRatePct}%).`,
   });
 
-  res.json({
-    totalProjects: records.length,
-    passedCount,
-    passRatePct,
-    meetsPassCriterion,
-    lastRunAt: now.toISOString(),
-    records: records.map((r) => ({
-      ...r,
-      notes: r.notes ?? null,
-      lastRunAt: r.lastRunAt.toISOString(),
-    })),
-  });
+  res.json(summary);
 });
 
 // --- FIRM SETTINGS (Section 23 Open Questions) ---

@@ -25,6 +25,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AcceptanceCriteriaUpdate,
   AgentChatInput,
   AgentMessage,
   ApiErrorResponse,
@@ -41,6 +42,8 @@ import type {
   FirmSettingsUpdate,
   GateApprovalInput,
   HealthStatus,
+  HillclimbAnalyzeInput,
+  HillclimbSummary,
   ListAuditLogParams,
   ListMemoryPagesParams,
   ListPursuitsParams,
@@ -48,6 +51,8 @@ import type {
   MemoryPageInput,
   MemoryPageUpdate,
   ParametricGenerateInput,
+  ProductionReadiness,
+  ProposedSkillPatch,
   Pursuit,
   PursuitEstimate,
   PursuitInput,
@@ -56,8 +61,11 @@ import type {
   RegulatoryEvalInput,
   RegulatoryRule,
   ReviewGate,
+  ShadowRun,
+  ShadowRunInput,
   SkillFile,
-  SkillUpdate
+  SkillUpdate,
+  SmeReviewInput
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -845,7 +853,7 @@ export const getSendPursuitChatMessageUrl = (id: number,) => {
 }
 
 /**
- * @summary Stream a Claude estimating agent response (SSE)
+ * @summary Stream a Claude estimating agent response with tool-use traces (SSE)
  */
 export const sendPursuitChatMessage = async (id: number,
     agentChatInput: AgentChatInput, options?: Parameters<typeof customFetch>[1]): Promise<unknown> => {
@@ -897,7 +905,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SendPursuitChatMessageMutationError = ErrorType<unknown>
     export type SendPursuitChatMessageMutationVariables = {id: number;data: BodyType<AgentChatInput>}
 
-    /** @summary Stream a Claude estimating agent response (SSE) */
+    /** @summary Stream a Claude estimating agent response with tool-use traces (SSE) */
 export const useSendPursuitChatMessage = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendPursuitChatMessage>>, TError,SendPursuitChatMessageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -907,6 +915,81 @@ export const useSendPursuitChatMessage = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getSendPursuitChatMessageMutationOptions(options), queryClient);
+    }
+
+export const getReviewAgentMessageUrl = (id: number,
+    messageId: number,) => {
+
+
+
+
+  return `/api/pursuits/${id}/messages/${messageId}/review`
+}
+
+/**
+ * @summary Submit SME trace review (pass/fail, failure cluster, rationale) and optionally promote to Golden Eval Set
+ */
+export const reviewAgentMessage = async (id: number,
+    messageId: number,
+    smeReviewInput: SmeReviewInput, options?: Parameters<typeof customFetch>[1]): Promise<AgentMessage> => {
+
+  return customFetch<AgentMessage>(getReviewAgentMessageUrl(id,messageId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(smeReviewInput)
+  }
+);}
+
+
+
+
+
+export const getReviewAgentMessageMutationKey = () => ['reviewAgentMessage'] as const;
+
+export const getReviewAgentMessageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewAgentMessage>>, TError,ReviewAgentMessageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewAgentMessage>>, TError,ReviewAgentMessageMutationVariables, TContext> => {
+
+const mutationKey = getReviewAgentMessageMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewAgentMessage>>, ReviewAgentMessageMutationVariables> = (props) => {
+          const {id,messageId,data} = props ?? {};
+
+          return  reviewAgentMessage(id,messageId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewAgentMessageMutationResult = NonNullable<Awaited<ReturnType<typeof reviewAgentMessage>>>
+    export type ReviewAgentMessageMutationBody = BodyType<SmeReviewInput>
+    export type ReviewAgentMessageMutationError = ErrorType<unknown>
+    export type ReviewAgentMessageMutationVariables = {id: number;messageId: number;data: BodyType<SmeReviewInput>}
+
+    /** @summary Submit SME trace review (pass/fail, failure cluster, rationale) and optionally promote to Golden Eval Set */
+export const useReviewAgentMessage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewAgentMessage>>, TError,ReviewAgentMessageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reviewAgentMessage>>,
+        TError,
+        ReviewAgentMessageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviewAgentMessageMutationOptions(options), queryClient);
     }
 
 export const getGetPursuitEstimateUrl = (id: number,) => {
@@ -2791,7 +2874,7 @@ export const getRunBacktestSuiteUrl = () => {
 }
 
 /**
- * @summary Re-run deterministic back-test suite against historical bids
+ * @summary Re-run deterministic back-test suite against historical bids (hillclimb + held-out)
  */
 export const runBacktestSuite = async ( options?: Parameters<typeof customFetch>[1]): Promise<BacktestSuiteSummary> => {
 
@@ -2842,7 +2925,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type RunBacktestSuiteMutationError = ErrorType<unknown>
 
 
-    /** @summary Re-run deterministic back-test suite against historical bids */
+    /** @summary Re-run deterministic back-test suite against historical bids (hillclimb + held-out) */
 export const useRunBacktestSuite = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runBacktestSuite>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
@@ -2852,6 +2935,424 @@ export const useRunBacktestSuite = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getRunBacktestSuiteMutationOptions(options), queryClient);
+    }
+
+export const getGetHillclimbSummaryUrl = () => {
+
+
+
+
+  return `/api/evals/hillclimb`
+}
+
+/**
+ * @summary Get SME trace review failure clusters and hillclimbing history
+ */
+export const getHillclimbSummary = async ( options?: Parameters<typeof customFetch>[1]): Promise<HillclimbSummary> => {
+
+  return customFetch<HillclimbSummary>(getGetHillclimbSummaryUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetHillclimbSummaryQueryKey = () => {
+    return [
+    `/api/evals/hillclimb`
+    ] as const;
+    }
+
+
+export const getGetHillclimbSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getHillclimbSummary>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHillclimbSummary>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetHillclimbSummaryQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getHillclimbSummary>>> = ({ signal }) => getHillclimbSummary({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHillclimbSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetHillclimbSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getHillclimbSummary>>>
+export type GetHillclimbSummaryQueryError = ErrorType<unknown>
+
+
+/** @summary Get SME trace review failure clusters and hillclimbing history */
+export function useGetHillclimbSummary<TData = Awaited<ReturnType<typeof getHillclimbSummary>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHillclimbSummary>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHillclimbSummary>>,
+          TError,
+          Awaited<ReturnType<typeof getHillclimbSummary>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get SME trace review failure clusters and hillclimbing history */
+export function useGetHillclimbSummary<TData = Awaited<ReturnType<typeof getHillclimbSummary>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHillclimbSummary>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHillclimbSummary>>,
+          TError,
+          Awaited<ReturnType<typeof getHillclimbSummary>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get SME trace review failure clusters and hillclimbing history */
+export function useGetHillclimbSummary<TData = Awaited<ReturnType<typeof getHillclimbSummary>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHillclimbSummary>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get SME trace review failure clusters and hillclimbing history */
+export function useGetHillclimbSummary<TData = Awaited<ReturnType<typeof getHillclimbSummary>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHillclimbSummary>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetHillclimbSummaryQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getAnalyzeFailureClustersUrl = () => {
+
+
+
+
+  return `/api/evals/hillclimb/analyze`
+}
+
+/**
+ * @summary Use Claude to cluster SME failures and propose a targeted Fat Skill rule patch
+ */
+export const analyzeFailureClusters = async (hillclimbAnalyzeInput: HillclimbAnalyzeInput, options?: Parameters<typeof customFetch>[1]): Promise<ProposedSkillPatch> => {
+
+  return customFetch<ProposedSkillPatch>(getAnalyzeFailureClustersUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(hillclimbAnalyzeInput)
+  }
+);}
+
+
+
+
+
+export const getAnalyzeFailureClustersMutationKey = () => ['analyzeFailureClusters'] as const;
+
+export const getAnalyzeFailureClustersMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof analyzeFailureClusters>>, TError,AnalyzeFailureClustersMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof analyzeFailureClusters>>, TError,AnalyzeFailureClustersMutationVariables, TContext> => {
+
+const mutationKey = getAnalyzeFailureClustersMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof analyzeFailureClusters>>, AnalyzeFailureClustersMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  analyzeFailureClusters(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AnalyzeFailureClustersMutationResult = NonNullable<Awaited<ReturnType<typeof analyzeFailureClusters>>>
+    export type AnalyzeFailureClustersMutationBody = BodyType<HillclimbAnalyzeInput>
+    export type AnalyzeFailureClustersMutationError = ErrorType<unknown>
+    export type AnalyzeFailureClustersMutationVariables = {data: BodyType<HillclimbAnalyzeInput>}
+
+    /** @summary Use Claude to cluster SME failures and propose a targeted Fat Skill rule patch */
+export const useAnalyzeFailureClusters = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof analyzeFailureClusters>>, TError,AnalyzeFailureClustersMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof analyzeFailureClusters>>,
+        TError,
+        AnalyzeFailureClustersMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAnalyzeFailureClustersMutationOptions(options), queryClient);
+    }
+
+export const getGetProductionReadinessUrl = () => {
+
+
+
+
+  return `/api/readiness`
+}
+
+/**
+ * @summary Get Acceptance Criteria, Entitlements Matrix, Rollback Triggers, and Production Shadow Mode runs
+ */
+export const getProductionReadiness = async ( options?: Parameters<typeof customFetch>[1]): Promise<ProductionReadiness> => {
+
+  return customFetch<ProductionReadiness>(getGetProductionReadinessUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetProductionReadinessQueryKey = () => {
+    return [
+    `/api/readiness`
+    ] as const;
+    }
+
+
+export const getGetProductionReadinessQueryOptions = <TData = Awaited<ReturnType<typeof getProductionReadiness>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProductionReadiness>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetProductionReadinessQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getProductionReadiness>>> = ({ signal }) => getProductionReadiness({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getProductionReadiness>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetProductionReadinessQueryResult = NonNullable<Awaited<ReturnType<typeof getProductionReadiness>>>
+export type GetProductionReadinessQueryError = ErrorType<unknown>
+
+
+/** @summary Get Acceptance Criteria, Entitlements Matrix, Rollback Triggers, and Production Shadow Mode runs */
+export function useGetProductionReadiness<TData = Awaited<ReturnType<typeof getProductionReadiness>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProductionReadiness>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getProductionReadiness>>,
+          TError,
+          Awaited<ReturnType<typeof getProductionReadiness>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Acceptance Criteria, Entitlements Matrix, Rollback Triggers, and Production Shadow Mode runs */
+export function useGetProductionReadiness<TData = Awaited<ReturnType<typeof getProductionReadiness>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProductionReadiness>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getProductionReadiness>>,
+          TError,
+          Awaited<ReturnType<typeof getProductionReadiness>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Acceptance Criteria, Entitlements Matrix, Rollback Triggers, and Production Shadow Mode runs */
+export function useGetProductionReadiness<TData = Awaited<ReturnType<typeof getProductionReadiness>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProductionReadiness>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Get Acceptance Criteria, Entitlements Matrix, Rollback Triggers, and Production Shadow Mode runs */
+export function useGetProductionReadiness<TData = Awaited<ReturnType<typeof getProductionReadiness>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProductionReadiness>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetProductionReadinessQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateAcceptanceCriteriaUrl = () => {
+
+
+
+
+  return `/api/readiness/criteria`
+}
+
+/**
+ * @summary Update and lock or unlock Acceptance Criteria and named owners
+ */
+export const updateAcceptanceCriteria = async (acceptanceCriteriaUpdate: AcceptanceCriteriaUpdate, options?: Parameters<typeof customFetch>[1]): Promise<ProductionReadiness> => {
+
+  return customFetch<ProductionReadiness>(getUpdateAcceptanceCriteriaUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(acceptanceCriteriaUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateAcceptanceCriteriaMutationKey = () => ['updateAcceptanceCriteria'] as const;
+
+export const getUpdateAcceptanceCriteriaMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAcceptanceCriteria>>, TError,UpdateAcceptanceCriteriaMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAcceptanceCriteria>>, TError,UpdateAcceptanceCriteriaMutationVariables, TContext> => {
+
+const mutationKey = getUpdateAcceptanceCriteriaMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAcceptanceCriteria>>, UpdateAcceptanceCriteriaMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateAcceptanceCriteria(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAcceptanceCriteriaMutationResult = NonNullable<Awaited<ReturnType<typeof updateAcceptanceCriteria>>>
+    export type UpdateAcceptanceCriteriaMutationBody = BodyType<AcceptanceCriteriaUpdate>
+    export type UpdateAcceptanceCriteriaMutationError = ErrorType<unknown>
+    export type UpdateAcceptanceCriteriaMutationVariables = {data: BodyType<AcceptanceCriteriaUpdate>}
+
+    /** @summary Update and lock or unlock Acceptance Criteria and named owners */
+export const useUpdateAcceptanceCriteria = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAcceptanceCriteria>>, TError,UpdateAcceptanceCriteriaMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateAcceptanceCriteria>>,
+        TError,
+        UpdateAcceptanceCriteriaMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateAcceptanceCriteriaMutationOptions(options), queryClient);
+    }
+
+export const getCreateShadowRunUrl = () => {
+
+
+
+
+  return `/api/readiness/shadow-runs`
+}
+
+/**
+ * @summary Record a live Production Shadow Mode comparison between Agent and Human Estimator
+ */
+export const createShadowRun = async (shadowRunInput: ShadowRunInput, options?: Parameters<typeof customFetch>[1]): Promise<ShadowRun> => {
+
+  return customFetch<ShadowRun>(getCreateShadowRunUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(shadowRunInput)
+  }
+);}
+
+
+
+
+
+export const getCreateShadowRunMutationKey = () => ['createShadowRun'] as const;
+
+export const getCreateShadowRunMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createShadowRun>>, TError,CreateShadowRunMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createShadowRun>>, TError,CreateShadowRunMutationVariables, TContext> => {
+
+const mutationKey = getCreateShadowRunMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createShadowRun>>, CreateShadowRunMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createShadowRun(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateShadowRunMutationResult = NonNullable<Awaited<ReturnType<typeof createShadowRun>>>
+    export type CreateShadowRunMutationBody = BodyType<ShadowRunInput>
+    export type CreateShadowRunMutationError = ErrorType<unknown>
+    export type CreateShadowRunMutationVariables = {data: BodyType<ShadowRunInput>}
+
+    /** @summary Record a live Production Shadow Mode comparison between Agent and Human Estimator */
+export const useCreateShadowRun = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createShadowRun>>, TError,CreateShadowRunMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createShadowRun>>,
+        TError,
+        CreateShadowRunMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateShadowRunMutationOptions(options), queryClient);
     }
 
 export const getGetFirmSettingsUrl = () => {

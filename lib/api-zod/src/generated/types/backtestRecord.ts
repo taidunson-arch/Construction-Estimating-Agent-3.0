@@ -5,6 +5,7 @@
  * Construction Estimating Agent API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { BacktestRecordDatasetSplit } from './backtestRecordDatasetSplit';
 
 export interface BacktestRecord {
   id: number;
@@ -19,6 +20,9 @@ export interface BacktestRecord {
   indicativeHighPct: number;
   passed: boolean;
   missedCriticalScope: number;
+  datasetSplit: BacktestRecordDatasetSplit;
+  datasetVersion: string;
+  criticalErrorTriggered: boolean;
   /** @nullable */
   notes?: string | null;
   lastRunAt: string;

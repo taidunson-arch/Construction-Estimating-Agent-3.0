@@ -11,6 +11,9 @@ export interface BacktestSuiteSummary {
   totalProjects: number;
   passedCount: number;
   passRatePct: number;
+  hillclimbPassRatePct: number;
+  heldOutPassRatePct: number;
+  datasetVersion: string;
   meetsPassCriterion: boolean;
   lastRunAt: string;
   records: BacktestRecord[];

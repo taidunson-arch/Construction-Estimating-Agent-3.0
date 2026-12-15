@@ -1,0 +1,130 @@
+[
+  {
+    "id": "1418dd2f-ed20-4ebf-89a3-e038a2e6e71f",
+    "position": 1,
+    "filepath": "src/pages/slides/Title.tsx",
+    "title": "Cascadia Precon Estimating Agent",
+    "description": "Cover with pipeline, pass rate and audit KPIs",
+    "speakerNotes": ""
+  },
+  {
+    "id": "3ad98c81-c567-43d6-b553-190f6732e61f",
+    "position": 2,
+    "filepath": "src/pages/slides/Problem.tsx",
+    "title": "Why Preconstruction Needs a Different Kind of AI Agent",
+    "description": "Problem statement",
+    "speakerNotes": ""
+  },
+  {
+    "id": "d8518459-94f1-4eb2-8307-5e3b2b94b59b",
+    "position": 3,
+    "filepath": "src/pages/slides/Scope.tsx",
+    "title": "Profile A Scope & Target Market",
+    "description": "Geography, types, scale and AACE classes",
+    "speakerNotes": ""
+  },
+  {
+    "id": "53f87238-a46b-481b-9802-c7d917506c60",
+    "position": 4,
+    "filepath": "src/pages/slides/Pipeline.tsx",
+    "title": "Live Pipeline Snapshot \u2014 Command Center",
+    "description": "Three live pursuits table",
+    "speakerNotes": ""
+  },
+  {
+    "id": "866c3b43-2972-4059-957c-3514c4eebfc1",
+    "position": 5,
+    "filepath": "src/pages/slides/Architecture.tsx",
+    "title": "System Architecture \u2014 Thin Harness, Fat Skills",
+    "description": "Architecture diagram",
+    "speakerNotes": ""
+  },
+  {
+    "id": "1e780140-5865-4990-a5f0-7eea1e52d547",
+    "position": 6,
+    "filepath": "src/pages/slides/Tools.tsx",
+    "title": "Six Task-Shaped Deterministic Claude Tools",
+    "description": "Tool catalogue",
+    "speakerNotes": ""
+  },
+  {
+    "id": "d3a5f306-89df-4060-bcbc-387dc0fb6525",
+    "position": 7,
+    "filepath": "src/pages/slides/CalcEngine.tsx",
+    "title": "Deterministic Calculation Engine & Circular Commercial Solver",
+    "description": "Solver loop and taxes",
+    "speakerNotes": ""
+  },
+  {
+    "id": "f9d81b49-c9d3-4516-914c-7d2149cb7823",
+    "position": 8,
+    "filepath": "src/pages/slides/Auditor.tsx",
+    "title": "A10 Independent Auditor & Zero-Tolerance Math Verification",
+    "description": "Big variance stat and checks",
+    "speakerNotes": ""
+  },
+  {
+    "id": "afb6e6bc-1a88-40e4-a9cd-8cf427071881",
+    "position": 9,
+    "filepath": "src/pages/slides/Regulatory.tsx",
+    "title": "A14 Regulatory & Compliance Engine",
+    "description": "19 rules across jurisdictions",
+    "speakerNotes": ""
+  },
+  {
+    "id": "44e9524e-154a-4b3e-b1b0-eafa1cff54a5",
+    "position": 10,
+    "filepath": "src/pages/slides/Memory.tsx",
+    "title": "Project Memory Wiki & Contradiction Tracking",
+    "description": "Memory wiki",
+    "speakerNotes": ""
+  },
+  {
+    "id": "ffdd3b67-4947-4122-9514-8bc1fca425c7",
+    "position": 11,
+    "filepath": "src/pages/slides/Governance.tsx",
+    "title": "Human-in-the-Loop Governance & Deliverables",
+    "description": "Four gates",
+    "speakerNotes": ""
+  },
+  {
+    "id": "9f2b4f8d-4b63-42a0-bd5d-6c5c248aaa15",
+    "position": 12,
+    "filepath": "src/pages/slides/Traces.tsx",
+    "title": "Anthropic FDE Playbook \u2014 Observable Agent Traces",
+    "description": "Trace mock",
+    "speakerNotes": ""
+  },
+  {
+    "id": "eb8faddc-8a94-429d-ab31-48b855d3e843",
+    "position": 13,
+    "filepath": "src/pages/slides/Hillclimbing.tsx",
+    "title": "SME Trace Review & Automated Skill Hillclimbing",
+    "description": "Improvement loop",
+    "speakerNotes": ""
+  },
+  {
+    "id": "2ac47df7-5bb3-4d1a-8358-144ad7178b41",
+    "position": 14,
+    "filepath": "src/pages/slides/Golden.tsx",
+    "title": "Golden Dataset Evaluation \u2014 Hillclimb vs. Held-Out Split",
+    "description": "Pass rate chart",
+    "speakerNotes": ""
+  },
+  {
+    "id": "528402a5-9d46-4329-bbe8-a5878b81f89c",
+    "position": 15,
+    "filepath": "src/pages/slides/Readiness.tsx",
+    "title": "Production Readiness, Entitlements & Shadow Mode",
+    "description": "Acceptance criteria and shadow mode",
+    "speakerNotes": ""
+  },
+  {
+    "id": "f7803f57-59c5-4a21-a19e-f6fec453ccdc",
+    "position": 16,
+    "filepath": "src/pages/slides/Roadmap.tsx",
+    "title": "Rollout Roadmap & Next Steps",
+    "description": "Three-phase roadmap and close",
+    "speakerNotes": ""
+  }
+]

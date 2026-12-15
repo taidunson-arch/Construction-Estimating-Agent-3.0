@@ -1,0 +1,1846 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Construction Estimating Agent API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: dashboard
+    description: Dashboard summary and analytics
+  - name: pursuits
+    description: Isolated pursuit workspaces and lifecycle stages
+  - name: estimate
+    description: Deterministic calculation engine, line items, and scenarios
+  - name: audit
+    description: Independent A10 Auditor, gap reports, and hash-chained audit log
+  - name: gates
+    description: Accountability sign-off gates (Stages 0–8)
+  - name: skills
+    description: Thin Harness / Fat Skills plain-language procedure files
+  - name: memory
+    description: Project memory pages (Brain First)
+  - name: regulatory
+    description: Federal and OR/CA/WA regulatory rules engine
+  - name: backtests
+    description: Validation back-tests and learning loop
+  - name: settings
+    description: Firm defaults and sign-off matrix configuration
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get estimating dashboard summary
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /pursuits:
+    get:
+      operationId: listPursuits
+      tags: [pursuits]
+      summary: List all pursuits
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: state
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of pursuits
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Pursuit"
+    post:
+      operationId: createPursuit
+      tags: [pursuits]
+      summary: Create a new isolated pursuit workspace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PursuitInput"
+      responses:
+        "201":
+          description: Created pursuit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pursuit"
+
+  /pursuits/{id}:
+    get:
+      operationId: getPursuit
+      tags: [pursuits]
+      summary: Get pursuit detail
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Pursuit detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pursuit"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorResponse"
+    patch:
+      operationId: updatePursuit
+      tags: [pursuits]
+      summary: Update pursuit metadata or stage
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PursuitUpdate"
+      responses:
+        "200":
+          description: Updated pursuit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pursuit"
+    delete:
+      operationId: deletePursuit
+      tags: [pursuits]
+      summary: Delete a pursuit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /pursuits/{id}/messages:
+    get:
+      operationId: listPursuitMessages
+      tags: [pursuits]
+      summary: List Claude estimating agent conversation messages for a pursuit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Messages list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AgentMessage"
+
+  /pursuits/{id}/chat:
+    post:
+      operationId: sendPursuitChatMessage
+      tags: [pursuits]
+      summary: Stream a Claude estimating agent response (SSE)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AgentChatInput"
+      responses:
+        "200":
+          description: SSE stream of agent chunks
+          content:
+            text/event-stream: {}
+
+  /pursuits/{id}/estimate:
+    get:
+      operationId: getPursuitEstimate
+      tags: [estimate]
+      summary: Get full deterministic estimate, rollups, scenarios, and commercial inputs
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Full deterministic estimate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PursuitEstimate"
+
+  /pursuits/{id}/estimate/items:
+    post:
+      operationId: createEstimateItem
+      tags: [estimate]
+      summary: Add a line item to the estimate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EstimateItemInput"
+      responses:
+        "201":
+          description: Created estimate item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EstimateLineItem"
+
+  /pursuits/{id}/estimate/items/{itemId}:
+    patch:
+      operationId: updateEstimateItem
+      tags: [estimate]
+      summary: Update an estimate line item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EstimateItemUpdate"
+      responses:
+        "200":
+          description: Updated estimate item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EstimateLineItem"
+    delete:
+      operationId: deleteEstimateItem
+      tags: [estimate]
+      summary: Delete an estimate line item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /pursuits/{id}/estimate/generate-parametric:
+    post:
+      operationId: generateParametricEstimate
+      tags: [estimate]
+      summary: Run deterministic Class 4/5 parametric quantity and cost generator
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParametricGenerateInput"
+      responses:
+        "200":
+          description: Updated deterministic estimate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PursuitEstimate"
+
+  /pursuits/{id}/estimate/commercial:
+    patch:
+      operationId: updateCommercialInputs
+      tags: [estimate]
+      summary: Update commercial rates (margin, bond, insurance, tax, contingencies)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommercialInputsUpdate"
+      responses:
+        "200":
+          description: Recalculated estimate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PursuitEstimate"
+
+  /pursuits/{id}/audit/latest:
+    get:
+      operationId: getLatestAuditReport
+      tags: [audit]
+      summary: Get latest A10 Auditor independent recalculation and gap report
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Latest audit report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditReport"
+
+  /pursuits/{id}/audit/run:
+    post:
+      operationId: runPursuitAudit
+      tags: [audit]
+      summary: Run A10 Auditor separate-path recalculation and deterministic QA checks
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Audit report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditReport"
+
+  /pursuits/{id}/audit/override:
+    post:
+      operationId: overrideAuditFinding
+      tags: [audit]
+      summary: Log a human override of an A10 Auditor finding with written reason
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuditOverrideInput"
+      responses:
+        "200":
+          description: Updated audit report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditReport"
+
+  /pursuits/{id}/gates:
+    get:
+      operationId: listPursuitGates
+      tags: [gates]
+      summary: List review gates and sign-off status for a pursuit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Review gates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReviewGate"
+
+  /pursuits/{id}/gates/{gateNumber}/approve:
+    post:
+      operationId: approvePursuitGate
+      tags: [gates]
+      summary: Record named human approval for a review gate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: gateNumber
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GateApprovalInput"
+      responses:
+        "200":
+          description: Approved gate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewGate"
+
+  /skills:
+    get:
+      operationId: listSkills
+      tags: [skills]
+      summary: List all Thin Harness / Fat Skills procedure files
+      responses:
+        "200":
+          description: Skills list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SkillFile"
+
+  /skills/{slug}:
+    get:
+      operationId: getSkill
+      tags: [skills]
+      summary: Get a skill file by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Skill file
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SkillFile"
+    patch:
+      operationId: updateSkill
+      tags: [skills]
+      summary: Update a plain-language skill file (versioned and audit-logged)
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SkillUpdate"
+      responses:
+        "200":
+          description: Updated skill file
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SkillFile"
+
+  /memory:
+    get:
+      operationId: listMemoryPages
+      tags: [memory]
+      summary: Search and list Project Memory pages
+      parameters:
+        - name: entityType
+          in: query
+          schema:
+            type: string
+        - name: q
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Memory pages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MemoryPage"
+    post:
+      operationId: createMemoryPage
+      tags: [memory]
+      summary: Create a Project Memory entity page
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemoryPageInput"
+      responses:
+        "201":
+          description: Created memory page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemoryPage"
+
+  /memory/{id}:
+    patch:
+      operationId: updateMemoryPage
+      tags: [memory]
+      summary: Update a Project Memory page
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemoryPageUpdate"
+      responses:
+        "200":
+          description: Updated memory page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemoryPage"
+    delete:
+      operationId: deleteMemoryPage
+      tags: [memory]
+      summary: Delete a Project Memory page
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /regulatory/rules:
+    get:
+      operationId: listRegulatoryRules
+      tags: [regulatory]
+      summary: List Federal Davis-Bacon/HUD/BABA and OR/CA/WA state rules
+      responses:
+        "200":
+          description: Regulatory rules table
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RegulatoryRule"
+
+  /regulatory/evaluate:
+    post:
+      operationId: evaluateRegulatoryRules
+      tags: [regulatory]
+      summary: Run deterministic regulatory rules-table evaluation for a pursuit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegulatoryEvalInput"
+      responses:
+        "200":
+          description: Regulatory determination sheet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegulatoryDetermination"
+
+  /audit-log:
+    get:
+      operationId: listAuditLog
+      tags: [audit]
+      summary: List append-only hash-chained audit log entries
+      parameters:
+        - name: pursuitId
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Audit log entries and hash chain status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditLogResponse"
+
+  /backtests:
+    get:
+      operationId: listBacktests
+      tags: [backtests]
+      summary: List validation back-test records and pass criteria metrics
+      responses:
+        "200":
+          description: Back-test suite summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BacktestSuiteSummary"
+
+  /backtests/run:
+    post:
+      operationId: runBacktestSuite
+      tags: [backtests]
+      summary: Re-run deterministic back-test suite against historical bids
+      responses:
+        "200":
+          description: Updated back-test suite summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BacktestSuiteSummary"
+
+  /settings:
+    get:
+      operationId: getFirmSettings
+      tags: [settings]
+      summary: Get editable Profile A firm defaults and sign-off matrix
+      responses:
+        "200":
+          description: Firm settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FirmSettings"
+    patch:
+      operationId: updateFirmSettings
+      tags: [settings]
+      summary: Update Profile A firm defaults and sign-off matrix
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FirmSettingsUpdate"
+      responses:
+        "200":
+          description: Updated firm settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FirmSettings"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+
+    ApiErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    DashboardSummary:
+      type: object
+      required:
+        - activePursuitsCount
+        - totalPipelineValue
+        - pendingGatesCount
+        - auditBlockersCount
+        - backtestPassRatePct
+        - hashChainValid
+        - recentAuditEntries
+        - stageBreakdown
+      properties:
+        activePursuitsCount:
+          type: integer
+        totalPipelineValue:
+          type: number
+        pendingGatesCount:
+          type: integer
+        auditBlockersCount:
+          type: integer
+        backtestPassRatePct:
+          type: number
+        hashChainValid:
+          type: boolean
+        recentAuditEntries:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditLogEntry"
+        stageBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/StageCount"
+
+    StageCount:
+      type: object
+      required: [stage, label, count]
+      properties:
+        stage:
+          type: integer
+        label:
+          type: string
+        count:
+          type: integer
+
+    Pursuit:
+      type: object
+      required:
+        - id
+        - code
+        - name
+        - clientName
+        - projectType
+        - locationState
+        - jurisdiction
+        - gsf
+        - unitCount
+        - floorCount
+        - estimateClass
+        - deliveryMethod
+        - fundingSources
+        - laborMode
+        - stage
+        - estimatorOfRecord
+        - principalApprover
+        - goNoGoDecision
+        - status
+        - profileAClassWarning
+        - estimatedTotal
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        name:
+          type: string
+        clientName:
+          type: string
+        projectType:
+          type: string
+          enum: [multifamily, mixed_use, adaptive_reuse, substantial_rehab]
+        locationState:
+          type: string
+          enum: [OR, CA, WA]
+        jurisdiction:
+          type: string
+        gsf:
+          type: integer
+        unitCount:
+          type: integer
+        floorCount:
+          type: integer
+        estimateClass:
+          type: string
+          enum: [class_5, class_4, class_3, class_2, class_1]
+        deliveryMethod:
+          type: string
+          enum: [hard_bid, gmp, negotiated, budget]
+        fundingSources:
+          type: array
+          items:
+            type: string
+        laborMode:
+          type: string
+          enum: [open_shop, prevailing_wage, both]
+        stage:
+          type: integer
+        estimatorOfRecord:
+          type: string
+        principalApprover:
+          type: string
+        bidDate:
+          type: ["string", "null"]
+        goNoGoDecision:
+          type: string
+          enum: [pending, go, no_go]
+        goNoGoScore:
+          type: ["integer", "null"]
+        scopeSummary:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [active, awarded, lost, archived]
+        profileAClassWarning:
+          type: boolean
+        estimatedTotal:
+          type: number
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    PursuitInput:
+      type: object
+      required:
+        - name
+        - clientName
+        - projectType
+        - locationState
+        - jurisdiction
+        - gsf
+        - estimateClass
+        - deliveryMethod
+        - estimatorOfRecord
+      properties:
+        name:
+          type: string
+          minLength: 1
+        clientName:
+          type: string
+          minLength: 1
+        projectType:
+          type: string
+          enum: [multifamily, mixed_use, adaptive_reuse, substantial_rehab]
+        locationState:
+          type: string
+          enum: [OR, CA, WA]
+        jurisdiction:
+          type: string
+        gsf:
+          type: integer
+          minimum: 1000
+        unitCount:
+          type: integer
+          minimum: 0
+        floorCount:
+          type: integer
+          minimum: 1
+        estimateClass:
+          type: string
+          enum: [class_5, class_4, class_3, class_2, class_1]
+        deliveryMethod:
+          type: string
+          enum: [hard_bid, gmp, negotiated, budget]
+        fundingSources:
+          type: array
+          items:
+            type: string
+        laborMode:
+          type: string
+          enum: [open_shop, prevailing_wage, both]
+        estimatorOfRecord:
+          type: string
+        principalApprover:
+          type: string
+        bidDate:
+          type: ["string", "null"]
+        scopeSummary:
+          type: ["string", "null"]
+
+    PursuitUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        clientName:
+          type: string
+        stage:
+          type: integer
+        estimateClass:
+          type: string
+          enum: [class_5, class_4, class_3, class_2, class_1]
+        goNoGoDecision:
+          type: string
+          enum: [pending, go, no_go]
+        goNoGoScore:
+          type: ["integer", "null"]
+        status:
+          type: string
+          enum: [active, awarded, lost, archived]
+        bidDate:
+          type: ["string", "null"]
+        scopeSummary:
+          type: ["string", "null"]
+        fundingSources:
+          type: array
+          items:
+            type: string
+        laborMode:
+          type: string
+          enum: [open_shop, prevailing_wage, both]
+
+    AgentMessage:
+      type: object
+      required: [id, pursuitId, role, content, loadedSkills, attachments, createdAt]
+      properties:
+        id:
+          type: integer
+        pursuitId:
+          type: integer
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+        loadedSkills:
+          type: array
+          items:
+            type: string
+        attachments:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatAttachment"
+        createdAt:
+          type: string
+
+    ChatAttachment:
+      type: object
+      required: [label, url, fileType]
+      properties:
+        label:
+          type: string
+        url:
+          type: string
+        fileType:
+          type: string
+
+    AgentChatInput:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+          minLength: 1
+        skillHint:
+          type: ["string", "null"]
+
+    EstimateLineItem:
+      type: object
+      required:
+        - id
+        - pursuitId
+        - csiDivision
+        - csiCode
+        - description
+        - quantity
+        - unit
+        - unitCost
+        - escalationPct
+        - extendedCost
+        - sourceRef
+        - confidenceGrade
+        - isAiUnconfirmed
+      properties:
+        id:
+          type: integer
+        pursuitId:
+          type: integer
+        csiDivision:
+          type: string
+        csiCode:
+          type: string
+        description:
+          type: string
+        quantity:
+          type: number
+        unit:
+          type: string
+        unitCost:
+          type: number
+        laborRateOpenShop:
+          type: ["number", "null"]
+        laborRatePrevailing:
+          type: ["number", "null"]
+        escalationPct:
+          type: number
+        extendedCost:
+          type: number
+        sourceRef:
+          type: string
+        confidenceGrade:
+          type: string
+          enum: [A, B, C]
+        quoteValidUntil:
+          type: ["string", "null"]
+        isAiUnconfirmed:
+          type: boolean
+
+    EstimateItemInput:
+      type: object
+      required: [csiDivision, csiCode, description, quantity, unit, unitCost, sourceRef, confidenceGrade]
+      properties:
+        csiDivision:
+          type: string
+        csiCode:
+          type: string
+        description:
+          type: string
+        quantity:
+          type: number
+        unit:
+          type: string
+        unitCost:
+          type: number
+        laborRateOpenShop:
+          type: ["number", "null"]
+        laborRatePrevailing:
+          type: ["number", "null"]
+        escalationPct:
+          type: number
+        sourceRef:
+          type: string
+        confidenceGrade:
+          type: string
+          enum: [A, B, C]
+        quoteValidUntil:
+          type: ["string", "null"]
+        isAiUnconfirmed:
+          type: boolean
+
+    EstimateItemUpdate:
+      type: object
+      properties:
+        csiDivision:
+          type: string
+        csiCode:
+          type: string
+        description:
+          type: string
+        quantity:
+          type: number
+        unit:
+          type: string
+        unitCost:
+          type: number
+        escalationPct:
+          type: number
+        sourceRef:
+          type: string
+        confidenceGrade:
+          type: string
+          enum: [A, B, C]
+        quoteValidUntil:
+          type: ["string", "null"]
+        isAiUnconfirmed:
+          type: boolean
+
+    ParametricGenerateInput:
+      type: object
+      properties:
+        replaceExisting:
+          type: boolean
+        escalationMonths:
+          type: integer
+
+    CommercialInputs:
+      type: object
+      required:
+        - overheadPct
+        - marginPct
+        - bondRatePct
+        - bondTiered
+        - insuranceRatePct
+        - taxRatePct
+        - designContingencyPct
+        - constructionContingencyPct
+        - escalationContingencyPct
+        - ownerContingencyPct
+        - gmpMode
+      properties:
+        overheadPct:
+          type: number
+        marginPct:
+          type: number
+        bondRatePct:
+          type: number
+        bondTiered:
+          type: boolean
+        insuranceRatePct:
+          type: number
+        taxRatePct:
+          type: number
+        designContingencyPct:
+          type: number
+        constructionContingencyPct:
+          type: number
+        escalationContingencyPct:
+          type: number
+        ownerContingencyPct:
+          type: number
+        gmpMode:
+          type: boolean
+
+    CommercialInputsUpdate:
+      type: object
+      properties:
+        overheadPct:
+          type: number
+        marginPct:
+          type: number
+        bondRatePct:
+          type: number
+        bondTiered:
+          type: boolean
+        insuranceRatePct:
+          type: number
+        taxRatePct:
+          type: number
+        designContingencyPct:
+          type: number
+        constructionContingencyPct:
+          type: number
+        escalationContingencyPct:
+          type: number
+        ownerContingencyPct:
+          type: number
+        gmpMode:
+          type: boolean
+
+    DivisionRollup:
+      type: object
+      required: [csiDivision, subtotal, sharePct, itemCount]
+      properties:
+        csiDivision:
+          type: string
+        subtotal:
+          type: number
+        sharePct:
+          type: number
+        itemCount:
+          type: integer
+
+    PricingScenario:
+      type: object
+      required:
+        - marginPct
+        - equivalentMarkupPct
+        - costBasis
+        - bondAmount
+        - insuranceAmount
+        - taxAmount
+        - profitAmount
+        - sellingPrice
+        - pricePerGsf
+        - pricePerUnit
+        - iterations
+      properties:
+        marginPct:
+          type: number
+        equivalentMarkupPct:
+          type: number
+        costBasis:
+          type: number
+        bondAmount:
+          type: number
+        insuranceAmount:
+          type: number
+        taxAmount:
+          type: number
+        profitAmount:
+          type: number
+        sellingPrice:
+          type: number
+        pricePerGsf:
+          type: number
+        pricePerUnit:
+          type: number
+        iterations:
+          type: integer
+
+    PursuitEstimate:
+      type: object
+      required:
+        - pursuitId
+        - version
+        - items
+        - divisionRollups
+        - commercial
+        - directCostSubtotal
+        - overheadAmount
+        - designContingencyAmount
+        - constructionContingencyAmount
+        - escalationContingencyAmount
+        - totalCostBasis
+        - selectedScenario
+        - scenarios
+        - gradeBreakdown
+        - indicativeRange
+      properties:
+        pursuitId:
+          type: integer
+        version:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/EstimateLineItem"
+        divisionRollups:
+          type: array
+          items:
+            $ref: "#/components/schemas/DivisionRollup"
+        commercial:
+          $ref: "#/components/schemas/CommercialInputs"
+        directCostSubtotal:
+          type: number
+        overheadAmount:
+          type: number
+        designContingencyAmount:
+          type: number
+        constructionContingencyAmount:
+          type: number
+        escalationContingencyAmount:
+          type: number
+        totalCostBasis:
+          type: number
+        selectedScenario:
+          $ref: "#/components/schemas/PricingScenario"
+        scenarios:
+          type: array
+          items:
+            $ref: "#/components/schemas/PricingScenario"
+        gradeBreakdown:
+          type: object
+          required: [gradeAPct, gradeBPct, gradeCPct]
+          properties:
+            gradeAPct:
+              type: number
+            gradeBPct:
+              type: number
+            gradeCPct:
+              type: number
+        indicativeRange:
+          type: object
+          required: [lowAmount, highAmount, lowPct, highPct, standard]
+          properties:
+            lowAmount:
+              type: number
+            highAmount:
+              type: number
+            lowPct:
+              type: number
+            highPct:
+              type: number
+            standard:
+              type: string
+
+    AuditFinding:
+      type: object
+      required: [id, checkName, severity, status, message, owner]
+      properties:
+        id:
+          type: string
+        checkName:
+          type: string
+        severity:
+          type: string
+          enum: [critical, warning, info]
+        status:
+          type: string
+          enum: [pass, fail, overridden]
+        message:
+          type: string
+        owner:
+          type: string
+        overrideReason:
+          type: ["string", "null"]
+        overriddenBy:
+          type: ["string", "null"]
+        overriddenAt:
+          type: ["string", "null"]
+
+    AuditReport:
+      type: object
+      required:
+        - pursuitId
+        - runAt
+        - primaryTotal
+        - independentAuditorTotal
+        - recalculationVariance
+        - releaseBlocked
+        - findings
+      properties:
+        pursuitId:
+          type: integer
+        runAt:
+          type: string
+        primaryTotal:
+          type: number
+        independentAuditorTotal:
+          type: number
+        recalculationVariance:
+          type: number
+        releaseBlocked:
+          type: boolean
+        findings:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditFinding"
+
+    AuditOverrideInput:
+      type: object
+      required: [findingId, approverName, reason]
+      properties:
+        findingId:
+          type: string
+        approverName:
+          type: string
+          minLength: 1
+        reason:
+          type: string
+          minLength: 5
+
+    ReviewGate:
+      type: object
+      required:
+        - id
+        - pursuitId
+        - gateNumber
+        - title
+        - requiredSignoffs
+        - status
+        - estimateVersion
+      properties:
+        id:
+          type: integer
+        pursuitId:
+          type: integer
+        gateNumber:
+          type: integer
+        title:
+          type: string
+        requiredSignoffs:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [pending, approved, blocked]
+        approvedBy:
+          type: ["string", "null"]
+        approvedAt:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        estimateVersion:
+          type: integer
+
+    GateApprovalInput:
+      type: object
+      required: [approverName, approverRole]
+      properties:
+        approverName:
+          type: string
+          minLength: 1
+        approverRole:
+          type: string
+          minLength: 1
+        notes:
+          type: ["string", "null"]
+
+    SkillFile:
+      type: object
+      required:
+        - slug
+        - agentCode
+        - title
+        - category
+        - description
+        - content
+        - version
+        - updatedAt
+      properties:
+        slug:
+          type: string
+        agentCode:
+          type: string
+        title:
+          type: string
+        category:
+          type: string
+          enum: [harness, resolver, specialist, learning]
+        description:
+          type: string
+        content:
+          type: string
+        version:
+          type: integer
+        updatedAt:
+          type: string
+
+    SkillUpdate:
+      type: object
+      required: [content, updatedBy, changeNote]
+      properties:
+        content:
+          type: string
+          minLength: 10
+        updatedBy:
+          type: string
+          minLength: 1
+        changeNote:
+          type: string
+          minLength: 3
+
+    MemoryPage:
+      type: object
+      required:
+        - id
+        - entityType
+        - title
+        - aliases
+        - summary
+        - timeline
+        - sourceRef
+        - verifiedDate
+        - contradictions
+        - updatedAt
+      properties:
+        id:
+          type: integer
+        entityType:
+          type: string
+          enum: [pursuit, subcontractor, supplier, client, jurisdiction, wage_determination]
+        title:
+          type: string
+        aliases:
+          type: array
+          items:
+            type: string
+        summary:
+          type: string
+        timeline:
+          type: array
+          items:
+            type: string
+        sourceRef:
+          type: string
+        verifiedDate:
+          type: string
+        contradictions:
+          type: array
+          items:
+            type: string
+        updatedAt:
+          type: string
+
+    MemoryPageInput:
+      type: object
+      required: [entityType, title, summary, sourceRef, verifiedDate]
+      properties:
+        entityType:
+          type: string
+          enum: [pursuit, subcontractor, supplier, client, jurisdiction, wage_determination]
+        title:
+          type: string
+          minLength: 1
+        aliases:
+          type: array
+          items:
+            type: string
+        summary:
+          type: string
+        timeline:
+          type: array
+          items:
+            type: string
+        sourceRef:
+          type: string
+        verifiedDate:
+          type: string
+        contradictions:
+          type: array
+          items:
+            type: string
+
+    MemoryPageUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        aliases:
+          type: array
+          items:
+            type: string
+        summary:
+          type: string
+        timeline:
+          type: array
+          items:
+            type: string
+        sourceRef:
+          type: string
+        verifiedDate:
+          type: string
+        contradictions:
+          type: array
+          items:
+            type: string
+
+    RegulatoryRule:
+      type: object
+      required:
+        - id
+        - jurisdiction
+        - category
+        - title
+        - triggerCondition
+        - requirement
+        - citation
+        - effectiveDate
+        - lastCheckedDate
+        - needsCounselConfirm
+      properties:
+        id:
+          type: string
+        jurisdiction:
+          type: string
+        category:
+          type: string
+        title:
+          type: string
+        triggerCondition:
+          type: string
+        requirement:
+          type: string
+        citation:
+          type: string
+        effectiveDate:
+          type: string
+        lastCheckedDate:
+          type: string
+        needsCounselConfirm:
+          type: boolean
+
+    RegulatoryEvalInput:
+      type: object
+      required: [state, fundingSources, contractValue, unitCount, isPublicWork]
+      properties:
+        state:
+          type: string
+          enum: [OR, CA, WA]
+        fundingSources:
+          type: array
+          items:
+            type: string
+        contractValue:
+          type: number
+        unitCount:
+          type: integer
+        isPublicWork:
+          type: boolean
+
+    RegulatoryDetermination:
+      type: object
+      required:
+        - checkedAt
+        - davisBaconTriggered
+        - statePrevailingWageTriggered
+        - babaTriggered
+        - subListingRequired
+        - apprenticeshipRequired
+        - counselReviewRequired
+        - applicableRules
+        - warnings
+      properties:
+        checkedAt:
+          type: string
+        davisBaconTriggered:
+          type: boolean
+        statePrevailingWageTriggered:
+          type: boolean
+        babaTriggered:
+          type: boolean
+        subListingRequired:
+          type: boolean
+        apprenticeshipRequired:
+          type: boolean
+        counselReviewRequired:
+          type: boolean
+        applicableRules:
+          type: array
+          items:
+            $ref: "#/components/schemas/RegulatoryRule"
+        warnings:
+          type: array
+          items:
+            type: string
+
+    AuditLogEntry:
+      type: object
+      required:
+        - id
+        - pursuitId
+        - actor
+        - action
+        - entityType
+        - detail
+        - prevHash
+        - entryHash
+        - createdAt
+      properties:
+        id:
+          type: integer
+        pursuitId:
+          type: ["integer", "null"]
+        actor:
+          type: string
+        action:
+          type: string
+        entityType:
+          type: string
+        detail:
+          type: string
+        prevHash:
+          type: string
+        entryHash:
+          type: string
+        createdAt:
+          type: string
+
+    AuditLogResponse:
+      type: object
+      required: [chainValid, totalEntries, entries]
+      properties:
+        chainValid:
+          type: boolean
+        totalEntries:
+          type: integer
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditLogEntry"
+
+    BacktestRecord:
+      type: object
+      required:
+        - id
+        - projectName
+        - projectType
+        - locationState
+        - estimateClass
+        - referenceValue
+        - agentEstimate
+        - variancePct
+        - indicativeLowPct
+        - indicativeHighPct
+        - passed
+        - missedCriticalScope
+        - lastRunAt
+      properties:
+        id:
+          type: integer
+        projectName:
+          type: string
+        projectType:
+          type: string
+        locationState:
+          type: string
+        estimateClass:
+          type: string
+        referenceValue:
+          type: number
+        agentEstimate:
+          type: number
+        variancePct:
+          type: number
+        indicativeLowPct:
+          type: number
+        indicativeHighPct:
+          type: number
+        passed:
+          type: boolean
+        missedCriticalScope:
+          type: integer
+        notes:
+          type: ["string", "null"]
+        lastRunAt:
+          type: string
+
+    BacktestSuiteSummary:
+      type: object
+      required:
+        - totalProjects
+        - passedCount
+        - passRatePct
+        - meetsPassCriterion
+        - lastRunAt
+        - records
+      properties:
+        totalProjects:
+          type: integer
+        passedCount:
+          type: integer
+        passRatePct:
+          type: number
+        meetsPassCriterion:
+          type: boolean
+        lastRunAt:
+          type: string
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/BacktestRecord"
+
+    FirmSettings:
+      type: object
+      required:
+        - id
+        - firmName
+        - defaultProfile
+        - defaultOverheadPct
+        - defaultMarginPct
+        - pricingDisplayMode
+        - defaultBondRatePct
+        - defaultInsuranceRatePct
+        - defaultTaxRatePct
+        - defaultEstimatorOfRecord
+        - defaultPrincipalApprover
+        - budgetPrincipalThreshold
+        - hardBidSecondReviewerThreshold
+        - counselContact
+        - scheduledJobsEnabled
+      properties:
+        id:
+          type: integer
+        firmName:
+          type: string
+        defaultProfile:
+          type: string
+          enum: [profile_a, profile_b]
+        defaultOverheadPct:
+          type: number
+        defaultMarginPct:
+          type: number
+        pricingDisplayMode:
+          type: string
+          enum: [margin, markup]
+        defaultBondRatePct:
+          type: number
+        defaultInsuranceRatePct:
+          type: number
+        defaultTaxRatePct:
+          type: number
+        defaultEstimatorOfRecord:
+          type: string
+        defaultPrincipalApprover:
+          type: string
+        budgetPrincipalThreshold:
+          type: number
+        hardBidSecondReviewerThreshold:
+          type: number
+        counselContact:
+          type: string
+        scheduledJobsEnabled:
+          type: boolean
+
+    FirmSettingsUpdate:
+      type: object
+      properties:
+        firmName:
+          type: string
+        defaultProfile:
+          type: string
+          enum: [profile_a, profile_b]
+        defaultOverheadPct:
+          type: number
+        defaultMarginPct:
+          type: number
+        pricingDisplayMode:
+          type: string
+          enum: [margin, markup]
+        defaultBondRatePct:
+          type: number
+        defaultInsuranceRatePct:
+          type: number
+        defaultTaxRatePct:
+          type: number
+        defaultEstimatorOfRecord:
+          type: string
+        defaultPrincipalApprover:
+          type: string
+        budgetPrincipalThreshold:
+          type: number
+        hardBidSecondReviewerThreshold:
+          type: number
+        counselContact:
+          type: string
+        scheduledJobsEnabled:
+          type: boolean

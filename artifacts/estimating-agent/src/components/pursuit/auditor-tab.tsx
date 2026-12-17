@@ -89,7 +89,7 @@ export function AuditorTab({ pursuitId, defaultApprover }: { pursuitId: number; 
       </Panel>
 
       <Dialog open={!!target} onOpenChange={(o) => !o && setTarget(null)}>
-        <DialogContent className="max-w-md rounded-sm">
+        <DialogContent className="max-w-md rounded-lg">
           <DialogHeader>
             <DialogTitle className="font-display text-primary">Named human override</DialogTitle>
             <DialogDescription>{target?.checkName}. Overrides are permanent, attributed, and written to the hash-chained log.</DialogDescription>

@@ -49,7 +49,7 @@ function PageDialog({ page, open, onOpenChange }: { page: MemoryPage | null; ope
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90dvh] max-w-2xl overflow-y-auto rounded-sm">
+      <DialogContent className="max-h-[90dvh] max-w-2xl overflow-y-auto rounded-lg">
         <DialogHeader>
           <DialogTitle className="font-display text-primary">{page ? "Edit memory page" : "New memory page"}</DialogTitle>
           <DialogDescription>Brain first: the agent reads these before it reaches for the web. Keep sources and verified dates honest.</DialogDescription>
@@ -103,7 +103,7 @@ export default function MemoryPageView() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {list.data!.map((m) => (
-            <article key={m.id} className="tick-corners group flex flex-col border border-card-border bg-card p-4 reveal" data-testid={`card-memory-${m.id}`}>
+            <article key={m.id} className="group flex flex-col border border-card-border bg-card p-4 reveal" data-testid={`card-memory-${m.id}`}>
               <div className="flex items-start justify-between gap-2">
                 <Tag tone="ink">{humanize(m.entityType)}</Tag>
                 <div className="flex gap-1 opacity-50 transition-opacity group-hover:opacity-100">
@@ -136,7 +136,7 @@ export default function MemoryPageView() {
       )}
       <PageDialog page={dlg.page} open={dlg.open} onOpenChange={(o) => setDlg((d) => ({ ...d, open: o }))} />
       <AlertDialog open={!!toDel} onOpenChange={(o) => !o && setToDel(null)}>
-        <AlertDialogContent className="rounded-sm">
+        <AlertDialogContent className="rounded-lg">
           <AlertDialogHeader><AlertDialogTitle>Forget "{toDel?.title}"?</AlertDialogTitle><AlertDialogDescription>The agent will no longer read this page before answering.</AlertDialogDescription></AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel data-testid="button-cancel-delete-memory">Keep</AlertDialogCancel>

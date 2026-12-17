@@ -20,7 +20,7 @@ export const pct = (n: number | null | undefined, digits = 1) =>
 
 export const dateShort = (s: string | null | undefined) => {
   if (!s) return "—";
-  const d = new Date(s);
+  const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(s) ? `${s}T12:00:00` : s);
   if (Number.isNaN(d.getTime())) return s;
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 };

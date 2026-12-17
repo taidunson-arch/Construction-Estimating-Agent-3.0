@@ -60,7 +60,7 @@ function ItemDialog({ pursuitId, item, open, onOpenChange }: { pursuitId: number
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl rounded-sm">
+      <DialogContent className="max-w-xl rounded-lg">
         <DialogHeader>
           <DialogTitle className="font-display text-primary">{item ? "Edit line item" : "Add line item"}</DialogTitle>
           <DialogDescription>Every line must cite a source and carry an A/B/C confidence grade.</DialogDescription>
@@ -205,7 +205,7 @@ export function EstimateTab({ pursuitId, estimate }: { pursuitId: number; estima
 
       <ItemDialog pursuitId={pursuitId} item={dlg.item} open={dlg.open} onOpenChange={(o) => setDlg((d) => ({ ...d, open: o }))} />
       <Dialog open={genOpen} onOpenChange={setGenOpen}>
-        <DialogContent className="max-w-md rounded-sm">
+        <DialogContent className="max-w-md rounded-lg">
           <DialogHeader>
             <DialogTitle className="font-display text-primary">Parametric generator</DialogTitle>
             <DialogDescription>Deterministic Class 4/5 quantities from building geometry. Generated lines are graded C and flagged AI-unconfirmed until reviewed.</DialogDescription>

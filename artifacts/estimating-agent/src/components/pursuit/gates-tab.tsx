@@ -46,7 +46,7 @@ export function GatesTab({ pursuitId, eor, principal }: { pursuitId: number; eor
       {gates.isLoading ? <Rows n={4} h="h-24" /> : gates.isError ? <ErrorState onRetry={() => gates.refetch()} /> : (gates.data?.length ?? 0) === 0 ? <EmptyState title="No gates configured" /> : (
         <ol className="relative grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {gates.data!.sort((a, b) => a.gateNumber - b.gateNumber).map((g) => (
-            <li key={g.id} className={cn("tick-corners flex flex-col border bg-card p-4 reveal", g.status === "approved" ? "border-grade-a/50" : g.status === "blocked" ? "border-destructive/50 hatch" : "border-card-border")} data-testid={`gate-${g.gateNumber}`}>
+            <li key={g.id} className={cn("flex flex-col border bg-card p-4 reveal", g.status === "approved" ? "border-grade-a/50" : g.status === "blocked" ? "border-destructive/50 hatch" : "border-card-border")} data-testid={`gate-${g.gateNumber}`}>
               <div className="flex items-center justify-between">
                 <span className="font-display text-4xl font-black text-primary/15">G{g.gateNumber}</span>
                 <Tag tone={g.status === "approved" ? "good" : g.status === "blocked" ? "bad" : "warn"}>{g.status === "approved" ? <Check className="h-3 w-3" /> : g.status === "blocked" ? <Ban className="h-3 w-3" /> : null}{g.status}</Tag>
@@ -71,7 +71,7 @@ export function GatesTab({ pursuitId, eor, principal }: { pursuitId: number; eor
       )}
 
       <Dialog open={!!target} onOpenChange={(o) => !o && setTarget(null)}>
-        <DialogContent className="max-w-md rounded-sm">
+        <DialogContent className="max-w-md rounded-lg">
           <DialogHeader>
             <DialogTitle className="font-display text-primary">Gate {target?.gateNumber} sign-off</DialogTitle>
             <DialogDescription>{target?.title}. This records a human decision; the agent cannot perform it.</DialogDescription>

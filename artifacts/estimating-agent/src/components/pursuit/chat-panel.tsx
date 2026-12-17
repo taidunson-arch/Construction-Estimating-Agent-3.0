@@ -147,7 +147,7 @@ export function ChatPanel({ pursuitId }: { pursuitId: number }) {
   const list = msgs.data ?? [];
 
   return (
-    <div className="flex h-[calc(100dvh-220px)] min-h-[520px] flex-col tick-corners border border-card-border bg-card">
+    <div className="flex h-[calc(100dvh-220px)] min-h-[520px] flex-col border border-card-border bg-card">
       <header className="flex items-center justify-between border-b border-card-border px-4 py-2.5">
         <div className="flex items-center gap-2">
           <span className="font-mono text-[10px] font-semibold text-accent">A0</span>

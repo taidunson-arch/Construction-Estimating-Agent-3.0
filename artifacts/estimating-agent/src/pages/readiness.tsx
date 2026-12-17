@@ -46,7 +46,7 @@ function ShadowDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg rounded-sm">
+      <DialogContent className="max-w-lg rounded-lg">
         <DialogHeader>
           <DialogTitle className="font-display text-primary">Log shadow run</DialogTitle>
           <DialogDescription>Agent and human estimate the same pursuit independently. The SME grades the agent against the rubric.</DialogDescription>

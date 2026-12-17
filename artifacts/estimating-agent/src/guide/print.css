@@ -1,0 +1,34 @@
+@media print {
+  body:has(.guide-print) {
+    background: white;
+    color: black;
+  }
+  body:has(.guide-print) :is(aside, header, .guide-screen),
+  body:has(.guide-print)::before {
+    display: none !important;
+  }
+  body:has(.guide-print) #root > div,
+  body:has(.guide-print) main {
+    padding: 0 !important;
+    max-width: none;
+  }
+  .guide-print {
+    display: block !important;
+    font-size: 11pt;
+    line-height: 1.48;
+  }
+  .guide-print article + article {
+    break-before: page;
+  }
+  .guide-print h1 {
+    font-size: 23pt;
+    margin: 10pt 0;
+  }
+  .guide-print li {
+    margin: 12pt 0;
+    break-inside: avoid;
+  }
+  .guide-print p {
+    margin: 10pt 0;
+  }
+}

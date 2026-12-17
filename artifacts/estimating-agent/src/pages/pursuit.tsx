@@ -29,7 +29,10 @@ export default function PursuitPage() {
   const id = Number(params.id);
   const qc = useQueryClient();
   const { toast } = useToast();
-  const [tab, setTab] = useState("estimate");
+  const [tab, setTab] = useState(() => {
+    const requested = new URLSearchParams(window.location.search).get("tab");
+    return requested && ["commercial", "audit", "gates"].includes(requested) ? requested : "estimate";
+  });
   const p = useGetPursuit(id, { query: { enabled: !!id, queryKey: getGetPursuitQueryKey(id) } });
   const est = useGetPursuitEstimate(id, { query: { enabled: !!id, queryKey: getGetPursuitEstimateQueryKey(id) } });
   const upd = useUpdatePursuit();

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutGrid, BookOpenText, Brain, Scale, ShieldCheck, Settings2, Rocket, Menu, X } from "lucide-react";
+import { LayoutGrid, BookOpenText, Brain, Scale, ShieldCheck, Settings2, Rocket, Menu, X, BookOpen } from "lucide-react";
 import { useHealthCheck, getHealthCheckQueryKey } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +12,7 @@ const NAV = [
   { href: "/audit", label: "Audit & Back-Test", code: "V-05", icon: ShieldCheck },
   { href: "/settings", label: "Firm Settings", code: "F-06", icon: Settings2 },
   { href: "/readiness", label: "Readiness & Shadow", code: "P-07", icon: Rocket },
+  { href: "/guide", label: "User Guide", code: "G-08", icon: BookOpen },
 ];
 
 function Health() {
@@ -93,7 +94,7 @@ export function Layout({ children }: { children: ReactNode }) {
         </button>
       </header>
       {open && (
-        <div className="fixed inset-x-0 top-[60px] z-30 rounded-b-2xl bg-sidebar px-3 pb-4 shadow-xl reveal md:hidden">
+        <div className="fixed inset-x-0 top-[60px] max-h-[calc(100dvh-60px)] overflow-y-auto z-30 rounded-b-2xl bg-sidebar px-3 pb-4 shadow-xl reveal md:hidden">
           <NavItems onNav={() => setOpen(false)} />
           <div className="px-3 pt-3"><Health /></div>
         </div>

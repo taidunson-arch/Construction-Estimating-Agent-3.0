@@ -6,6 +6,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { Layout } from '@/components/layout';
 import NotFound from '@/pages/not-found';
 import Dashboard from '@/pages/dashboard';
+import Guide from "@/pages/guide";
 import PursuitPage from '@/pages/pursuit';
 import SkillsPage from '@/pages/skills';
 import MemoryPageView from '@/pages/memory';
@@ -24,6 +25,7 @@ function Router() {
         <Switch>
           <Route path="/" component={Dashboard} />
           <Route path="/pursuits/:id" component={PursuitPage} />
+          <Route path="/guide/:chapter?" component={Guide} />
           <Route path="/skills" component={SkillsPage} />
           <Route path="/memory" component={MemoryPageView} />
           <Route path="/regulatory" component={RegulatoryPage} />

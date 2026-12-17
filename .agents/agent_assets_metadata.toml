@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "C-9abh6AgFxNpnVKqMgHz"
+uri = "file://.local/outputs/Cascadia-Precon-Estimating-Agent-Deck.pptx"
+type = "slides"
+title = "Cascadia Precon Estimating Agent Deck.pptx"

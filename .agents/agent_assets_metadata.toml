@@ -6,3 +6,18 @@ id = "C-9abh6AgFxNpnVKqMgHz"
 uri = "file://.local/outputs/Cascadia-Precon-Estimating-Agent-Deck.pptx"
 type = "slides"
 title = "Cascadia Precon Estimating Agent Deck.pptx"
+logical_id = "5bccf0d0-b5d7-467b-ab05-e70907788aa0"
+
+[[outputs]]
+id = "QMZ-NQK3XPXndZzvRvEx1"
+uri = "file://generated-artifacts/Cascadia-Precon-User-Guide.pdf"
+type = "pdf"
+title = "Cascadia Precon Estimating Agent — User Guide"
+description = "21-page PDF with a linked table of contents, bookmarks, all 19 chapters and 83 steps and reference entries."
+logical_id = "b7b340d4-7c30-4770-be58-a8a77d8aa7dd"
+content_hash = "sha256:57340eebedada21b256bceed6dba349b369d5012f8a4a0f2b53b46bd7e28715f"
+size = 92040
+mtime_ms = 1797484499627
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:91f1a0f8-3ae5-406e-a659-63b6c627be65/b7b340d4-7c30-4770-be58-a8a77d8aa7dd/e80a0a38-9a88-4450-9185-94331ae99c6a"
+storage_version_token = "1797484513275533"
+content_type = "application/pdf"

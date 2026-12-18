@@ -5,7 +5,7 @@
 #   /estimating-agent-deck/     Slides deck (artifacts/estimating-agent-deck)
 FROM node:22-bookworm-slim AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true
-RUN corepack enable && corepack prepare pnpm@10.28.0 --activate
+RUN npm install -g pnpm@10.28.0
 WORKDIR /app
 
 # ---- dependencies (cached layer) ---------------------------------------------

@@ -1,4 +1,4 @@
-import { type StoredAuditFinding } from "@workspace/db";
+import type { StoredAuditFinding } from "./types";
 import {
   type CalcLineItemInput,
   type CommercialParams,

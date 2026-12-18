@@ -80,6 +80,17 @@ The repo ships ready-made configs for the cheapest practical hosts:
 
 Health check: `GET /api/healthz`.
 
+### Claude artifact build (no server, no third-party host)
+
+`artifacts/estimating-agent` also builds as a self-contained **Claude artifact**: the whole Express API is re-implemented in the browser (`src/artifact/local-api`), rows persist in the artifact's shared database, chat runs through the viewer's Claude plan via the `sample` capability, and exports go through the `downloads` capability. The live copy is at <https://claude.ai/artifact/RD9tLUHnW7qYat6Uqqitv4>.
+
+```bash
+pnpm --filter @workspace/estimating-agent run seed:artifact    # regenerates artifact/public/seed.json
+pnpm --filter @workspace/estimating-agent run build:artifact   # -> artifacts/estimating-agent/dist/artifact
+```
+
+Publish `dist/artifact/artifact.html` as `index.html` together with `assets/` and `seed.json`, and declare `db`, `sample` and `downloads`. Without a database the page runs in **demo mode** (seed data, nothing saved). Routes are hash-based (`#pursuit-1`, `#skills`, `#firm-settings`, ...). See `docs/ARTIFACT.md` for the behaviour differences from the server clone.
+
 ## Architecture notes
 
 * **Thin Harness / Fat Skills** — `claudeHarness.ts` builds the system prompt from the pursuit snapshot, preloaded project memory, the A14 regulatory snapshot, the latest A10 audit and the *skill files* selected by the deterministic resolver. Six task-shaped tools run in code: `lookup_project_memory`, `evaluate_regulatory_rules`, `solve_commercial_scenarios`, `propose_estimate_line_item`, `run_parametric_generator`, `run_independent_audit`.

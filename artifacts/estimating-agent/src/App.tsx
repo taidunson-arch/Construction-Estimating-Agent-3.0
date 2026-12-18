@@ -14,7 +14,7 @@ import RegulatoryPage from '@/pages/regulatory';
 import AuditPage from '@/pages/audit';
 import SettingsPage from '@/pages/settings';
 import ReadinessPage from '@/pages/readiness';
-import { Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
+import { Route, Switch, useLocation, Router as WouterRouter, type BaseLocationHook, type BaseSearchHook } from 'wouter';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false, staleTime: 10_000 } } });
 
@@ -44,11 +44,19 @@ function RoutedErrorBoundary({ children }: { children: ReactNode }) {
   return <ErrorBoundary resetKey={location}>{children}</ErrorBoundary>;
 }
 
-function App() {
+export interface AppProps {
+  /** Router base path. Defaults to the Vite base URL (browser history routing). */
+  base?: string;
+  /** Alternative location hook, e.g. an in-memory one for sandboxed hosts. */
+  hook?: BaseLocationHook;
+  searchHook?: BaseSearchHook;
+}
+
+function App({ base = import.meta.env.BASE_URL.replace(/\/$/, ''), hook, searchHook }: AppProps = {}) {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+        <WouterRouter base={base} hook={hook} searchHook={searchHook}>
           <Router />
         </WouterRouter>
         <Toaster />

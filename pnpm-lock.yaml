@@ -259,6 +259,9 @@ importers:
       '@workspace/api-client-react':
         specifier: workspace:*
         version: link:../../lib/api-client-react
+      '@workspace/api-zod':
+        specifier: workspace:*
+        version: link:../../lib/api-zod
       class-variance-authority:
         specifier: 'catalog:'
         version: 0.7.1
@@ -316,6 +319,9 @@ importers:
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.15
       tw-animate-css:
         specifier: ^1.4.0
         version: 1.4.0
@@ -328,6 +334,9 @@ importers:
       wouter:
         specifier: ^3.3.5
         version: 3.13.0(react@19.1.0)
+      xlsx:
+        specifier: ^0.18.5
+        version: 0.18.5
       zod:
         specifier: 'catalog:'
         version: 4.6.7

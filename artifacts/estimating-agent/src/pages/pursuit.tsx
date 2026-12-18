@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "wouter";
+import { Link, useParams, useSearch } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, FileSpreadsheet, FileText, AlertTriangle, ChevronRight } from "lucide-react";
 import {
@@ -23,14 +23,16 @@ import { CommercialTab } from "@/components/pursuit/commercial-tab";
 import { AuditorTab } from "@/components/pursuit/auditor-tab";
 import { GatesTab } from "@/components/pursuit/gates-tab";
 import { usdCompact, num, humanize, classLabel, STAGES, dateShort } from "@/lib/format";
+import { downloadFromApi } from "@/lib/download";
 
 export default function PursuitPage() {
   const params = useParams<{ id: string }>();
   const id = Number(params.id);
   const qc = useQueryClient();
   const { toast } = useToast();
+  const search = useSearch();
   const [tab, setTab] = useState(() => {
-    const requested = new URLSearchParams(window.location.search).get("tab");
+    const requested = new URLSearchParams(search).get("tab");
     return requested && ["commercial", "audit", "gates"].includes(requested) ? requested : "estimate";
   });
   const p = useGetPursuit(id, { query: { enabled: !!id, queryKey: getGetPursuitQueryKey(id) } });
@@ -79,8 +81,8 @@ export default function PursuitPage() {
           <div className="flex flex-col items-start gap-2 lg:items-end">
             <div className="font-mono text-3xl font-semibold text-primary" data-testid="text-pursuit-total">{usdCompact(d.estimatedTotal)}</div>
             <div className="flex flex-wrap gap-2">
-              <Button asChild size="sm" variant="outline"><a href={`${base}api/pursuits/${id}/export/workbook`} download data-testid="link-export-workbook"><FileSpreadsheet className="mr-1 h-3.5 w-3.5" />Workbook .xlsx</a></Button>
-              <Button asChild size="sm" variant="outline"><a href={`${base}api/pursuits/${id}/export/proposal`} download data-testid="link-export-proposal"><FileText className="mr-1 h-3.5 w-3.5" />Basis of Estimate .md</a></Button>
+              <Button size="sm" variant="outline" onClick={() => downloadFromApi(`${base}api/pursuits/${id}/export/workbook`, `${d.code}_Estimate_Workbook.xlsx`)} data-testid="link-export-workbook"><FileSpreadsheet className="mr-1 h-3.5 w-3.5" />Workbook .xlsx</Button>
+              <Button size="sm" variant="outline" onClick={() => downloadFromApi(`${base}api/pursuits/${id}/export/proposal`, `${d.code}_Basis_of_Estimate.md`)} data-testid="link-export-proposal"><FileText className="mr-1 h-3.5 w-3.5" />Basis of Estimate .md</Button>
             </div>
           </div>
         </div>

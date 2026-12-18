@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Tag, Rows, ErrorState } from "@/components/kit";
 import { cn } from "@/lib/utils";
+import { downloadFromApi } from "@/lib/download";
 import { dateTime } from "@/lib/format";
 
 const QUICK = [
@@ -30,14 +31,14 @@ function Attachment({ a }: { a: ChatAttachment }) {
   const isX = a.fileType.includes("xls") || a.url.includes("workbook");
   const href = a.url.startsWith("http") ? a.url : `${import.meta.env.BASE_URL.replace(/\/$/, "")}${a.url.startsWith("/") ? "" : "/"}${a.url}`;
   return (
-    <a href={href} download className="group flex items-center gap-3 border border-primary/30 bg-background/60 px-3 py-2 transition-colors hover:border-accent hover:bg-accent/5" data-testid={`link-attachment-${a.label}`}>
+    <button type="button" onClick={() => downloadFromApi(href, a.label)} className="group flex w-full items-center gap-3 border border-primary/30 bg-background/60 px-3 py-2 text-left transition-colors hover:border-accent hover:bg-accent/5" data-testid={`link-attachment-${a.label}`}>
       <div className="flex h-8 w-8 items-center justify-center bg-primary text-primary-foreground">{isX ? <FileSpreadsheet className="h-4 w-4" /> : <FileText className="h-4 w-4" />}</div>
       <div className="min-w-0 flex-1">
         <div className="truncate text-xs font-semibold text-primary">{a.label}</div>
         <div className="font-mono text-[10px] uppercase text-muted-foreground">{a.fileType}</div>
       </div>
       <Download className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-y-0.5 group-hover:text-accent" />
-    </a>
+    </button>
   );
 }
 

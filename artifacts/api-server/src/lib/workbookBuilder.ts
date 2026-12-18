@@ -1,7 +1,7 @@
 import * as XLSX from "xlsx";
 import { type ComputedEstimate } from "./calcEngine";
 import { evaluateRegulatoryDeterminations } from "./regulatoryEngine";
-import { type StoredAuditFinding } from "@workspace/db";
+import type { StoredAuditFinding } from "./types";
 
 export interface WorkbookPursuitMeta {
   id: number;
@@ -28,7 +28,7 @@ export interface WorkbookPursuitMeta {
 /**
  * Section 18: Multi-sheet Excel Estimate Workbook (.xlsx)
  */
-export function buildEstimateWorkbookBuffer(params: {
+export interface WorkbookBuildParams {
   pursuit: WorkbookPursuitMeta;
   estimate: ComputedEstimate;
   auditFindings: StoredAuditFinding[];
@@ -37,10 +37,18 @@ export function buildEstimateWorkbookBuffer(params: {
     title: string;
     status: string;
     approvedBy: string | null;
-    approvedAt: Date | null;
+    approvedAt: Date | string | null;
     notes: string | null;
   }>;
-}): Buffer {
+}
+
+/** Node entry point: returns a Buffer for Express `res.send`. */
+export function buildEstimateWorkbookBuffer(params: WorkbookBuildParams): Buffer {
+  return Buffer.from(buildEstimateWorkbookBytes(params));
+}
+
+/** Runtime-agnostic entry point (Node or browser): returns raw .xlsx bytes. */
+export function buildEstimateWorkbookBytes(params: WorkbookBuildParams): Uint8Array {
   const { pursuit, estimate, auditFindings, gates } = params;
   const wb = XLSX.utils.book_new();
 
@@ -196,14 +204,14 @@ export function buildEstimateWorkbookBuffer(params: {
       g.title,
       g.status.toUpperCase(),
       g.approvedBy ?? "Pending",
-      g.approvedAt ? g.approvedAt.toISOString() : "",
+      g.approvedAt ? (typeof g.approvedAt === "string" ? g.approvedAt : g.approvedAt.toISOString()) : "",
       g.notes ?? "",
     ]),
   ];
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(gateRows), "Revision Log");
 
-  const arrayBuffer = XLSX.write(wb, { type: "buffer", bookType: "xlsx" });
-  return Buffer.from(arrayBuffer);
+  const bytes = XLSX.write(wb, { type: "array", bookType: "xlsx" }) as ArrayBuffer | Uint8Array;
+  return bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
 }
 
 /**

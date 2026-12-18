@@ -1,0 +1,37 @@
+# Local / self-hosted stack: Postgres 16 + the app image.
+#   cp .env.example .env   (set ANTHROPIC_API_KEY)
+#   docker compose up --build
+# App:  http://localhost:8080        Deck: http://localhost:8080/estimating-agent-deck/
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: estimating_agent
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d estimating_agent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    ports:
+      - "5432:5432"
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/estimating_agent
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:-}
+      NODE_ENV: production
+      PORT: 8080
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:

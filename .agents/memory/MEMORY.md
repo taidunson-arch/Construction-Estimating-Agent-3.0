@@ -1,1 +1,0 @@
-- [Estimating dashboard style](dashboard-style.md) — use the supplied forest-green and cream dashboard as the visual reference for the next agent upgrade.

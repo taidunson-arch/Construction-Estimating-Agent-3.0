@@ -1,0 +1,149 @@
+[
+  {
+    "name": "01-dashboard",
+    "path": "/",
+    "ok": true,
+    "ms": 2023,
+    "note": ""
+  },
+  {
+    "name": "02-dashboard-new-pursuit",
+    "path": "/",
+    "ok": true,
+    "ms": 1636,
+    "note": ""
+  },
+  {
+    "name": "03-pursuit-estimate",
+    "path": "/pursuits/1",
+    "ok": true,
+    "ms": 1582,
+    "note": ""
+  },
+  {
+    "name": "04-pursuit-commercial",
+    "path": "/pursuits/1",
+    "ok": true,
+    "ms": 1643,
+    "note": ""
+  },
+  {
+    "name": "05-pursuit-auditor",
+    "path": "/pursuits/1",
+    "ok": true,
+    "ms": 3162,
+    "note": ""
+  },
+  {
+    "name": "06-pursuit-gates",
+    "path": "/pursuits/1",
+    "ok": true,
+    "ms": 2429,
+    "note": ""
+  },
+  {
+    "name": "07-pursuit-chat-claude",
+    "path": "/pursuits/2",
+    "ok": true,
+    "ms": 2915,
+    "note": ""
+  },
+  {
+    "name": "08-skills",
+    "path": "/skills",
+    "ok": true,
+    "ms": 1584,
+    "note": ""
+  },
+  {
+    "name": "09-memory",
+    "path": "/memory",
+    "ok": true,
+    "ms": 1549,
+    "note": ""
+  },
+  {
+    "name": "10-regulatory",
+    "path": "/regulatory",
+    "ok": true,
+    "ms": 2407,
+    "note": ""
+  },
+  {
+    "name": "11-audit-backtest",
+    "path": "/audit",
+    "ok": true,
+    "ms": 1556,
+    "note": ""
+  },
+  {
+    "name": "12-settings",
+    "path": "/settings",
+    "ok": true,
+    "ms": 1515,
+    "note": ""
+  },
+  {
+    "name": "13-readiness",
+    "path": "/readiness",
+    "ok": true,
+    "ms": 1580,
+    "note": ""
+  },
+  {
+    "name": "14-guide",
+    "path": "/guide",
+    "ok": true,
+    "ms": 1561,
+    "note": ""
+  },
+  {
+    "name": "15-guide-chapter-claude",
+    "path": "/guide/claude",
+    "ok": true,
+    "ms": 1541,
+    "note": ""
+  },
+  {
+    "name": "16-not-found",
+    "path": "/nope/nothing-here",
+    "ok": true,
+    "ms": 1474,
+    "note": ""
+  },
+  {
+    "name": "17-mobile-dashboard",
+    "path": "/",
+    "ok": true,
+    "ms": 2060,
+    "note": ""
+  },
+  {
+    "name": "20-deck-viewer",
+    "path": "/estimating-agent-deck/",
+    "ok": true,
+    "ms": 3409,
+    "note": ""
+  },
+  {
+    "name": "21-deck-slide-1",
+    "path": "/estimating-agent-deck/slide1",
+    "ok": true,
+    "ms": 1411,
+    "note": ""
+  },
+  {
+    "name": "22-deck-slide-5-architecture",
+    "path": "/estimating-agent-deck/slide5",
+    "ok": true,
+    "ms": 1406,
+    "note": ""
+  },
+  {
+    "name": "23-deck-slide-9",
+    "path": "/estimating-agent-deck/slide9",
+    "ok": true,
+    "ms": 1393,
+    "note": ""
+  }
+]

@@ -1,0 +1,21 @@
+# Render Blueprint: one web service built from the Dockerfile + a managed Postgres.
+# Set ANTHROPIC_API_KEY in the Render dashboard after the first deploy.
+services:
+  - type: web
+    name: construction-estimating-agent
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/healthz
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: estimating-agent-db
+          property: connectionString
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: NODE_ENV
+        value: production
+databases:
+  - name: estimating-agent-db
+    plan: basic-256mb
+    postgresMajorVersion: "16"

@@ -1,0 +1,120 @@
+{
+  "code": "SITKA-2026-RB",
+  "name": "Sitka Apartments \u2014 2026 Rebuild Cost Study",
+  "clientName": "BRIDGE Housing",
+  "projectType": "mixed_use",
+  "locationState": "OR",
+  "jurisdiction": "Portland (Pearl District)",
+  "gsf": 195000,
+  "unitCount": 209,
+  "floorCount": 6,
+  "estimateClass": "class_5",
+  "deliveryMethod": "negotiated",
+  "fundingSources": [
+    "state_public"
+  ],
+  "laborMode": "prevailing_wage",
+  "stage": 4,
+  "estimatorOfRecord": "Tai Dunson",
+  "principalApprover": "Tai Dunson",
+  "bidDate": null,
+  "scopeSummary": "Replacement-cost study: rebuild the 2005 Sitka Apartments (1115 NW Northrup St, full Pearl District block) at today's prices. 209 units (203 at <=60% AMI, 6 market-rate live/work), ~7,600 SF ground-floor commercial, 6 stories (assumed 5 wood-frame residential levels over a 1-level concrete podium), interior courtyard, MRL elevators. GSF is an inferred program quantity (Grade C) pending verification against Ankrom Moisan record drawings.",
+  "commercial": {
+    "overheadPct": 2.0,
+    "marginPct": 6.0,
+    "bondRatePct": 1.0,
+    "bondTiered": true,
+    "insuranceRatePct": 1.2,
+    "taxRatePct": 0.57,
+    "designContingencyPct": 7.5,
+    "constructionContingencyPct": 5.0,
+    "escalationContingencyPct": 3.5,
+    "ownerContingencyPct": 0.0,
+    "gmpMode": false
+  },
+  "escalationMonths": 6,
+  "sensitivities": [
+    {
+      "label": "Open shop labor",
+      "laborMode": "open_shop"
+    },
+    {
+      "label": "Blended labor (both)",
+      "laborMode": "both"
+    },
+    {
+      "label": "GSF low (175,000)",
+      "gsf": 175000
+    },
+    {
+      "label": "GSF high (215,000)",
+      "gsf": 215000
+    },
+    {
+      "label": "Market-rate GC commercials (4.5% OH / 10% margin)",
+      "overheadPct": 4.5,
+      "marginPct": 10.0
+    },
+    {
+      "label": "Design-contingency relief at Class 4 (5% design cont.)",
+      "designContingencyPct": 5.0
+    }
+  ],
+  "additionalItems": [
+    {
+      "csiDivision": "10 - Specialties",
+      "csiCode": "10 00 00",
+      "description": "Mailboxes, signage, toilet accessories, fire extinguishers & cabinets, corridor/unit specialties",
+      "quantity": 209,
+      "unit": "UNIT",
+      "unitCost": 1250,
+      "escalationPct": 2.5,
+      "sourceRef": "Section 11 New Multifamily checklist \u2014 commonly omitted; per-unit allowance (PNW 2026)",
+      "confidenceGrade": "C"
+    },
+    {
+      "csiDivision": "11 - Equipment",
+      "csiCode": "11 31 00",
+      "description": "Residential appliance packages (range, hood, refrigerator, dishwasher) incl. ENERGY STAR; common laundry",
+      "quantity": 209,
+      "unit": "UNIT",
+      "unitCost": 3400,
+      "escalationPct": 3.0,
+      "sourceRef": "Section 11 New Multifamily checklist \u2014 per-unit allowance (tariff-exposed, A13 lead-time log)",
+      "confidenceGrade": "C"
+    },
+    {
+      "csiDivision": "27 - Communications",
+      "csiCode": "27 00 00",
+      "description": "Structured cabling, access control, intercom/entry, CCTV, Wi-Fi backbone (not in Div 26 template)",
+      "quantity": 195000,
+      "unit": "GSF",
+      "unitCost": 4.25,
+      "escalationPct": 3.5,
+      "sourceRef": "Section 11 All-Projects checklist \u2014 low-voltage carve-out from Div 26 benchmark",
+      "confidenceGrade": "C"
+    },
+    {
+      "csiDivision": "32 - Exterior Improvements",
+      "csiCode": "32 00 00",
+      "description": "Full-block frontage & streetscape (Portland PBOT standards, 4 frontages ~800 LF), interior courtyard hardscape, planting & irrigation",
+      "quantity": 40000,
+      "unit": "SF",
+      "unitCost": 42,
+      "escalationPct": 2.5,
+      "sourceRef": "Section 11 New Multifamily checklist \u2014 site-work gap in A3 template; Pearl District 200x200 block, Grade C allowance",
+      "confidenceGrade": "C"
+    },
+    {
+      "csiDivision": "33 - Utilities",
+      "csiCode": "33 00 00",
+      "description": "New water/fire/sanitary/storm services & stormwater management (Portland SWMM), dry utility conduits & transformer vault",
+      "quantity": 1,
+      "unit": "LS",
+      "unitCost": 1150000,
+      "escalationPct": 3.0,
+      "sourceRef": "Section 11 All-Projects checklist \u2014 utility service upgrades commonly missed; LS allowance",
+      "confidenceGrade": "C"
+    }
+  ]
+}

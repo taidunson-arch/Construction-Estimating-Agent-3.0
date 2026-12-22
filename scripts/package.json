@@ -6,10 +6,12 @@
   "scripts": {
     "hello": "tsx ./src/hello.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "estimate": "tsx ./src/run-estimate.ts"
+    "estimate": "tsx ./src/run-estimate.ts",
+    "hud2328": "tsx ./src/hud-2328.ts"
   },
   "devDependencies": {
     "@types/node": "catalog:",
-    "tsx": "catalog:"
+    "tsx": "catalog:",
+    "xlsx": "^0.18.5"
   }
 }

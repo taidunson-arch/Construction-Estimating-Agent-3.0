@@ -10,6 +10,7 @@ _Replace the heading above with the project's name, and this line with one sente
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - `pnpm --filter @workspace/scripts run estimate <pursuit.json> [outDir]` — headless run of the deterministic engines (A3 parametric, A9 solver, A14 regulatory, A10 audit, workbook) without Postgres or Claude; see `estimates/` for examples
+- `pnpm --filter @workspace/scripts run hud2328 <pursuit.json> [outDir]` — restate an engine estimate on Form HUD-2328 (Schedule of Values) with MAP Guide checks
 - Required env: `DATABASE_URL` — Postgres connection string
 
 ## Stack

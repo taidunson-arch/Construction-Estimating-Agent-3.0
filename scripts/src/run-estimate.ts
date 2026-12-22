@@ -30,6 +30,7 @@ function main() {
   const outDir = resolve(process.argv[3] ?? dirname(inputPath));
   mkdirSync(outDir, { recursive: true });
   const p = JSON.parse(readFileSync(inputPath, "utf8")) as PursuitFile;
+  p.__dir = dirname(inputPath);
 
   // A3 + A9 — base case
   const base = runOnce(p);
@@ -86,7 +87,12 @@ function main() {
   const wbPath = join(outDir, `${p.code}-Estimate-Workbook.xlsx`);
   writeFileSync(wbPath, wb);
 
-  const result = { pursuit: p, estimate, regulatory: reg, audit, sensitivities: sens, generatedAt: new Date().toISOString() };
+  const result = { pursuit: p, estimate, regulatory: reg, audit, sensitivities: sens, boliRateBook: base.boliBook, boliDerivations: base.boliDerivations, generatedAt: new Date().toISOString() };
+  if (base.boliDerivations.length > 0) {
+    const csv = ["csiCode,description,laborShare,openShopRate,boliLoadedRate,boliBillingRate,laborFactor,unitCostOpenShop,unitCostBoli,crew",
+      ...base.boliDerivations.map((d) => [d.csiCode, JSON.stringify(d.description), d.laborShare, d.openShopRate, d.boliLoadedRate, d.boliBillingRate, d.laborFactor, d.unitCostOpenShop, d.unitCostBoli, JSON.stringify(d.crew)].join(","))].join("\n");
+    writeFileSync(join(outDir, `${p.code}-BOLI-labor-derivation.csv`), csv);
+  }
   const jsonPath = join(outDir, `${p.code}-engine-output.json`);
   writeFileSync(jsonPath, JSON.stringify(result, null, 2));
 
@@ -119,6 +125,12 @@ function main() {
   console.log(`\nSENSITIVITIES:`);
   for (const x of sens) {
     console.log(`  ${x.label.padEnd(52)} ${usd(x.sellingPrice).padStart(13)}  ${usd(x.pricePerGsf)}/GSF  (${x.deltaVsBase >= 0 ? "+" : ""}${usd(x.deltaVsBase)})`);
+  }
+  if (base.boliDerivations.length > 0) {
+    console.log(`\nBOLI LABOR RE-RATE (${base.boliBook?.edition}; checked ${base.boliBook?.checkDate}):`);
+    for (const d of base.boliDerivations) {
+      console.log(`  ${d.csiCode}  L=${(d.laborShare * 100).toFixed(0)}%  open $${d.openShopRate}/hr -> BOLI $${d.boliLoadedRate}/hr loaded, $${d.boliBillingRate}/hr billing  factor ${d.laborFactor.toFixed(4)}  unit $${d.unitCostOpenShop} -> $${d.unitCostBoli}`);
+    }
   }
   console.log(`\nA14 REGULATORY: DB=${reg.davisBaconTriggered} StatePW=${reg.statePrevailingWageTriggered} BABA=${reg.babaTriggered} SubListing=${reg.subListingRequired} Counsel=${reg.counselReviewRequired}`);
   for (const r of reg.applicableRules) console.log(`  - [${r.jurisdiction}] ${r.title}: ${r.requirement} (${r.citation})`);

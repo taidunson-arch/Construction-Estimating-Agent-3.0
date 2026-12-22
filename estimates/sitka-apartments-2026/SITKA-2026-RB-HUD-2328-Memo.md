@@ -3,6 +3,8 @@
 **Pursuit:** SITKA-2026-RB-2328 | **Sponsor:** BRIDGE Housing | **Form:** HUD-2328 (5/95), Contractor's and/or Mortgagor's Cost Breakdown | **Pricing date:** December 22, 2026 | **Revision:** 2 (adds 123-stall underground garage and 4 traction elevators)
 **Status:** DRAFT. Agent-prepared from a Class 5 parametric estimate. Not a firm cost basis; not for submission with a firm commitment application until trade costs are replaced by bids.
 
+> **Revision 3 (December 22, 2026):** re-run on the BOLI September 3, 2026 rate book (as amended October 5, 2026). **Line 53 = $79,136,124, $378,642 per unit**; General Requirements 6.76% of line 42 (still flagged); reserve-stripped line 53 $68,222,591. Outputs: `SITKA-2026-RB-2328-BOLI-HUD-2328-Schedule-of-Values.xlsx`. Revision 2 figures below are the flat-multiplier cross-check.
+
 ## 1. Result
 
 | HUD-2328 line | Amount |

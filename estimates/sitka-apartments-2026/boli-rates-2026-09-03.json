@@ -1,0 +1,203 @@
+{
+  "source": "BOLI Prevailing Wage Rates for Public Works Contracts in Oregon, rates effective September 3, 2026 (non-residential), https://www.oregon.gov/boli/workers/Prevailing Wage Rate Books/BOLI September 3, 2026 Prevailing Wage Rate Book.pdf",
+  "edition": "BOLI PWR Book effective September 3, 2026, as amended October 5, 2026",
+  "effectiveDate": "2026-09-03",
+  "checkDate": "2026-12-22",
+  "county": "Multnomah County (Portland, 1115 NW Northrup St; inside every trade's free/Zone A radius from Portland City Hall)",
+  "burdenBasis": "Loaded rate = (base + zone adder) x (1 + burdenPct) + fringe. burdenPct = payroll taxes 10.75% + GL on payroll 1.0% + Oregon workers' comp by trade. Fringe assumed paid to bona fide plans (not burdened). Straight time; no shift/height premiums.",
+  "classifications": {
+    "laborer_g1": {
+      "title": "Laborer Group 1",
+      "area": "Zone A, p.16",
+      "base": 42.74,
+      "fringe": 19.4,
+      "burdenPct": 18.75
+    },
+    "laborer_g3": {
+      "title": "Laborer Group 3",
+      "area": "Zone A, p.16",
+      "base": 44.73,
+      "fringe": 19.4,
+      "burdenPct": 18.75
+    },
+    "landscape_laborer": {
+      "title": "Landscape Laborer (Laborer Group 5)",
+      "area": "Zone A, p.16",
+      "base": 30.53,
+      "fringe": 19.4,
+      "burdenPct": 16.75
+    },
+    "carpenter": {
+      "title": "Carpenter Group 1",
+      "area": "Zone A, p.5",
+      "base": 56.69,
+      "fringe": 17.81,
+      "burdenPct": 18.75
+    },
+    "cement_mason": {
+      "title": "Cement Mason Group 1",
+      "area": "no zone adder <60 mi, p.7",
+      "base": 48.13,
+      "fringe": 23.39,
+      "burdenPct": 17.75
+    },
+    "ironworker": {
+      "title": "Ironworker",
+      "area": "Zone 1, p.15",
+      "base": 51.05,
+      "fringe": 35.98,
+      "burdenPct": 21.75,
+      "notes": "Oct 5, 2026 amendment"
+    },
+    "operator_g1": {
+      "title": "Power Equipment Operator Group 1",
+      "area": "Zone 1 metro, p.22",
+      "base": 61.99,
+      "fringe": 17.55,
+      "burdenPct": 15.75
+    },
+    "truck_driver": {
+      "title": "Truck Driver Group 1",
+      "area": "Zone A, p.29",
+      "base": 37.17,
+      "fringe": 19.23,
+      "burdenPct": 17.75
+    },
+    "roofer": {
+      "title": "Roofer",
+      "area": "Area 1, p.24",
+      "base": 47.01,
+      "fringe": 23.85,
+      "burdenPct": 25.75,
+      "notes": "Oct 5, 2026 amendment"
+    },
+    "insulator_mech": {
+      "title": "Asbestos Worker/Insulator (mechanical)",
+      "area": "statewide, p.5",
+      "base": 64.37,
+      "fringe": 26.57,
+      "burdenPct": 16.75
+    },
+    "sheet_metal": {
+      "title": "Sheet Metal Worker",
+      "area": "Area 1, p.25",
+      "base": 59.24,
+      "fringe": 35.27,
+      "burdenPct": 16.75
+    },
+    "glazier": {
+      "title": "Glazier",
+      "area": "statewide, p.15",
+      "base": 54.82,
+      "fringe": 23.39,
+      "burdenPct": 17.75
+    },
+    "drywall_installer": {
+      "title": "Drywall Installer",
+      "area": "no zone adder <61 mi, p.8",
+      "base": 56.49,
+      "fringe": 18.01,
+      "burdenPct": 17.75
+    },
+    "drywall_taper": {
+      "title": "Drywall Taper",
+      "area": "Zone A, p.20",
+      "base": 50.52,
+      "fringe": 22.03,
+      "burdenPct": 15.75
+    },
+    "painter": {
+      "title": "Painter, Commercial",
+      "area": "statewide, p.19",
+      "base": 38.12,
+      "fringe": 17.22,
+      "burdenPct": 16.75
+    },
+    "soft_floor_layer": {
+      "title": "Soft Floor Layer",
+      "area": "statewide, p.27",
+      "base": 45.78,
+      "fringe": 19.4,
+      "burdenPct": 15.75
+    },
+    "tile_setter": {
+      "title": "Hard Tile Setter",
+      "area": "statewide, p.29",
+      "base": 44.42,
+      "fringe": 23.01,
+      "burdenPct": 15.75
+    },
+    "tile_finisher": {
+      "title": "Tile, Terrazzo Finisher",
+      "area": "statewide, p.29",
+      "base": 32.92,
+      "fringe": 17.43,
+      "burdenPct": 15.75
+    },
+    "elevator_mechanic": {
+      "title": "Elevator Constructor Mechanic",
+      "area": "Area 2 (Multnomah), p.14",
+      "base": 70.76,
+      "fringe": 44.65,
+      "burdenPct": 14.25
+    },
+    "sprinkler_fitter": {
+      "title": "Sprinkler Fitter",
+      "area": "Area 1 (Multnomah), p.27",
+      "base": 54.74,
+      "fringe": 28.87,
+      "burdenPct": 15.75
+    },
+    "plumber": {
+      "title": "Plumber/Pipefitter/Steamfitter",
+      "area": "Area 3 (Multnomah), p.21",
+      "base": 62.87,
+      "fringe": 37.1,
+      "burdenPct": 15.25
+    },
+    "electrician": {
+      "title": "Electrician (Inside)",
+      "area": "Area 5 (Multnomah), p.12; 30-mile free zone",
+      "base": 65.5,
+      "fringe": 34.04,
+      "burdenPct": 14.25
+    },
+    "limited_energy": {
+      "title": "Limited Energy Electrician",
+      "area": "Area 5 (Multnomah), p.18",
+      "base": 54.5,
+      "fringe": 28.76,
+      "burdenPct": 13.75
+    },
+    "parking_striper": {
+      "title": "Highway/Parking Striper",
+      "area": "statewide, p.15",
+      "base": 71.89,
+      "fringe": 22.48,
+      "burdenPct": 16.75
+    }
+  },
+  "notes": [
+    "Book states: where projects are subject to both state PWR and federal Davis-Bacon, the higher wage must be paid.",
+    "Rates in effect when bid specifications are first advertised apply for the project duration; re-verify on bid day.",
+    "Apprentice rates (not applied here) are published separately by BOLI and would lower blended crew cost where apprentices are used.",
+    "Building (batt/mineral wool) insulation and waterproofing are carried under Carpenter/Laborer; the Asbestos Worker/Insulator rate is applied only to mechanical insulation."
+  ],
+  "amendment": {
+    "title": "Amendments to Oregon Determination 2026-03, effective October 5, 2026",
+    "url": "https://www.oregon.gov/boli/workers/Prevailing Wage Rate Books/BOLI October 5, 2026 Prevailing Wage Rate Amendment.pdf",
+    "headerNoteVerbatim": "The below rates apply to satellite locations subject to prevailing wage requirements. (See OAR 839-025-0800.)",
+    "appliedChanges": [
+      "Ironworker Zone 1: 49.80/34.98 -> 51.05/35.98",
+      "Roofer Area 1: 44.51/22.70 -> 47.01/23.85"
+    ],
+    "notApplicable": [
+      "Limited Energy Electrician Area 2",
+      "Line Constructor",
+      "Plasterer & Stucco Mason",
+      "Sheet Metal Area 3"
+    ]
+  },
+  "laborMarkupToBillingRate": 1.3,
+  "markupBasis": "The engine's laborRateOpenShop / laborRatePrevailing columns are subcontractor billing rates, not bare loaded wages: its prevailing-wage column sits a consistent 1.26x to 1.35x above the BOLI loaded rates computed here (GR 104 vs 76.8 = 1.35; concrete 118 vs 83.2 = 1.42 blended crew; carpentry 114 vs 82.9 = 1.38; plumbing 138 vs 109.6 = 1.26; electrical 142 vs 108.9 = 1.30; elevator 158 vs 125.5 = 1.26). A 1.30 labor markup (sub supervision, small tools, overhead and profit on labor) puts BOLI loaded rates on the same billing basis before dividing by the open-shop column. Sensitivity run at 1.00."
+}

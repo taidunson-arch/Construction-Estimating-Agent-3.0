@@ -1,0 +1,483 @@
+{
+  "code": "SITKA-2026-RB-2328-BOLI",
+  "name": "Sitka Apartments \u2014 2026 Rebuild, HUD-2328 pass (BOLI Sept 3, 2026 rate book)",
+  "clientName": "BRIDGE Housing",
+  "projectType": "mixed_use",
+  "locationState": "OR",
+  "jurisdiction": "Portland (Pearl District)",
+  "gsf": 195000,
+  "unitCount": 209,
+  "floorCount": 6,
+  "estimateClass": "class_5",
+  "deliveryMethod": "negotiated",
+  "fundingSources": [
+    "fha_221d4",
+    "state_public"
+  ],
+  "laborMode": "boli_rate_book",
+  "stage": 4,
+  "estimatorOfRecord": "Tai Dunson",
+  "principalApprover": "Tai Dunson",
+  "bidDate": null,
+  "scopeSummary": "Replacement-cost study: rebuild the 2005 Sitka Apartments (1115 NW Northrup St, full Pearl District block) at today's prices. 209 units (203 at <=60% AMI, 6 market-rate live/work), ~7,600 SF ground-floor commercial, 6 stories (assumed 5 wood-frame residential levels over a 1-level concrete podium), interior courtyard, two buildings each with two traction elevators (4 total), and a 123-stall underground parking garage (~42,000 SF, 1 level) below the podium. GSF is an inferred program quantity (Grade C) pending verification against Ankrom Moisan record drawings. HUD-2328 pass: trade items restated on the 16-division Form HUD-2328 (5/95) layout under an assumed FHA 221(d)(4) insured loan, Davis-Bacon / BOLI higher-of wage basis, no identity of interest (no BSPRA). Revision 3: labor re-rated line by line to the BOLI September 3, 2026 rate book for Multnomah County (crew mix x loaded BOLI rate vs. open-shop rate), replacing the engine's flat 1.16 prevailing-wage multiplier.",
+  "commercial": {
+    "overheadPct": 2.0,
+    "marginPct": 6.0,
+    "bondRatePct": 1.0,
+    "bondTiered": true,
+    "insuranceRatePct": 1.2,
+    "taxRatePct": 0.57,
+    "designContingencyPct": 7.5,
+    "constructionContingencyPct": 5.0,
+    "escalationContingencyPct": 3.5,
+    "ownerContingencyPct": 0.0,
+    "gmpMode": false
+  },
+  "escalationMonths": 6,
+  "sensitivities": [
+    {
+      "label": "Open shop labor",
+      "laborMode": "open_shop"
+    },
+    {
+      "label": "Engine flat 1.16 PW multiplier (revision 2 basis)",
+      "laborMode": "prevailing_wage"
+    },
+    {
+      "label": "BOLI loaded rates with no sub labor markup (bare vs engine open-shop column)",
+      "boliMarkup": 1.0
+    },
+    {
+      "label": "BOLI with 1.20 sub labor markup",
+      "boliMarkup": 1.2
+    },
+    {
+      "label": "BOLI with 1.40 sub labor markup",
+      "boliMarkup": 1.4
+    },
+    {
+      "label": "GSF low (175,000 above grade)",
+      "gsf": 175000
+    },
+    {
+      "label": "GSF high (215,000 above grade)",
+      "gsf": 215000
+    },
+    {
+      "label": "Market-rate GC commercials (4.5% OH / 10% margin)",
+      "overheadPct": 4.5,
+      "marginPct": 10.0
+    },
+    {
+      "label": "Design-contingency relief at Class 4 (5% design cont.)",
+      "designContingencyPct": 5.0
+    }
+  ],
+  "additionalItems": [
+    {
+      "csiDivision": "10 - Specialties",
+      "csiCode": "10 00 00",
+      "description": "Mailboxes, signage, toilet accessories, fire extinguishers & cabinets, corridor/unit specialties",
+      "quantity": 209,
+      "unit": "UNIT",
+      "unitCost": 1250,
+      "escalationPct": 2.5,
+      "sourceRef": "Section 11 New Multifamily checklist \u2014 commonly omitted; per-unit allowance (PNW 2026)",
+      "confidenceGrade": "C"
+    },
+    {
+      "csiDivision": "11 - Equipment",
+      "csiCode": "11 31 00",
+      "description": "Residential appliance packages (range, hood, refrigerator, dishwasher) incl. ENERGY STAR; common laundry",
+      "quantity": 209,
+      "unit": "UNIT",
+      "unitCost": 3400,
+      "escalationPct": 3.0,
+      "sourceRef": "Section 11 New Multifamily checklist \u2014 per-unit allowance (tariff-exposed, A13 lead-time log)",
+      "confidenceGrade": "C"
+    },
+    {
+      "csiDivision": "27 - Communications",
+      "csiCode": "27 00 00",
+      "description": "Structured cabling, access control, intercom/entry, CCTV, Wi-Fi backbone (not in Div 26 template)",
+      "quantity": 195000,
+      "unit": "GSF",
+      "unitCost": 4.25,
+      "escalationPct": 3.5,
+      "sourceRef": "Section 11 All-Projects checklist \u2014 low-voltage carve-out from Div 26 benchmark",
+      "confidenceGrade": "C"
+    },
+    {
+      "csiDivision": "32 - Exterior Improvements",
+      "csiCode": "32 00 00",
+      "description": "Full-block frontage & streetscape (Portland PBOT standards, 4 frontages ~800 LF), interior courtyard hardscape, planting & irrigation",
+      "quantity": 40000,
+      "unit": "SF",
+      "unitCost": 42,
+      "escalationPct": 2.5,
+      "sourceRef": "Section 11 New Multifamily checklist \u2014 site-work gap in A3 template; Pearl District 200x200 block, Grade C allowance",
+      "confidenceGrade": "C"
+    },
+    {
+      "csiDivision": "33 - Utilities",
+      "csiCode": "33 00 00",
+      "description": "New water/fire/sanitary/storm services & stormwater management (Portland SWMM), dry utility conduits & transformer vault",
+      "quantity": 1,
+      "unit": "LS",
+      "unitCost": 1150000,
+      "escalationPct": 3.0,
+      "sourceRef": "Section 11 All-Projects checklist \u2014 utility service upgrades commonly missed; LS allowance",
+      "confidenceGrade": "C"
+    },
+    {
+      "csiDivision": "14 - Conveying Equipment",
+      "csiCode": "14 21 00",
+      "description": "Geared/gearless traction passenger elevators, 2 per building (4 total), 7 stops incl. garage level, machine rooms, 3,500 lb",
+      "quantity": 4,
+      "unit": "EA",
+      "unitCost": 545000,
+      "escalationPct": 3.44,
+      "sourceRef": "Owner-confirmed: 2 traction elevators per building; PNW 2026 traction unit benchmark at prevailing wage (replaces A3 MRL template line)",
+      "confidenceGrade": "C"
+    },
+    {
+      "csiDivision": "31 - Earthwork",
+      "csiCode": "31 23 00",
+      "description": "Underground garage: mass excavation & export (~19,000 CY), perimeter shoring (~800 LF), dewatering for 1 level below grade",
+      "quantity": 42000,
+      "unit": "SF",
+      "unitCost": 48,
+      "escalationPct": 2.5,
+      "sourceRef": "Owner-confirmed 123-stall underground garage; ~42,000 SF at ~340 SF/stall; Pearl District fill & shallow groundwater (Grade C)",
+      "confidenceGrade": "C",
+      "group": "parking"
+    },
+    {
+      "csiDivision": "03 - Concrete",
+      "csiCode": "03 30 53",
+      "description": "Underground garage structure: mat/thickened slab, foundation walls, columns & shear walls below podium (podium deck carried in 03 30 00)",
+      "quantity": 42000,
+      "unit": "SF",
+      "unitCost": 58,
+      "escalationPct": 3.0,
+      "sourceRef": "Parametric: below-grade parking structure $/SF, PNW 2026 PW",
+      "confidenceGrade": "C",
+      "group": "parking"
+    },
+    {
+      "csiDivision": "07 - Thermal & Moisture",
+      "csiCode": "07 13 00",
+      "description": "Underground garage: blindside & underslab waterproofing, foundation drainage, sump system",
+      "quantity": 53000,
+      "unit": "SF",
+      "unitCost": 14,
+      "escalationPct": 3.2,
+      "sourceRef": "Parametric: slab 42,000 SF + walls ~11,000 SF; high-water-table detailing",
+      "confidenceGrade": "C",
+      "group": "parking"
+    },
+    {
+      "csiDivision": "21 - Fire Suppression",
+      "csiCode": "21 13 13",
+      "description": "Underground garage: wet/dry-pipe sprinkler coverage",
+      "quantity": 42000,
+      "unit": "SF",
+      "unitCost": 4.5,
+      "escalationPct": 3.0,
+      "sourceRef": "Parametric: garage fire protection $/SF",
+      "confidenceGrade": "C",
+      "group": "parking"
+    },
+    {
+      "csiDivision": "22 - Plumbing",
+      "csiCode": "22 13 19",
+      "description": "Underground garage: trench drains, oil/water separator, sump pumps, hose bibbs",
+      "quantity": 1,
+      "unit": "LS",
+      "unitCost": 135000,
+      "escalationPct": 3.7,
+      "sourceRef": "LS allowance (Grade C)",
+      "confidenceGrade": "C",
+      "group": "parking"
+    },
+    {
+      "csiDivision": "23 - HVAC",
+      "csiCode": "23 35 00",
+      "description": "Underground garage: CO/NO2-controlled exhaust & supply ventilation",
+      "quantity": 42000,
+      "unit": "SF",
+      "unitCost": 6.5,
+      "escalationPct": 3.6,
+      "sourceRef": "Parametric: enclosed garage ventilation $/SF",
+      "confidenceGrade": "C",
+      "group": "parking"
+    },
+    {
+      "csiDivision": "26 - Electrical",
+      "csiCode": "26 50 00",
+      "description": "Underground garage: lighting, power, EV-ready infrastructure (Oregon/Portland EV-ready share), gate & access control",
+      "quantity": 42000,
+      "unit": "SF",
+      "unitCost": 11,
+      "escalationPct": 4.0,
+      "sourceRef": "Parametric: garage electrical $/SF incl. EV-ready conduit/capacity",
+      "confidenceGrade": "C",
+      "group": "parking"
+    },
+    {
+      "csiDivision": "09 - Finishes",
+      "csiCode": "09 96 00",
+      "description": "Underground garage: sealed concrete, column/curb painting, wayfinding paint",
+      "quantity": 42000,
+      "unit": "SF",
+      "unitCost": 4,
+      "escalationPct": 2.3,
+      "sourceRef": "Parametric allowance",
+      "confidenceGrade": "C",
+      "group": "parking"
+    },
+    {
+      "csiDivision": "10 - Specialties",
+      "csiCode": "10 14 53",
+      "description": "Underground garage: striping, wheel stops, signage, bollards, security gate hardware (123 stalls)",
+      "quantity": 123,
+      "unit": "EA",
+      "unitCost": 650,
+      "escalationPct": 2.5,
+      "sourceRef": "Per-stall allowance",
+      "confidenceGrade": "C",
+      "group": "parking"
+    }
+  ],
+  "excludeCsiCodes": [
+    "14 21 00"
+  ],
+  "boliRatesFile": "boli-rates-2026-09-03.json",
+  "crewSpecs": {
+    "01 50 00": {
+      "laborShare": 0.6,
+      "openShopRate": 78,
+      "crew": {
+        "laborer_g1": 0.45,
+        "carpenter": 0.3,
+        "operator_g1": 0.15,
+        "truck_driver": 0.1
+      }
+    },
+    "02 41 00": {
+      "laborShare": 0.45,
+      "openShopRate": 74,
+      "crew": {
+        "laborer_g1": 0.45,
+        "operator_g1": 0.4,
+        "truck_driver": 0.15
+      }
+    },
+    "03 30 00": {
+      "laborShare": 0.5,
+      "openShopRate": 84,
+      "crew": {
+        "carpenter": 0.4,
+        "cement_mason": 0.2,
+        "ironworker": 0.2,
+        "laborer_g1": 0.2
+      }
+    },
+    "05 12 00": {
+      "laborShare": 0.4,
+      "openShopRate": 92,
+      "crew": {
+        "ironworker": 0.8,
+        "operator_g1": 0.2
+      }
+    },
+    "06 10 00": {
+      "laborShare": 0.5,
+      "openShopRate": 82,
+      "crew": {
+        "carpenter": 0.85,
+        "laborer_g1": 0.15
+      }
+    },
+    "07 50 00": {
+      "laborShare": 0.5,
+      "openShopRate": 80,
+      "crew": {
+        "roofer": 0.4,
+        "carpenter": 0.35,
+        "insulator_mech": 0.1,
+        "sheet_metal": 0.15
+      }
+    },
+    "08 50 00": {
+      "laborShare": 0.35,
+      "openShopRate": 85,
+      "crew": {
+        "glazier": 0.5,
+        "carpenter": 0.5
+      }
+    },
+    "09 29 00": {
+      "laborShare": 0.55,
+      "openShopRate": 76,
+      "crew": {
+        "drywall_installer": 0.35,
+        "drywall_taper": 0.15,
+        "painter": 0.2,
+        "soft_floor_layer": 0.15,
+        "tile_setter": 0.1,
+        "tile_finisher": 0.05
+      }
+    },
+    "10 00 00": {
+      "laborShare": 0.3,
+      "openShopRate": 76,
+      "crew": {
+        "carpenter": 1.0
+      }
+    },
+    "11 31 00": {
+      "laborShare": 0.1,
+      "openShopRate": 76,
+      "crew": {
+        "carpenter": 0.5,
+        "laborer_g1": 0.5
+      }
+    },
+    "14 21 00": {
+      "laborShare": 0.45,
+      "openShopRate": 115,
+      "crew": {
+        "elevator_mechanic": 1.0
+      }
+    },
+    "21 13 00": {
+      "laborShare": 0.45,
+      "openShopRate": 94,
+      "crew": {
+        "sprinkler_fitter": 1.0
+      }
+    },
+    "22 00 00": {
+      "laborShare": 0.45,
+      "openShopRate": 98,
+      "crew": {
+        "plumber": 1.0
+      }
+    },
+    "23 00 00": {
+      "laborShare": 0.45,
+      "openShopRate": 96,
+      "crew": {
+        "sheet_metal": 0.55,
+        "plumber": 0.3,
+        "electrician": 0.15
+      }
+    },
+    "26 00 00": {
+      "laborShare": 0.5,
+      "openShopRate": 102,
+      "crew": {
+        "electrician": 1.0
+      }
+    },
+    "27 00 00": {
+      "laborShare": 0.5,
+      "openShopRate": 102,
+      "crew": {
+        "limited_energy": 1.0
+      }
+    },
+    "31 23 00": {
+      "laborShare": 0.4,
+      "openShopRate": 74,
+      "crew": {
+        "operator_g1": 0.5,
+        "laborer_g1": 0.3,
+        "truck_driver": 0.2
+      }
+    },
+    "03 30 53": {
+      "laborShare": 0.5,
+      "openShopRate": 84,
+      "crew": {
+        "carpenter": 0.4,
+        "cement_mason": 0.2,
+        "ironworker": 0.2,
+        "laborer_g1": 0.2
+      }
+    },
+    "07 13 00": {
+      "laborShare": 0.5,
+      "openShopRate": 80,
+      "crew": {
+        "laborer_g1": 0.5,
+        "carpenter": 0.5
+      }
+    },
+    "21 13 13": {
+      "laborShare": 0.45,
+      "openShopRate": 94,
+      "crew": {
+        "sprinkler_fitter": 1.0
+      }
+    },
+    "22 13 19": {
+      "laborShare": 0.45,
+      "openShopRate": 98,
+      "crew": {
+        "plumber": 1.0
+      }
+    },
+    "23 35 00": {
+      "laborShare": 0.45,
+      "openShopRate": 96,
+      "crew": {
+        "sheet_metal": 0.7,
+        "electrician": 0.3
+      }
+    },
+    "26 50 00": {
+      "laborShare": 0.5,
+      "openShopRate": 102,
+      "crew": {
+        "electrician": 0.9,
+        "limited_energy": 0.1
+      }
+    },
+    "09 96 00": {
+      "laborShare": 0.6,
+      "openShopRate": 76,
+      "crew": {
+        "painter": 1.0
+      }
+    },
+    "10 14 53": {
+      "laborShare": 0.4,
+      "openShopRate": 76,
+      "crew": {
+        "parking_striper": 0.5,
+        "laborer_g1": 0.5
+      }
+    },
+    "32 00 00": {
+      "laborShare": 0.45,
+      "openShopRate": 74,
+      "crew": {
+        "laborer_g1": 0.35,
+        "cement_mason": 0.25,
+        "landscape_laborer": 0.2,
+        "operator_g1": 0.2
+      }
+    },
+    "33 00 00": {
+      "laborShare": 0.45,
+      "openShopRate": 74,
+      "crew": {
+        "laborer_g1": 0.4,
+        "operator_g1": 0.4,
+        "plumber": 0.2
+      }
+    }
+  }
+}

@@ -8,6 +8,8 @@ import {
   type CommercialParams,
 } from "../../../artifacts/api-server/src/lib/calcEngine";
 import { type WorkbookPursuitMeta } from "../../../artifacts/api-server/src/lib/workbookBuilder";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 export interface Sensitivity {
   label: string;
@@ -19,6 +21,8 @@ export interface Sensitivity {
   marginPct?: number;
   designContingencyPct?: number;
   escalationMonths?: number;
+  /** Override the rate book's laborMarkupToBillingRate (boli_rate_book mode only). */
+  boliMarkup?: number;
 }
 
 export interface AdditionalItem {
@@ -35,7 +39,57 @@ export interface AdditionalItem {
   group?: string;
 }
 
+/** A classification row transcribed from the BOLI Prevailing Wage Rate Book. */
+export interface BoliClassification {
+  title: string;
+  area: string;
+  base: number;
+  fringe: number;
+  zoneAdder?: number;
+  /** Workers' comp + payroll-tax burden on the base wage, as a percent (fringe assumed paid to plans, unburdened). */
+  burdenPct: number;
+  notes?: string;
+}
+
+export interface BoliRateBook {
+  source: string;
+  edition: string;
+  effectiveDate: string;
+  checkDate: string;
+  county: string;
+  /** Subcontractor labor markup that converts a loaded wage into the billing-rate basis of the engine's rate columns. */
+  laborMarkupToBillingRate?: number;
+  classifications: Record<string, BoliClassification>;
+}
+
+/** How a CSI line's labor is built: labor share of the open-shop unit cost and the BOLI crew mix. */
+export interface CrewSpec {
+  laborShare: number;
+  /** Open-shop loaded rate used as the denominator when the item carries none (additional items). */
+  openShopRate: number;
+  crew: Record<string, number>; // classification key -> share of labor hours (sums to 1)
+}
+
+export interface BoliLaborDerivation {
+  csiCode: string;
+  description: string;
+  laborShare: number;
+  openShopRate: number;
+  boliLoadedRate: number;
+  boliBillingRate: number;
+  laborFactor: number;
+  unitCostOpenShop: number;
+  unitCostBoli: number;
+  crew: string;
+}
+
 export interface PursuitFile extends Omit<WorkbookPursuitMeta, "id"> {
+  /** When laborMode is "boli_rate_book", path (relative to the pursuit file) to a BoliRateBook JSON. */
+  boliRatesFile?: string;
+  /** Crew specs keyed by CSI code; required for every line when laborMode is "boli_rate_book". */
+  crewSpecs?: Record<string, CrewSpec>;
+  /** Set by the loader: directory of the pursuit file, for resolving boliRatesFile. */
+  __dir?: string;
   commercial: CommercialParams;
   escalationMonths?: number;
   sensitivities?: Sensitivity[];
@@ -59,6 +113,70 @@ export const DEFAULT_COMMERCIAL: CommercialParams = {
   gmpMode: false,
 };
 
+function round2(n: number): number {
+  return Math.round((n + Number.EPSILON) * 100) / 100;
+}
+
+export function boliLoadedRate(c: BoliClassification): number {
+  return round2((c.base + (c.zoneAdder ?? 0)) * (1 + c.burdenPct / 100) + c.fringe);
+}
+
+/** Engine's own prevailing-wage convention (flat multiplier), used to back additional items out to an open-shop basis. */
+const ENGINE_PW_MULT = 1.16;
+
+export function applyBoliRateBook(
+  items: Array<Omit<CalcLineItemInput, "id" | "pursuitId">>,
+  book: BoliRateBook,
+  crewSpecs: Record<string, CrewSpec>,
+  additionalCodes: Set<string>,
+  markupOverride?: number
+): { items: Array<Omit<CalcLineItemInput, "id" | "pursuitId">>; derivations: BoliLaborDerivation[] } {
+  const derivations: BoliLaborDerivation[] = [];
+  const markup = markupOverride ?? book.laborMarkupToBillingRate ?? 1;
+  const out = items.map((it) => {
+    const spec = crewSpecs[it.csiCode];
+    if (!spec) throw new Error(`No crewSpec for ${it.csiCode} (${it.description}); required in boli_rate_book mode`);
+    const shareSum = Object.values(spec.crew).reduce((a, b) => a + b, 0);
+    if (Math.abs(shareSum - 1) > 1e-6) throw new Error(`Crew shares for ${it.csiCode} sum to ${shareSum}`);
+    let blended = 0;
+    const crewDesc: string[] = [];
+    for (const [key, share] of Object.entries(spec.crew)) {
+      const c = book.classifications[key];
+      if (!c) throw new Error(`Rate book has no classification "${key}" (needed by ${it.csiCode})`);
+      const lr = boliLoadedRate(c);
+      blended += lr * share;
+      crewDesc.push(`${Math.round(share * 100)}% ${c.title} (${c.area}) $${c.base}+$${c.fringe}${c.zoneAdder ? "+zone $" + c.zoneAdder : ""} = $${lr}/hr loaded`);
+    }
+    blended = round2(blended);
+    const isAdditional = additionalCodes.has(it.csiCode);
+    const unitCostOpen = isAdditional ? round2(it.unitCost / ENGINE_PW_MULT) : it.unitCost;
+    const openRate = it.laborRateOpenShop ?? spec.openShopRate;
+    const billing = round2(blended * markup);
+    const laborFactor = Math.round(((1 - spec.laborShare) + spec.laborShare * (billing / openRate)) * 10000) / 10000;
+    const unitCostBoli = round2(unitCostOpen * laborFactor);
+    derivations.push({
+      csiCode: it.csiCode,
+      description: it.description,
+      laborShare: spec.laborShare,
+      openShopRate: openRate,
+      boliLoadedRate: blended,
+      boliBillingRate: billing,
+      laborFactor,
+      unitCostOpenShop: unitCostOpen,
+      unitCostBoli,
+      crew: crewDesc.join("; "),
+    });
+    return {
+      ...it,
+      unitCost: unitCostBoli,
+      laborRateOpenShop: openRate,
+      laborRatePrevailing: billing,
+      sourceRef: `${it.sourceRef} | Labor re-rated to ${book.edition}, checked ${book.checkDate}; crew ${Object.entries(spec.crew).map(([k, v]) => `${Math.round(v * 100)}% ${k}`).join("/")}; BOLI loaded $${blended}/hr x ${markup} markup`,
+    };
+  });
+  return { items: out, derivations };
+}
+
 export function runOnce(p: PursuitFile, over: Partial<Sensitivity> = {}) {
   const gsf = over.gsf ?? p.gsf;
   const unitCount = over.unitCount ?? p.unitCount;
@@ -71,13 +189,14 @@ export function runOnce(p: PursuitFile, over: Partial<Sensitivity> = {}) {
     ...(over.marginPct !== undefined ? { marginPct: over.marginPct } : {}),
     ...(over.designContingencyPct !== undefined ? { designContingencyPct: over.designContingencyPct } : {}),
   };
+  const boliMode = laborMode === "boli_rate_book";
   const generated = generateParametricLineItems({
     projectType: p.projectType,
     locationState: p.locationState,
     gsf,
     unitCount,
     floorCount,
-    laborMode,
+    laborMode: boliMode ? "open_shop" : laborMode,
     escalationMonths: over.escalationMonths ?? p.escalationMonths ?? 6,
   });
   const scale = gsf / p.gsf; // scale GSF-driven allowances in GSF sensitivities
@@ -98,8 +217,18 @@ export function runOnce(p: PursuitFile, over: Partial<Sensitivity> = {}) {
   }));
   const exclude = new Set(p.excludeCsiCodes ?? []);
   const kept = generated.filter((g) => !exclude.has(g.csiCode));
-  const rawItems: CalcLineItemInput[] = [...kept, ...extra].map((g, i) => ({ ...g, id: i + 1, pursuitId: 1 }));
+  let merged: Array<Omit<CalcLineItemInput, "id" | "pursuitId">> = [...kept, ...extra];
+  let boliDerivations: BoliLaborDerivation[] = [];
+  let boliBook: BoliRateBook | null = null;
+  if (boliMode) {
+    if (!p.boliRatesFile || !p.crewSpecs) throw new Error("boli_rate_book mode needs boliRatesFile and crewSpecs");
+    boliBook = JSON.parse(readFileSync(resolve(p.__dir ?? ".", p.boliRatesFile), "utf8")) as BoliRateBook;
+    const res = applyBoliRateBook(merged, boliBook, p.crewSpecs, new Set(extra.map((e) => e.csiCode)), over.boliMarkup);
+    merged = res.items;
+    boliDerivations = res.derivations;
+  }
+  const rawItems: CalcLineItemInput[] = merged.map((g, i) => ({ ...g, id: i + 1, pursuitId: 1 }));
   const estimate = computeFullEstimate(1, 1, p.estimateClass, gsf, unitCount, rawItems, commercial);
-  return { gsf, unitCount, floorCount, laborMode, commercial, rawItems, estimate };
+  return { gsf, unitCount, floorCount, laborMode, commercial, rawItems, estimate, boliDerivations, boliBook };
 }
 

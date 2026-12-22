@@ -147,6 +147,7 @@ function main() {
   const outDir = resolve(process.argv[3] ?? dirname(inputPath));
   mkdirSync(outDir, { recursive: true });
   const p = JSON.parse(readFileSync(inputPath, "utf8")) as PursuitFile;
+  p.__dir = dirname(inputPath);
 
   const run = runOnce(p);
   const { estimate, rawItems, commercial } = run;

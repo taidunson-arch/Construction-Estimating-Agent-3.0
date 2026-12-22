@@ -1,0 +1,2000 @@
+{
+  "pursuit": {
+    "code": "SITKA-2026-RB-BOLI",
+    "name": "Sitka Apartments — 2026 Rebuild Cost Study (BOLI Sept 3, 2026 rate book)",
+    "clientName": "BRIDGE Housing",
+    "projectType": "mixed_use",
+    "locationState": "OR",
+    "jurisdiction": "Portland (Pearl District)",
+    "gsf": 195000,
+    "unitCount": 209,
+    "floorCount": 6,
+    "estimateClass": "class_5",
+    "deliveryMethod": "negotiated",
+    "fundingSources": [
+      "state_public"
+    ],
+    "laborMode": "boli_rate_book",
+    "stage": 4,
+    "estimatorOfRecord": "Tai Dunson",
+    "principalApprover": "Tai Dunson",
+    "bidDate": null,
+    "scopeSummary": "Replacement-cost study: rebuild the 2005 Sitka Apartments (1115 NW Northrup St, full Pearl District block) at today's prices. 209 units (203 at <=60% AMI, 6 market-rate live/work), ~7,600 SF ground-floor commercial, 6 stories (assumed 5 wood-frame residential levels over a 1-level concrete podium), interior courtyard, two buildings each with two traction elevators (4 total), and a 123-stall underground parking garage (~42,000 SF, 1 level) below the podium. GSF is an inferred program quantity (Grade C) pending verification against Ankrom Moisan record drawings. Revision 3: labor re-rated line by line to the BOLI September 3, 2026 rate book for Multnomah County (crew mix x loaded BOLI rate vs. open-shop rate), replacing the engine's flat 1.16 prevailing-wage multiplier.",
+    "commercial": {
+      "overheadPct": 2,
+      "marginPct": 6,
+      "bondRatePct": 1,
+      "bondTiered": true,
+      "insuranceRatePct": 1.2,
+      "taxRatePct": 0.57,
+      "designContingencyPct": 7.5,
+      "constructionContingencyPct": 5,
+      "escalationContingencyPct": 3.5,
+      "ownerContingencyPct": 0,
+      "gmpMode": false
+    },
+    "escalationMonths": 6,
+    "sensitivities": [
+      {
+        "label": "Open shop labor",
+        "laborMode": "open_shop"
+      },
+      {
+        "label": "Engine flat 1.16 PW multiplier (revision 2 basis)",
+        "laborMode": "prevailing_wage"
+      },
+      {
+        "label": "BOLI loaded rates with no sub labor markup (bare vs engine open-shop column)",
+        "boliMarkup": 1
+      },
+      {
+        "label": "BOLI with 1.20 sub labor markup",
+        "boliMarkup": 1.2
+      },
+      {
+        "label": "BOLI with 1.40 sub labor markup",
+        "boliMarkup": 1.4
+      },
+      {
+        "label": "GSF low (175,000 above grade)",
+        "gsf": 175000
+      },
+      {
+        "label": "GSF high (215,000 above grade)",
+        "gsf": 215000
+      },
+      {
+        "label": "Market-rate GC commercials (4.5% OH / 10% margin)",
+        "overheadPct": 4.5,
+        "marginPct": 10
+      },
+      {
+        "label": "Design-contingency relief at Class 4 (5% design cont.)",
+        "designContingencyPct": 5
+      }
+    ],
+    "additionalItems": [
+      {
+        "csiDivision": "10 - Specialties",
+        "csiCode": "10 00 00",
+        "description": "Mailboxes, signage, toilet accessories, fire extinguishers & cabinets, corridor/unit specialties",
+        "quantity": 209,
+        "unit": "UNIT",
+        "unitCost": 1250,
+        "escalationPct": 2.5,
+        "sourceRef": "Section 11 New Multifamily checklist — commonly omitted; per-unit allowance (PNW 2026)",
+        "confidenceGrade": "C"
+      },
+      {
+        "csiDivision": "11 - Equipment",
+        "csiCode": "11 31 00",
+        "description": "Residential appliance packages (range, hood, refrigerator, dishwasher) incl. ENERGY STAR; common laundry",
+        "quantity": 209,
+        "unit": "UNIT",
+        "unitCost": 3400,
+        "escalationPct": 3,
+        "sourceRef": "Section 11 New Multifamily checklist — per-unit allowance (tariff-exposed, A13 lead-time log)",
+        "confidenceGrade": "C"
+      },
+      {
+        "csiDivision": "27 - Communications",
+        "csiCode": "27 00 00",
+        "description": "Structured cabling, access control, intercom/entry, CCTV, Wi-Fi backbone (not in Div 26 template)",
+        "quantity": 195000,
+        "unit": "GSF",
+        "unitCost": 4.25,
+        "escalationPct": 3.5,
+        "sourceRef": "Section 11 All-Projects checklist — low-voltage carve-out from Div 26 benchmark",
+        "confidenceGrade": "C"
+      },
+      {
+        "csiDivision": "32 - Exterior Improvements",
+        "csiCode": "32 00 00",
+        "description": "Full-block frontage & streetscape (Portland PBOT standards, 4 frontages ~800 LF), interior courtyard hardscape, planting & irrigation",
+        "quantity": 40000,
+        "unit": "SF",
+        "unitCost": 42,
+        "escalationPct": 2.5,
+        "sourceRef": "Section 11 New Multifamily checklist — site-work gap in A3 template; Pearl District 200x200 block, Grade C allowance",
+        "confidenceGrade": "C"
+      },
+      {
+        "csiDivision": "33 - Utilities",
+        "csiCode": "33 00 00",
+        "description": "New water/fire/sanitary/storm services & stormwater management (Portland SWMM), dry utility conduits & transformer vault",
+        "quantity": 1,
+        "unit": "LS",
+        "unitCost": 1150000,
+        "escalationPct": 3,
+        "sourceRef": "Section 11 All-Projects checklist — utility service upgrades commonly missed; LS allowance",
+        "confidenceGrade": "C"
+      },
+      {
+        "csiDivision": "14 - Conveying Equipment",
+        "csiCode": "14 21 00",
+        "description": "Geared/gearless traction passenger elevators, 2 per building (4 total), 7 stops incl. garage level, machine rooms, 3,500 lb",
+        "quantity": 4,
+        "unit": "EA",
+        "unitCost": 545000,
+        "escalationPct": 3.44,
+        "sourceRef": "Owner-confirmed: 2 traction elevators per building; PNW 2026 traction unit benchmark at prevailing wage (replaces A3 MRL template line)",
+        "confidenceGrade": "C"
+      },
+      {
+        "csiDivision": "31 - Earthwork",
+        "csiCode": "31 23 00",
+        "description": "Underground garage: mass excavation & export (~19,000 CY), perimeter shoring (~800 LF), dewatering for 1 level below grade",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 48,
+        "escalationPct": 2.5,
+        "sourceRef": "Owner-confirmed 123-stall underground garage; ~42,000 SF at ~340 SF/stall; Pearl District fill & shallow groundwater (Grade C)",
+        "confidenceGrade": "C",
+        "group": "parking"
+      },
+      {
+        "csiDivision": "03 - Concrete",
+        "csiCode": "03 30 53",
+        "description": "Underground garage structure: mat/thickened slab, foundation walls, columns & shear walls below podium (podium deck carried in 03 30 00)",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 58,
+        "escalationPct": 3,
+        "sourceRef": "Parametric: below-grade parking structure $/SF, PNW 2026 PW",
+        "confidenceGrade": "C",
+        "group": "parking"
+      },
+      {
+        "csiDivision": "07 - Thermal & Moisture",
+        "csiCode": "07 13 00",
+        "description": "Underground garage: blindside & underslab waterproofing, foundation drainage, sump system",
+        "quantity": 53000,
+        "unit": "SF",
+        "unitCost": 14,
+        "escalationPct": 3.2,
+        "sourceRef": "Parametric: slab 42,000 SF + walls ~11,000 SF; high-water-table detailing",
+        "confidenceGrade": "C",
+        "group": "parking"
+      },
+      {
+        "csiDivision": "21 - Fire Suppression",
+        "csiCode": "21 13 13",
+        "description": "Underground garage: wet/dry-pipe sprinkler coverage",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 4.5,
+        "escalationPct": 3,
+        "sourceRef": "Parametric: garage fire protection $/SF",
+        "confidenceGrade": "C",
+        "group": "parking"
+      },
+      {
+        "csiDivision": "22 - Plumbing",
+        "csiCode": "22 13 19",
+        "description": "Underground garage: trench drains, oil/water separator, sump pumps, hose bibbs",
+        "quantity": 1,
+        "unit": "LS",
+        "unitCost": 135000,
+        "escalationPct": 3.7,
+        "sourceRef": "LS allowance (Grade C)",
+        "confidenceGrade": "C",
+        "group": "parking"
+      },
+      {
+        "csiDivision": "23 - HVAC",
+        "csiCode": "23 35 00",
+        "description": "Underground garage: CO/NO2-controlled exhaust & supply ventilation",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 6.5,
+        "escalationPct": 3.6,
+        "sourceRef": "Parametric: enclosed garage ventilation $/SF",
+        "confidenceGrade": "C",
+        "group": "parking"
+      },
+      {
+        "csiDivision": "26 - Electrical",
+        "csiCode": "26 50 00",
+        "description": "Underground garage: lighting, power, EV-ready infrastructure (Oregon/Portland EV-ready share), gate & access control",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 11,
+        "escalationPct": 4,
+        "sourceRef": "Parametric: garage electrical $/SF incl. EV-ready conduit/capacity",
+        "confidenceGrade": "C",
+        "group": "parking"
+      },
+      {
+        "csiDivision": "09 - Finishes",
+        "csiCode": "09 96 00",
+        "description": "Underground garage: sealed concrete, column/curb painting, wayfinding paint",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 4,
+        "escalationPct": 2.3,
+        "sourceRef": "Parametric allowance",
+        "confidenceGrade": "C",
+        "group": "parking"
+      },
+      {
+        "csiDivision": "10 - Specialties",
+        "csiCode": "10 14 53",
+        "description": "Underground garage: striping, wheel stops, signage, bollards, security gate hardware (123 stalls)",
+        "quantity": 123,
+        "unit": "EA",
+        "unitCost": 650,
+        "escalationPct": 2.5,
+        "sourceRef": "Per-stall allowance",
+        "confidenceGrade": "C",
+        "group": "parking"
+      }
+    ],
+    "excludeCsiCodes": [
+      "14 21 00"
+    ],
+    "boliRatesFile": "boli-rates-2026-09-03.json",
+    "crewSpecs": {
+      "01 50 00": {
+        "laborShare": 0.6,
+        "openShopRate": 78,
+        "crew": {
+          "laborer_g1": 0.45,
+          "carpenter": 0.3,
+          "operator_g1": 0.15,
+          "truck_driver": 0.1
+        }
+      },
+      "02 41 00": {
+        "laborShare": 0.45,
+        "openShopRate": 74,
+        "crew": {
+          "laborer_g1": 0.45,
+          "operator_g1": 0.4,
+          "truck_driver": 0.15
+        }
+      },
+      "03 30 00": {
+        "laborShare": 0.5,
+        "openShopRate": 84,
+        "crew": {
+          "carpenter": 0.4,
+          "cement_mason": 0.2,
+          "ironworker": 0.2,
+          "laborer_g1": 0.2
+        }
+      },
+      "05 12 00": {
+        "laborShare": 0.4,
+        "openShopRate": 92,
+        "crew": {
+          "ironworker": 0.8,
+          "operator_g1": 0.2
+        }
+      },
+      "06 10 00": {
+        "laborShare": 0.5,
+        "openShopRate": 82,
+        "crew": {
+          "carpenter": 0.85,
+          "laborer_g1": 0.15
+        }
+      },
+      "07 50 00": {
+        "laborShare": 0.5,
+        "openShopRate": 80,
+        "crew": {
+          "roofer": 0.4,
+          "carpenter": 0.35,
+          "insulator_mech": 0.1,
+          "sheet_metal": 0.15
+        }
+      },
+      "08 50 00": {
+        "laborShare": 0.35,
+        "openShopRate": 85,
+        "crew": {
+          "glazier": 0.5,
+          "carpenter": 0.5
+        }
+      },
+      "09 29 00": {
+        "laborShare": 0.55,
+        "openShopRate": 76,
+        "crew": {
+          "drywall_installer": 0.35,
+          "drywall_taper": 0.15,
+          "painter": 0.2,
+          "soft_floor_layer": 0.15,
+          "tile_setter": 0.1,
+          "tile_finisher": 0.05
+        }
+      },
+      "10 00 00": {
+        "laborShare": 0.3,
+        "openShopRate": 76,
+        "crew": {
+          "carpenter": 1
+        }
+      },
+      "11 31 00": {
+        "laborShare": 0.1,
+        "openShopRate": 76,
+        "crew": {
+          "carpenter": 0.5,
+          "laborer_g1": 0.5
+        }
+      },
+      "14 21 00": {
+        "laborShare": 0.45,
+        "openShopRate": 115,
+        "crew": {
+          "elevator_mechanic": 1
+        }
+      },
+      "21 13 00": {
+        "laborShare": 0.45,
+        "openShopRate": 94,
+        "crew": {
+          "sprinkler_fitter": 1
+        }
+      },
+      "22 00 00": {
+        "laborShare": 0.45,
+        "openShopRate": 98,
+        "crew": {
+          "plumber": 1
+        }
+      },
+      "23 00 00": {
+        "laborShare": 0.45,
+        "openShopRate": 96,
+        "crew": {
+          "sheet_metal": 0.55,
+          "plumber": 0.3,
+          "electrician": 0.15
+        }
+      },
+      "26 00 00": {
+        "laborShare": 0.5,
+        "openShopRate": 102,
+        "crew": {
+          "electrician": 1
+        }
+      },
+      "27 00 00": {
+        "laborShare": 0.5,
+        "openShopRate": 102,
+        "crew": {
+          "limited_energy": 1
+        }
+      },
+      "31 23 00": {
+        "laborShare": 0.4,
+        "openShopRate": 74,
+        "crew": {
+          "operator_g1": 0.5,
+          "laborer_g1": 0.3,
+          "truck_driver": 0.2
+        }
+      },
+      "03 30 53": {
+        "laborShare": 0.5,
+        "openShopRate": 84,
+        "crew": {
+          "carpenter": 0.4,
+          "cement_mason": 0.2,
+          "ironworker": 0.2,
+          "laborer_g1": 0.2
+        }
+      },
+      "07 13 00": {
+        "laborShare": 0.5,
+        "openShopRate": 80,
+        "crew": {
+          "laborer_g1": 0.5,
+          "carpenter": 0.5
+        }
+      },
+      "21 13 13": {
+        "laborShare": 0.45,
+        "openShopRate": 94,
+        "crew": {
+          "sprinkler_fitter": 1
+        }
+      },
+      "22 13 19": {
+        "laborShare": 0.45,
+        "openShopRate": 98,
+        "crew": {
+          "plumber": 1
+        }
+      },
+      "23 35 00": {
+        "laborShare": 0.45,
+        "openShopRate": 96,
+        "crew": {
+          "sheet_metal": 0.7,
+          "electrician": 0.3
+        }
+      },
+      "26 50 00": {
+        "laborShare": 0.5,
+        "openShopRate": 102,
+        "crew": {
+          "electrician": 0.9,
+          "limited_energy": 0.1
+        }
+      },
+      "09 96 00": {
+        "laborShare": 0.6,
+        "openShopRate": 76,
+        "crew": {
+          "painter": 1
+        }
+      },
+      "10 14 53": {
+        "laborShare": 0.4,
+        "openShopRate": 76,
+        "crew": {
+          "parking_striper": 0.5,
+          "laborer_g1": 0.5
+        }
+      },
+      "32 00 00": {
+        "laborShare": 0.45,
+        "openShopRate": 74,
+        "crew": {
+          "laborer_g1": 0.35,
+          "cement_mason": 0.25,
+          "landscape_laborer": 0.2,
+          "operator_g1": 0.2
+        }
+      },
+      "33 00 00": {
+        "laborShare": 0.45,
+        "openShopRate": 74,
+        "crew": {
+          "laborer_g1": 0.4,
+          "operator_g1": 0.4,
+          "plumber": 0.2
+        }
+      }
+    },
+    "__dir": "/home/user/Construction-Estimating-Agent-3.0/estimates/sitka-apartments-2026"
+  },
+  "estimate": {
+    "pursuitId": 1,
+    "version": 1,
+    "items": [
+      {
+        "csiDivision": "01 - General Requirements",
+        "csiCode": "01 50 00",
+        "description": "Temporary facilities, site logistics, staging, final cleaning & closeout",
+        "quantity": 195000,
+        "unit": "GSF",
+        "unitCost": 15.77,
+        "laborRateOpenShop": 78,
+        "laborRatePrevailing": 99.84,
+        "escalationPct": 1.93,
+        "sourceRef": "Parametric benchmark: PNW 2026 General Requirements | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 45% laborer_g1/30% carpenter/15% operator_g1/10% truck_driver; BOLI loaded $76.8/hr x 1.3 markup",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 1,
+        "pursuitId": 1,
+        "extendedCost": 3134500.4
+      },
+      {
+        "csiDivision": "02 - Existing Conditions",
+        "csiCode": "02 41 00",
+        "description": "Site clearing, erosion control & existing utility disconnect",
+        "quantity": 195000,
+        "unit": "GSF",
+        "unitCost": 6.94,
+        "laborRateOpenShop": 74,
+        "laborRatePrevailing": 99.76,
+        "escalationPct": 2.48,
+        "sourceRef": "Section 11 Project-Type Checklist & Parametric Model | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 45% laborer_g1/40% operator_g1/15% truck_driver; BOLI loaded $76.74/hr x 1.3 markup",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 2,
+        "pursuitId": 1,
+        "extendedCost": 1386861.84
+      },
+      {
+        "csiDivision": "03 - Concrete",
+        "csiCode": "03 30 00",
+        "description": "Foundations, slab-on-grade, and podium transfer slab",
+        "quantity": 32500,
+        "unit": "SF",
+        "unitCost": 78.06,
+        "laborRateOpenShop": 84,
+        "laborRatePrevailing": 108.84,
+        "escalationPct": 3.03,
+        "sourceRef": "Parametric ratio: Footprint SF x Concrete Benchmark | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 40% carpenter/20% cement_mason/20% ironworker/20% laborer_g1; BOLI loaded $83.72/hr x 1.3 markup",
+        "confidenceGrade": "B",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": false,
+        "id": 3,
+        "pursuitId": 1,
+        "extendedCost": 2613819.59
+      },
+      {
+        "csiDivision": "05 - Metals",
+        "csiCode": "05 12 00",
+        "description": "Structural steel framing, stairs, guardrails & podium embeds",
+        "quantity": 195000,
+        "unit": "GSF",
+        "unitCost": 17.74,
+        "laborRateOpenShop": 92,
+        "laborRatePrevailing": 125.27,
+        "escalationPct": 4.4,
+        "sourceRef": "Parametric ratio + AGC Oct 2026 Steel Volatility Factor | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 80% ironworker/20% operator_g1; BOLI loaded $96.36/hr x 1.3 markup",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 4,
+        "pursuitId": 1,
+        "extendedCost": 3611509.2
+      },
+      {
+        "csiDivision": "06 - Wood & Plastics",
+        "csiCode": "06 10 00",
+        "description": "Rough carpentry, framing, sheathing, blocking & finish millwork",
+        "quantity": 195000,
+        "unit": "GSF",
+        "unitCost": 37.02,
+        "laborRateOpenShop": 82,
+        "laborRatePrevailing": 107.74,
+        "escalationPct": 2.48,
+        "sourceRef": "Parametric benchmark: Wood Framing & Millwork | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 85% carpenter/15% laborer_g1; BOLI loaded $82.88/hr x 1.3 markup",
+        "confidenceGrade": "B",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": false,
+        "id": 5,
+        "pursuitId": 1,
+        "extendedCost": 7397928.72
+      },
+      {
+        "csiDivision": "07 - Thermal & Moisture",
+        "csiCode": "07 50 00",
+        "description": "Roofing, waterproofing, mineral wool insulation & firestopping",
+        "quantity": 86125,
+        "unit": "SF",
+        "unitCost": 23.82,
+        "laborRateOpenShop": 80,
+        "laborRatePrevailing": 115.47,
+        "escalationPct": 3.16,
+        "sourceRef": "Parametric ratio: Envelope & Roof Area Benchmark | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 40% roofer/35% carpenter/10% insulator_mech/15% sheet_metal; BOLI loaded $88.82/hr x 1.3 markup",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 6,
+        "pursuitId": 1,
+        "extendedCost": 2116324.82
+      },
+      {
+        "csiDivision": "08 - Openings",
+        "csiCode": "08 50 00",
+        "description": "Exterior windows, storefront glazing, unit entry & interior doors",
+        "quantity": 209,
+        "unit": "UNIT",
+        "unitCost": 12467.84,
+        "laborRateOpenShop": 85,
+        "laborRatePrevailing": 112.5,
+        "escalationPct": 3.3,
+        "sourceRef": "Parametric ratio: Openings per Residential Unit | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 50% glazier/50% carpenter; BOLI loaded $86.54/hr x 1.3 markup",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 7,
+        "pursuitId": 1,
+        "extendedCost": 2691769.25
+      },
+      {
+        "csiDivision": "09 - Finishes",
+        "csiCode": "09 29 00",
+        "description": "Gypsum board assemblies, fire separations, flooring, tile & painting",
+        "quantity": 195000,
+        "unit": "GSF",
+        "unitCost": 34.12,
+        "laborRateOpenShop": 76,
+        "laborRatePrevailing": 97.62,
+        "escalationPct": 2.34,
+        "sourceRef": "Parametric benchmark: Multifamily Interior Finishes | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 35% drywall_installer/15% drywall_taper/20% painter/15% soft_floor_layer/10% tile_setter/5% tile_finisher; BOLI loaded $75.09/hr x 1.3 markup",
+        "confidenceGrade": "B",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": false,
+        "id": 8,
+        "pursuitId": 1,
+        "extendedCost": 6809089.56
+      },
+      {
+        "csiDivision": "21 - Fire Suppression",
+        "csiCode": "21 13 00",
+        "description": "NFPA 13 / 13R automatic fire sprinkler system & standpipes",
+        "quantity": 195000,
+        "unit": "GSF",
+        "unitCost": 8.15,
+        "laborRateOpenShop": 94,
+        "laborRatePrevailing": 119.9,
+        "escalationPct": 3.03,
+        "sourceRef": "Parametric benchmark: Fire Protection $/GSF | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 100% sprinkler_fitter; BOLI loaded $92.23/hr x 1.3 markup",
+        "confidenceGrade": "B",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": false,
+        "id": 9,
+        "pursuitId": 1,
+        "extendedCost": 1637404.28
+      },
+      {
+        "csiDivision": "22 - Plumbing",
+        "csiCode": "22 00 00",
+        "description": "Domestic water, DWV risers, fixtures & central hot water plant",
+        "quantity": 209,
+        "unit": "UNIT",
+        "unitCost": 20227.2,
+        "laborRateOpenShop": 98,
+        "laborRatePrevailing": 142.43,
+        "escalationPct": 3.71,
+        "sourceRef": "Parametric ratio: Plumbing Cost per Unit + Copper Index | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 100% plumber; BOLI loaded $109.56/hr x 1.3 markup",
+        "confidenceGrade": "B",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": false,
+        "id": 10,
+        "pursuitId": 1,
+        "extendedCost": 4384324.49
+      },
+      {
+        "csiDivision": "23 - HVAC",
+        "csiCode": "23 00 00",
+        "description": "Heat-pump / VRF mechanical systems, corridor make-up air & exhaust",
+        "quantity": 195000,
+        "unit": "GSF",
+        "unitCost": 31.79,
+        "laborRateOpenShop": 96,
+        "laborRatePrevailing": 138.63,
+        "escalationPct": 3.58,
+        "sourceRef": "Parametric benchmark: PNW Energy Code HVAC $/GSF | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 55% sheet_metal/30% plumber/15% electrician; BOLI loaded $106.64/hr x 1.3 markup",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 11,
+        "pursuitId": 1,
+        "extendedCost": 6420975.99
+      },
+      {
+        "csiDivision": "26 - Electrical",
+        "csiCode": "26 00 00",
+        "description": "Service switchgear (long-lead), distribution, lighting & fire alarm",
+        "quantity": 195000,
+        "unit": "GSF",
+        "unitCost": 28.65,
+        "laborRateOpenShop": 102,
+        "laborRatePrevailing": 141.53,
+        "escalationPct": 3.99,
+        "sourceRef": "Parametric benchmark: Electrical + Switchgear Exposure | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 100% electrician; BOLI loaded $108.87/hr x 1.3 markup",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 12,
+        "pursuitId": 1,
+        "extendedCost": 5809661.33
+      },
+      {
+        "csiDivision": "10 - Specialties",
+        "csiCode": "10 00 00",
+        "description": "Mailboxes, signage, toilet accessories, fire extinguishers & cabinets, corridor/unit specialties",
+        "quantity": 209,
+        "unit": "UNIT",
+        "unitCost": 1225.11,
+        "laborRateOpenShop": 76,
+        "laborRatePrevailing": 110.67,
+        "escalationPct": 2.5,
+        "sourceRef": "Section 11 New Multifamily checklist — commonly omitted; per-unit allowance (PNW 2026) | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 100% carpenter; BOLI loaded $85.13/hr x 1.3 markup",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 13,
+        "pursuitId": 1,
+        "extendedCost": 262449.19
+      },
+      {
+        "csiDivision": "11 - Equipment",
+        "csiCode": "11 31 00",
+        "description": "Residential appliance packages (range, hood, refrigerator, dishwasher) incl. ENERGY STAR; common laundry",
+        "quantity": 209,
+        "unit": "UNIT",
+        "unitCost": 3027.17,
+        "laborRateOpenShop": 76,
+        "laborRatePrevailing": 100.93,
+        "escalationPct": 3,
+        "sourceRef": "Section 11 New Multifamily checklist — per-unit allowance (tariff-exposed, A13 lead-time log) | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 50% carpenter/50% laborer_g1; BOLI loaded $77.64/hr x 1.3 markup",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 14,
+        "pursuitId": 1,
+        "extendedCost": 651658.89
+      },
+      {
+        "csiDivision": "27 - Communications",
+        "csiCode": "27 00 00",
+        "description": "Structured cabling, access control, intercom/entry, CCTV, Wi-Fi backbone (not in Div 26 template)",
+        "quantity": 195000,
+        "unit": "GSF",
+        "unitCost": 3.95,
+        "laborRateOpenShop": 102,
+        "laborRatePrevailing": 117.98,
+        "escalationPct": 3.5,
+        "sourceRef": "Section 11 All-Projects checklist — low-voltage carve-out from Div 26 benchmark | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 100% limited_energy; BOLI loaded $90.75/hr x 1.3 markup",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 15,
+        "pursuitId": 1,
+        "extendedCost": 797208.75
+      },
+      {
+        "csiDivision": "32 - Exterior Improvements",
+        "csiCode": "32 00 00",
+        "description": "Full-block frontage & streetscape (Portland PBOT standards, 4 frontages ~800 LF), interior courtyard hardscape, planting & irrigation",
+        "quantity": 40000,
+        "unit": "SF",
+        "unitCost": 40.94,
+        "laborRateOpenShop": 74,
+        "laborRatePrevailing": 95.47,
+        "escalationPct": 2.5,
+        "sourceRef": "Section 11 New Multifamily checklist — site-work gap in A3 template; Pearl District 200x200 block, Grade C allowance | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 35% laborer_g1/25% cement_mason/20% landscape_laborer/20% operator_g1; BOLI loaded $73.44/hr x 1.3 markup",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 16,
+        "pursuitId": 1,
+        "extendedCost": 1678540
+      },
+      {
+        "csiDivision": "33 - Utilities",
+        "csiCode": "33 00 00",
+        "description": "New water/fire/sanitary/storm services & stormwater management (Portland SWMM), dry utility conduits & transformer vault",
+        "quantity": 1,
+        "unit": "LS",
+        "unitCost": 1216818.97,
+        "laborRateOpenShop": 74,
+        "laborRatePrevailing": 111.4,
+        "escalationPct": 3,
+        "sourceRef": "Section 11 All-Projects checklist — utility service upgrades commonly missed; LS allowance | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 40% laborer_g1/40% operator_g1/20% plumber; BOLI loaded $85.69/hr x 1.3 markup",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 17,
+        "pursuitId": 1,
+        "extendedCost": 1253323.54
+      },
+      {
+        "csiDivision": "14 - Conveying Equipment",
+        "csiCode": "14 21 00",
+        "description": "Geared/gearless traction passenger elevators, 2 per building (4 total), 7 stops incl. garage level, machine rooms, 3,500 lb",
+        "quantity": 4,
+        "unit": "EA",
+        "unitCost": 558343.11,
+        "laborRateOpenShop": 115,
+        "laborRatePrevailing": 163.14,
+        "escalationPct": 3.44,
+        "sourceRef": "Owner-confirmed: 2 traction elevators per building; PNW 2026 traction unit benchmark at prevailing wage (replaces A3 MRL template line) | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 100% elevator_mechanic; BOLI loaded $125.49/hr x 1.3 markup",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 18,
+        "pursuitId": 1,
+        "extendedCost": 2310200.45
+      },
+      {
+        "csiDivision": "31 - Earthwork",
+        "csiCode": "31 23 00",
+        "description": "Underground garage: mass excavation & export (~19,000 CY), perimeter shoring (~800 LF), dewatering for 1 level below grade",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 47.6,
+        "laborRateOpenShop": 74,
+        "laborRatePrevailing": 101.78,
+        "escalationPct": 2.5,
+        "sourceRef": "Owner-confirmed 123-stall underground garage; ~42,000 SF at ~340 SF/stall; Pearl District fill & shallow groundwater (Grade C) | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 50% operator_g1/30% laborer_g1/20% truck_driver; BOLI loaded $78.29/hr x 1.3 markup",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 19,
+        "pursuitId": 1,
+        "extendedCost": 2049180
+      },
+      {
+        "csiDivision": "03 - Concrete",
+        "csiCode": "03 30 53",
+        "description": "Underground garage structure: mat/thickened slab, foundation walls, columns & shear walls below podium (podium deck carried in 03 30 00)",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 57.4,
+        "laborRateOpenShop": 84,
+        "laborRatePrevailing": 108.84,
+        "escalationPct": 3,
+        "sourceRef": "Parametric: below-grade parking structure $/SF, PNW 2026 PW | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 40% carpenter/20% cement_mason/20% ironworker/20% laborer_g1; BOLI loaded $83.72/hr x 1.3 markup",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 20,
+        "pursuitId": 1,
+        "extendedCost": 2483124
+      },
+      {
+        "csiDivision": "07 - Thermal & Moisture",
+        "csiCode": "07 13 00",
+        "description": "Underground garage: blindside & underslab waterproofing, foundation drainage, sump system",
+        "quantity": 53000,
+        "unit": "SF",
+        "unitCost": 13.65,
+        "laborRateOpenShop": 80,
+        "laborRatePrevailing": 100.93,
+        "escalationPct": 3.2,
+        "sourceRef": "Parametric: slab 42,000 SF + walls ~11,000 SF; high-water-table detailing | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 50% laborer_g1/50% carpenter; BOLI loaded $77.64/hr x 1.3 markup",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 21,
+        "pursuitId": 1,
+        "extendedCost": 746600.4
+      },
+      {
+        "csiDivision": "21 - Fire Suppression",
+        "csiCode": "21 13 13",
+        "description": "Underground garage: wet/dry-pipe sprinkler coverage",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 4.36,
+        "laborRateOpenShop": 94,
+        "laborRatePrevailing": 119.9,
+        "escalationPct": 3,
+        "sourceRef": "Parametric: garage fire protection $/SF | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 100% sprinkler_fitter; BOLI loaded $92.23/hr x 1.3 markup",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 22,
+        "pursuitId": 1,
+        "extendedCost": 188613.6
+      },
+      {
+        "csiDivision": "22 - Plumbing",
+        "csiCode": "22 13 19",
+        "description": "Underground garage: trench drains, oil/water separator, sump pumps, hose bibbs",
+        "quantity": 1,
+        "unit": "LS",
+        "unitCost": 140120.69,
+        "laborRateOpenShop": 98,
+        "laborRatePrevailing": 142.43,
+        "escalationPct": 3.7,
+        "sourceRef": "LS allowance (Grade C) | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 100% plumber; BOLI loaded $109.56/hr x 1.3 markup",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 23,
+        "pursuitId": 1,
+        "extendedCost": 145305.16
+      },
+      {
+        "csiDivision": "23 - HVAC",
+        "csiCode": "23 35 00",
+        "description": "Underground garage: CO/NO2-controlled exhaust & supply ventilation",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 6.69,
+        "laborRateOpenShop": 96,
+        "laborRatePrevailing": 137.49,
+        "escalationPct": 3.6,
+        "sourceRef": "Parametric: enclosed garage ventilation $/SF | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 70% sheet_metal/30% electrician; BOLI loaded $105.76/hr x 1.3 markup",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 24,
+        "pursuitId": 1,
+        "extendedCost": 291095.28
+      },
+      {
+        "csiDivision": "26 - Electrical",
+        "csiCode": "26 50 00",
+        "description": "Underground garage: lighting, power, EV-ready infrastructure (Oregon/Portland EV-ready share), gate & access control",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 11.21,
+        "laborRateOpenShop": 102,
+        "laborRatePrevailing": 139.18,
+        "escalationPct": 4,
+        "sourceRef": "Parametric: garage electrical $/SF incl. EV-ready conduit/capacity | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 90% electrician/10% limited_energy; BOLI loaded $107.06/hr x 1.3 markup",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 25,
+        "pursuitId": 1,
+        "extendedCost": 489652.8
+      },
+      {
+        "csiDivision": "09 - Finishes",
+        "csiCode": "09 96 00",
+        "description": "Underground garage: sealed concrete, column/curb painting, wayfinding paint",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 3.57,
+        "laborRateOpenShop": 76,
+        "laborRatePrevailing": 80.25,
+        "escalationPct": 2.3,
+        "sourceRef": "Parametric allowance | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 100% painter; BOLI loaded $61.73/hr x 1.3 markup",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 26,
+        "pursuitId": 1,
+        "extendedCost": 153388.62
+      },
+      {
+        "csiDivision": "10 - Specialties",
+        "csiCode": "10 14 53",
+        "description": "Underground garage: striping, wheel stops, signage, bollards, security gate hardware (123 stalls)",
+        "quantity": 123,
+        "unit": "EA",
+        "unitCost": 674.65,
+        "laborRateOpenShop": 76,
+        "laborRatePrevailing": 114.76,
+        "escalationPct": 2.5,
+        "sourceRef": "Per-stall allowance | Labor re-rated to BOLI PWR Book effective September 3, 2026, as amended October 5, 2026, checked 2026-12-22; crew 50% parking_striper/50% laborer_g1; BOLI loaded $88.28/hr x 1.3 markup",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 27,
+        "pursuitId": 1,
+        "extendedCost": 85056.5
+      }
+    ],
+    "divisionRollups": [
+      {
+        "csiDivision": "01 - General Requirements",
+        "subtotal": 3134500.4,
+        "sharePct": 5.09,
+        "itemCount": 1
+      },
+      {
+        "csiDivision": "02 - Existing Conditions",
+        "subtotal": 1386861.84,
+        "sharePct": 2.25,
+        "itemCount": 1
+      },
+      {
+        "csiDivision": "03 - Concrete",
+        "subtotal": 5096943.59,
+        "sharePct": 8.27,
+        "itemCount": 2
+      },
+      {
+        "csiDivision": "05 - Metals",
+        "subtotal": 3611509.2,
+        "sharePct": 5.86,
+        "itemCount": 1
+      },
+      {
+        "csiDivision": "06 - Wood & Plastics",
+        "subtotal": 7397928.72,
+        "sharePct": 12.01,
+        "itemCount": 1
+      },
+      {
+        "csiDivision": "07 - Thermal & Moisture",
+        "subtotal": 2862925.22,
+        "sharePct": 4.65,
+        "itemCount": 2
+      },
+      {
+        "csiDivision": "08 - Openings",
+        "subtotal": 2691769.25,
+        "sharePct": 4.37,
+        "itemCount": 1
+      },
+      {
+        "csiDivision": "09 - Finishes",
+        "subtotal": 6962478.18,
+        "sharePct": 11.3,
+        "itemCount": 2
+      },
+      {
+        "csiDivision": "10 - Specialties",
+        "subtotal": 347505.69,
+        "sharePct": 0.56,
+        "itemCount": 2
+      },
+      {
+        "csiDivision": "11 - Equipment",
+        "subtotal": 651658.89,
+        "sharePct": 1.06,
+        "itemCount": 1
+      },
+      {
+        "csiDivision": "14 - Conveying Equipment",
+        "subtotal": 2310200.45,
+        "sharePct": 3.75,
+        "itemCount": 1
+      },
+      {
+        "csiDivision": "21 - Fire Suppression",
+        "subtotal": 1826017.88,
+        "sharePct": 2.96,
+        "itemCount": 2
+      },
+      {
+        "csiDivision": "22 - Plumbing",
+        "subtotal": 4529629.65,
+        "sharePct": 7.35,
+        "itemCount": 2
+      },
+      {
+        "csiDivision": "23 - HVAC",
+        "subtotal": 6712071.27,
+        "sharePct": 10.9,
+        "itemCount": 2
+      },
+      {
+        "csiDivision": "26 - Electrical",
+        "subtotal": 6299314.13,
+        "sharePct": 10.23,
+        "itemCount": 2
+      },
+      {
+        "csiDivision": "27 - Communications",
+        "subtotal": 797208.75,
+        "sharePct": 1.29,
+        "itemCount": 1
+      },
+      {
+        "csiDivision": "31 - Earthwork",
+        "subtotal": 2049180,
+        "sharePct": 3.33,
+        "itemCount": 1
+      },
+      {
+        "csiDivision": "32 - Exterior Improvements",
+        "subtotal": 1678540,
+        "sharePct": 2.72,
+        "itemCount": 1
+      },
+      {
+        "csiDivision": "33 - Utilities",
+        "subtotal": 1253323.54,
+        "sharePct": 2.03,
+        "itemCount": 1
+      }
+    ],
+    "commercial": {
+      "overheadPct": 2,
+      "marginPct": 6,
+      "bondRatePct": 1,
+      "bondTiered": true,
+      "insuranceRatePct": 1.2,
+      "taxRatePct": 0.57,
+      "designContingencyPct": 7.5,
+      "constructionContingencyPct": 5,
+      "escalationContingencyPct": 3.5,
+      "ownerContingencyPct": 0,
+      "gmpMode": false
+    },
+    "directCostSubtotal": 61599566.65,
+    "overheadAmount": 1231991.33,
+    "designContingencyAmount": 4619967.5,
+    "constructionContingencyAmount": 3079978.33,
+    "escalationContingencyAmount": 2155984.83,
+    "totalCostBasis": 72687488.64,
+    "selectedScenario": {
+      "marginPct": 6,
+      "equivalentMarkupPct": 6.38,
+      "costBasis": 72687488.64,
+      "bondAmount": 488736.13,
+      "insuranceAmount": 952092.27,
+      "taxAmount": 452243.83,
+      "profitAmount": 4760461.33,
+      "sellingPrice": 79341022.19,
+      "pricePerGsf": 406.88,
+      "pricePerUnit": 379622.12,
+      "iterations": 4
+    },
+    "scenarios": [
+      {
+        "marginPct": 6,
+        "equivalentMarkupPct": 6.38,
+        "costBasis": 72687488.64,
+        "bondAmount": 488736.13,
+        "insuranceAmount": 952092.27,
+        "taxAmount": 452243.83,
+        "profitAmount": 4760461.33,
+        "sellingPrice": 79341022.19,
+        "pricePerGsf": 406.88,
+        "pricePerUnit": 379622.12,
+        "iterations": 4
+      },
+      {
+        "marginPct": 8,
+        "equivalentMarkupPct": 8.7,
+        "costBasis": 72687488.64,
+        "bondAmount": 499358.61,
+        "insuranceAmount": 973337.21,
+        "taxAmount": 462335.18,
+        "profitAmount": 6488914.75,
+        "sellingPrice": 81111434.39,
+        "pricePerGsf": 415.96,
+        "pricePerUnit": 388092.99,
+        "iterations": 4
+      },
+      {
+        "marginPct": 10,
+        "equivalentMarkupPct": 11.11,
+        "costBasis": 72687488.64,
+        "bondAmount": 510465.96,
+        "insuranceAmount": 995551.92,
+        "taxAmount": 472887.16,
+        "profitAmount": 8296265.96,
+        "sellingPrice": 82962659.64,
+        "pricePerGsf": 425.45,
+        "pricePerUnit": 396950.52,
+        "iterations": 4
+      },
+      {
+        "marginPct": 12,
+        "equivalentMarkupPct": 13.64,
+        "costBasis": 72687488.64,
+        "bondAmount": 522092.16,
+        "insuranceAmount": 1018804.33,
+        "taxAmount": 483932.05,
+        "profitAmount": 10188043.25,
+        "sellingPrice": 84900360.43,
+        "pricePerGsf": 435.39,
+        "pricePerUnit": 406221.82,
+        "iterations": 4
+      },
+      {
+        "marginPct": 15,
+        "equivalentMarkupPct": 17.65,
+        "costBasis": 72687488.64,
+        "bondAmount": 540586.73,
+        "insuranceAmount": 1055793.47,
+        "taxAmount": 501501.9,
+        "profitAmount": 13197418.36,
+        "sellingPrice": 87982789.1,
+        "pricePerGsf": 451.19,
+        "pricePerUnit": 420970.28,
+        "iterations": 4
+      }
+    ],
+    "gradeBreakdown": {
+      "gradeAPct": 0,
+      "gradeBPct": 37.08,
+      "gradeCPct": 62.92
+    },
+    "indicativeRange": {
+      "lowAmount": 59505766.64,
+      "highAmount": 111077431.07,
+      "lowPct": -25,
+      "highPct": 40,
+      "standard": "AACE 56R-08 Class 5 (Indicative)"
+    }
+  },
+  "regulatory": {
+    "checkedAt": "2026-12-22T20:57:47.612Z",
+    "davisBaconTriggered": false,
+    "statePrevailingWageTriggered": true,
+    "babaTriggered": false,
+    "subListingRequired": true,
+    "apprenticeshipRequired": false,
+    "counselReviewRequired": false,
+    "applicableRules": [
+      {
+        "id": "or-cat-tax",
+        "jurisdiction": "OR",
+        "category": "Taxes",
+        "title": "Oregon Corporate Activity Tax (CAT)",
+        "triggerCondition": "Taxable Oregon commercial activity exceeding $1,000,000",
+        "requirement": "$250 plus 0.57% of taxable Oregon commercial activity over $1M. Include in circular tax rate.",
+        "citation": "ORS 317A / Oregon DOR",
+        "effectiveDate": "2026-01-01",
+        "lastCheckedDate": "2026-11-19",
+        "needsCounselConfirm": false
+      },
+      {
+        "id": "or-boli-pw",
+        "jurisdiction": "OR",
+        "category": "Prevailing Wage",
+        "title": "Oregon BOLI Prevailing Wage",
+        "triggerCondition": "Oregon public works project (alone or alongside Davis-Bacon)",
+        "requirement": "Apply Oregon BOLI prevailing wage rates; higher of BOLI or Davis-Bacon applies when dual-funded.",
+        "citation": "ORS 279C.800–870",
+        "effectiveDate": "2026-07-01",
+        "lastCheckedDate": "2026-11-19",
+        "needsCounselConfirm": false
+      },
+      {
+        "id": "or-pw-bond",
+        "jurisdiction": "OR",
+        "category": "Bonding",
+        "title": "Oregon Public Works Bond",
+        "triggerCondition": "Oregon public works contracts unless statutorily exempt",
+        "requirement": "File $30,000 public works bond with CCB before starting work.",
+        "citation": "ORS 279C.836",
+        "effectiveDate": "2026-01-01",
+        "lastCheckedDate": "2026-11-19",
+        "needsCounselConfirm": false
+      },
+      {
+        "id": "or-sub-listing",
+        "jurisdiction": "OR",
+        "category": "Sub-Listing",
+        "title": "Oregon First-Tier Subcontractor Disclosure",
+        "triggerCondition": "Public improvement contracts over $100,000",
+        "requirement": "Disclose within 2 working hours after bid closing each first-tier sub over 5% of bid or $15,000 (whichever is greater), or over $350,000 regardless of percentage.",
+        "citation": "ORS 279C.370",
+        "effectiveDate": "2026-01-01",
+        "lastCheckedDate": "2026-11-19",
+        "needsCounselConfirm": false
+      }
+    ],
+    "warnings": []
+  },
+  "audit": {
+    "primaryTotal": 79341022.19,
+    "independentAuditorTotal": 79341022.19,
+    "recalculationVariance": 0,
+    "releaseBlocked": false,
+    "findings": [
+      {
+        "id": "calc-recheck",
+        "checkName": "Independent Recalculation (Separate Path)",
+        "severity": "critical",
+        "status": "pass",
+        "message": "Exact match: Primary engine ($79,341,022.19) matches A10 separate-path recalculation ($79,341,022.19).",
+        "owner": "A10 Auditor",
+        "overrideReason": null,
+        "overriddenBy": null,
+        "overriddenAt": null
+      },
+      {
+        "id": "profile-a-class",
+        "checkName": "Profile A Estimate Class Guardrail",
+        "severity": "critical",
+        "status": "pass",
+        "message": "Estimate class (CLASS 5) complies with Profile A parametric scope.",
+        "owner": "A3 / A10",
+        "overrideReason": null,
+        "overriddenBy": null,
+        "overriddenAt": null
+      },
+      {
+        "id": "duplicate-scope",
+        "checkName": "Duplicate Scope Detection",
+        "severity": "critical",
+        "status": "pass",
+        "message": "No duplicate CSI line items detected.",
+        "owner": "A10 Auditor",
+        "overrideReason": null,
+        "overriddenBy": null,
+        "overriddenAt": null
+      },
+      {
+        "id": "unit-check",
+        "checkName": "Unit of Measure Validation",
+        "severity": "warning",
+        "status": "pass",
+        "message": "All 27 line items carry valid standard estimating units.",
+        "owner": "A10 Auditor",
+        "overrideReason": null,
+        "overriddenBy": null,
+        "overriddenAt": null
+      },
+      {
+        "id": "quote-validity",
+        "checkName": "Grade A Quote Validity",
+        "severity": "critical",
+        "status": "pass",
+        "message": "No expired Grade A firm quotes detected before bid date.",
+        "owner": "A5 / A13",
+        "overrideReason": null,
+        "overriddenBy": null,
+        "overriddenAt": null
+      },
+      {
+        "id": "benchmark-gsf",
+        "checkName": "PNW $/GSF Benchmark Range",
+        "severity": "warning",
+        "status": "pass",
+        "message": "Selling price of $407/GSF falls within PNW/CA multifamily & rehab benchmark band ($140–$650/GSF).",
+        "owner": "A10 Auditor",
+        "overrideReason": null,
+        "overriddenBy": null,
+        "overriddenAt": null
+      },
+      {
+        "id": "source-traceability",
+        "checkName": "Source Traceability & Confidence Grades",
+        "severity": "warning",
+        "status": "pass",
+        "message": "100% of line items trace to a documented source. Grade mix: A 0% / B 37.08% / C 62.92%.",
+        "owner": "A0 / A10",
+        "overrideReason": null,
+        "overriddenBy": null,
+        "overriddenAt": null
+      },
+      {
+        "id": "regulatory-confirm",
+        "checkName": "Regulatory & Prevailing Wage Confirmation",
+        "severity": "info",
+        "status": "pass",
+        "message": "No federal funding sources listed; state tax & public-work rules verified via A14 rules table.",
+        "owner": "A14 Regulatory",
+        "overrideReason": null,
+        "overriddenBy": null,
+        "overriddenAt": null
+      }
+    ]
+  },
+  "sensitivities": [
+    {
+      "label": "Open shop labor",
+      "laborMode": "open_shop",
+      "gsf": 195000,
+      "marginPct": 6,
+      "overheadPct": 2,
+      "directCostSubtotal": 54776428.78,
+      "sellingPrice": 70554268.22,
+      "pricePerGsf": 361.82,
+      "pricePerUnit": 337580.23,
+      "deltaVsBase": -8786753.969999999
+    },
+    {
+      "label": "Engine flat 1.16 PW multiplier (revision 2 basis)",
+      "laborMode": "prevailing_wage",
+      "gsf": 195000,
+      "marginPct": 6,
+      "overheadPct": 2,
+      "directCostSubtotal": 61346744.21,
+      "sellingPrice": 79015440.54,
+      "pricePerGsf": 405.21,
+      "pricePerUnit": 378064.31,
+      "deltaVsBase": -325581.64999999106
+    },
+    {
+      "label": "BOLI loaded rates with no sub labor markup (bare vs engine open-shop column)",
+      "laborMode": "boli_rate_book",
+      "gsf": 195000,
+      "marginPct": 6,
+      "overheadPct": 2,
+      "directCostSubtotal": 53813539.29,
+      "sellingPrice": 69314270.83,
+      "pricePerGsf": 355.46,
+      "pricePerUnit": 331647.23,
+      "deltaVsBase": -10026751.36
+    },
+    {
+      "label": "BOLI with 1.20 sub labor markup",
+      "laborMode": "boli_rate_book",
+      "gsf": 195000,
+      "marginPct": 6,
+      "overheadPct": 2,
+      "directCostSubtotal": 59001937.69,
+      "sellingPrice": 75995827.2,
+      "pricePerGsf": 389.72,
+      "pricePerUnit": 363616.4,
+      "deltaVsBase": -3345194.9899999946
+    },
+    {
+      "label": "BOLI with 1.40 sub labor markup",
+      "laborMode": "boli_rate_book",
+      "gsf": 195000,
+      "marginPct": 6,
+      "overheadPct": 2,
+      "directCostSubtotal": 64195914.81,
+      "sellingPrice": 82684567.81,
+      "pricePerGsf": 424.02,
+      "pricePerUnit": 395619.94,
+      "deltaVsBase": 3343545.620000005
+    },
+    {
+      "label": "GSF low (175,000 above grade)",
+      "laborMode": "boli_rate_book",
+      "gsf": 175000,
+      "marginPct": 6,
+      "overheadPct": 2,
+      "directCostSubtotal": 57319059.65,
+      "sellingPrice": 73828637.32,
+      "pricePerGsf": 421.88,
+      "pricePerUnit": 353247.07,
+      "deltaVsBase": -5512384.870000005
+    },
+    {
+      "label": "GSF high (215,000 above grade)",
+      "laborMode": "boli_rate_book",
+      "gsf": 215000,
+      "marginPct": 6,
+      "overheadPct": 2,
+      "directCostSubtotal": 65880073.65,
+      "sellingPrice": 84853407.07,
+      "pricePerGsf": 394.67,
+      "pricePerUnit": 405997.16,
+      "deltaVsBase": 5512384.879999995
+    },
+    {
+      "label": "Market-rate GC commercials (4.5% OH / 10% margin)",
+      "laborMode": "boli_rate_book",
+      "gsf": 195000,
+      "marginPct": 10,
+      "overheadPct": 4.5,
+      "directCostSubtotal": 61599566.65,
+      "sellingPrice": 84720036.3,
+      "pricePerGsf": 434.46,
+      "pricePerUnit": 405359.03,
+      "deltaVsBase": 5379014.109999999
+    },
+    {
+      "label": "Design-contingency relief at Class 4 (5% design cont.)",
+      "laborMode": "boli_rate_book",
+      "gsf": 195000,
+      "marginPct": 6,
+      "overheadPct": 2,
+      "directCostSubtotal": 61599566.65,
+      "sellingPrice": 77660361.75,
+      "pricePerGsf": 398.26,
+      "pricePerUnit": 371580.68,
+      "deltaVsBase": -1680660.4399999976
+    }
+  ],
+  "boliRateBook": {
+    "source": "BOLI Prevailing Wage Rates for Public Works Contracts in Oregon, rates effective September 3, 2026 (non-residential), https://www.oregon.gov/boli/workers/Prevailing Wage Rate Books/BOLI September 3, 2026 Prevailing Wage Rate Book.pdf",
+    "edition": "BOLI PWR Book effective September 3, 2026, as amended October 5, 2026",
+    "effectiveDate": "2026-09-03",
+    "checkDate": "2026-12-22",
+    "county": "Multnomah County (Portland, 1115 NW Northrup St; inside every trade's free/Zone A radius from Portland City Hall)",
+    "burdenBasis": "Loaded rate = (base + zone adder) x (1 + burdenPct) + fringe. burdenPct = payroll taxes 10.75% + GL on payroll 1.0% + Oregon workers' comp by trade. Fringe assumed paid to bona fide plans (not burdened). Straight time; no shift/height premiums.",
+    "classifications": {
+      "laborer_g1": {
+        "title": "Laborer Group 1",
+        "area": "Zone A, p.16",
+        "base": 42.74,
+        "fringe": 19.4,
+        "burdenPct": 18.75
+      },
+      "laborer_g3": {
+        "title": "Laborer Group 3",
+        "area": "Zone A, p.16",
+        "base": 44.73,
+        "fringe": 19.4,
+        "burdenPct": 18.75
+      },
+      "landscape_laborer": {
+        "title": "Landscape Laborer (Laborer Group 5)",
+        "area": "Zone A, p.16",
+        "base": 30.53,
+        "fringe": 19.4,
+        "burdenPct": 16.75
+      },
+      "carpenter": {
+        "title": "Carpenter Group 1",
+        "area": "Zone A, p.5",
+        "base": 56.69,
+        "fringe": 17.81,
+        "burdenPct": 18.75
+      },
+      "cement_mason": {
+        "title": "Cement Mason Group 1",
+        "area": "no zone adder <60 mi, p.7",
+        "base": 48.13,
+        "fringe": 23.39,
+        "burdenPct": 17.75
+      },
+      "ironworker": {
+        "title": "Ironworker",
+        "area": "Zone 1, p.15",
+        "base": 51.05,
+        "fringe": 35.98,
+        "burdenPct": 21.75,
+        "notes": "Oct 5, 2026 amendment"
+      },
+      "operator_g1": {
+        "title": "Power Equipment Operator Group 1",
+        "area": "Zone 1 metro, p.22",
+        "base": 61.99,
+        "fringe": 17.55,
+        "burdenPct": 15.75
+      },
+      "truck_driver": {
+        "title": "Truck Driver Group 1",
+        "area": "Zone A, p.29",
+        "base": 37.17,
+        "fringe": 19.23,
+        "burdenPct": 17.75
+      },
+      "roofer": {
+        "title": "Roofer",
+        "area": "Area 1, p.24",
+        "base": 47.01,
+        "fringe": 23.85,
+        "burdenPct": 25.75,
+        "notes": "Oct 5, 2026 amendment"
+      },
+      "insulator_mech": {
+        "title": "Asbestos Worker/Insulator (mechanical)",
+        "area": "statewide, p.5",
+        "base": 64.37,
+        "fringe": 26.57,
+        "burdenPct": 16.75
+      },
+      "sheet_metal": {
+        "title": "Sheet Metal Worker",
+        "area": "Area 1, p.25",
+        "base": 59.24,
+        "fringe": 35.27,
+        "burdenPct": 16.75
+      },
+      "glazier": {
+        "title": "Glazier",
+        "area": "statewide, p.15",
+        "base": 54.82,
+        "fringe": 23.39,
+        "burdenPct": 17.75
+      },
+      "drywall_installer": {
+        "title": "Drywall Installer",
+        "area": "no zone adder <61 mi, p.8",
+        "base": 56.49,
+        "fringe": 18.01,
+        "burdenPct": 17.75
+      },
+      "drywall_taper": {
+        "title": "Drywall Taper",
+        "area": "Zone A, p.20",
+        "base": 50.52,
+        "fringe": 22.03,
+        "burdenPct": 15.75
+      },
+      "painter": {
+        "title": "Painter, Commercial",
+        "area": "statewide, p.19",
+        "base": 38.12,
+        "fringe": 17.22,
+        "burdenPct": 16.75
+      },
+      "soft_floor_layer": {
+        "title": "Soft Floor Layer",
+        "area": "statewide, p.27",
+        "base": 45.78,
+        "fringe": 19.4,
+        "burdenPct": 15.75
+      },
+      "tile_setter": {
+        "title": "Hard Tile Setter",
+        "area": "statewide, p.29",
+        "base": 44.42,
+        "fringe": 23.01,
+        "burdenPct": 15.75
+      },
+      "tile_finisher": {
+        "title": "Tile, Terrazzo Finisher",
+        "area": "statewide, p.29",
+        "base": 32.92,
+        "fringe": 17.43,
+        "burdenPct": 15.75
+      },
+      "elevator_mechanic": {
+        "title": "Elevator Constructor Mechanic",
+        "area": "Area 2 (Multnomah), p.14",
+        "base": 70.76,
+        "fringe": 44.65,
+        "burdenPct": 14.25
+      },
+      "sprinkler_fitter": {
+        "title": "Sprinkler Fitter",
+        "area": "Area 1 (Multnomah), p.27",
+        "base": 54.74,
+        "fringe": 28.87,
+        "burdenPct": 15.75
+      },
+      "plumber": {
+        "title": "Plumber/Pipefitter/Steamfitter",
+        "area": "Area 3 (Multnomah), p.21",
+        "base": 62.87,
+        "fringe": 37.1,
+        "burdenPct": 15.25
+      },
+      "electrician": {
+        "title": "Electrician (Inside)",
+        "area": "Area 5 (Multnomah), p.12; 30-mile free zone",
+        "base": 65.5,
+        "fringe": 34.04,
+        "burdenPct": 14.25
+      },
+      "limited_energy": {
+        "title": "Limited Energy Electrician",
+        "area": "Area 5 (Multnomah), p.18",
+        "base": 54.5,
+        "fringe": 28.76,
+        "burdenPct": 13.75
+      },
+      "parking_striper": {
+        "title": "Highway/Parking Striper",
+        "area": "statewide, p.15",
+        "base": 71.89,
+        "fringe": 22.48,
+        "burdenPct": 16.75
+      }
+    },
+    "notes": [
+      "Book states: where projects are subject to both state PWR and federal Davis-Bacon, the higher wage must be paid.",
+      "Rates in effect when bid specifications are first advertised apply for the project duration; re-verify on bid day.",
+      "Apprentice rates (not applied here) are published separately by BOLI and would lower blended crew cost where apprentices are used.",
+      "Building (batt/mineral wool) insulation and waterproofing are carried under Carpenter/Laborer; the Asbestos Worker/Insulator rate is applied only to mechanical insulation."
+    ],
+    "amendment": {
+      "title": "Amendments to Oregon Determination 2026-03, effective October 5, 2026",
+      "url": "https://www.oregon.gov/boli/workers/Prevailing Wage Rate Books/BOLI October 5, 2026 Prevailing Wage Rate Amendment.pdf",
+      "headerNoteVerbatim": "The below rates apply to satellite locations subject to prevailing wage requirements. (See OAR 839-025-0800.)",
+      "appliedChanges": [
+        "Ironworker Zone 1: 49.80/34.98 -> 51.05/35.98",
+        "Roofer Area 1: 44.51/22.70 -> 47.01/23.85"
+      ],
+      "notApplicable": [
+        "Limited Energy Electrician Area 2",
+        "Line Constructor",
+        "Plasterer & Stucco Mason",
+        "Sheet Metal Area 3"
+      ]
+    },
+    "laborMarkupToBillingRate": 1.3,
+    "markupBasis": "The engine's laborRateOpenShop / laborRatePrevailing columns are subcontractor billing rates, not bare loaded wages: its prevailing-wage column sits a consistent 1.26x to 1.35x above the BOLI loaded rates computed here (GR 104 vs 76.8 = 1.35; concrete 118 vs 83.2 = 1.42 blended crew; carpentry 114 vs 82.9 = 1.38; plumbing 138 vs 109.6 = 1.26; electrical 142 vs 108.9 = 1.30; elevator 158 vs 125.5 = 1.26). A 1.30 labor markup (sub supervision, small tools, overhead and profit on labor) puts BOLI loaded rates on the same billing basis before dividing by the open-shop column. Sensitivity run at 1.00."
+  },
+  "boliDerivations": [
+    {
+      "csiCode": "01 50 00",
+      "description": "Temporary facilities, site logistics, staging, final cleaning & closeout",
+      "laborShare": 0.6,
+      "openShopRate": 78,
+      "boliLoadedRate": 76.8,
+      "boliBillingRate": 99.84,
+      "laborFactor": 1.168,
+      "unitCostOpenShop": 13.5,
+      "unitCostBoli": 15.77,
+      "crew": "45% Laborer Group 1 (Zone A, p.16) $42.74+$19.4 = $70.15/hr loaded; 30% Carpenter Group 1 (Zone A, p.5) $56.69+$17.81 = $85.13/hr loaded; 15% Power Equipment Operator Group 1 (Zone 1 metro, p.22) $61.99+$17.55 = $89.3/hr loaded; 10% Truck Driver Group 1 (Zone A, p.29) $37.17+$19.23 = $63/hr loaded"
+    },
+    {
+      "csiCode": "02 41 00",
+      "description": "Site clearing, erosion control & existing utility disconnect",
+      "laborShare": 0.45,
+      "openShopRate": 74,
+      "boliLoadedRate": 76.74,
+      "boliBillingRate": 99.76,
+      "laborFactor": 1.1566,
+      "unitCostOpenShop": 6,
+      "unitCostBoli": 6.94,
+      "crew": "45% Laborer Group 1 (Zone A, p.16) $42.74+$19.4 = $70.15/hr loaded; 40% Power Equipment Operator Group 1 (Zone 1 metro, p.22) $61.99+$17.55 = $89.3/hr loaded; 15% Truck Driver Group 1 (Zone A, p.29) $37.17+$19.23 = $63/hr loaded"
+    },
+    {
+      "csiCode": "03 30 00",
+      "description": "Foundations, slab-on-grade, and podium transfer slab",
+      "laborShare": 0.5,
+      "openShopRate": 84,
+      "boliLoadedRate": 83.72,
+      "boliBillingRate": 108.84,
+      "laborFactor": 1.1479,
+      "unitCostOpenShop": 68,
+      "unitCostBoli": 78.06,
+      "crew": "40% Carpenter Group 1 (Zone A, p.5) $56.69+$17.81 = $85.13/hr loaded; 20% Cement Mason Group 1 (no zone adder <60 mi, p.7) $48.13+$23.39 = $80.06/hr loaded; 20% Ironworker (Zone 1, p.15) $51.05+$35.98 = $98.13/hr loaded; 20% Laborer Group 1 (Zone A, p.16) $42.74+$19.4 = $70.15/hr loaded"
+    },
+    {
+      "csiCode": "05 12 00",
+      "description": "Structural steel framing, stairs, guardrails & podium embeds",
+      "laborShare": 0.4,
+      "openShopRate": 92,
+      "boliLoadedRate": 96.36,
+      "boliBillingRate": 125.27,
+      "laborFactor": 1.1447,
+      "unitCostOpenShop": 15.5,
+      "unitCostBoli": 17.74,
+      "crew": "80% Ironworker (Zone 1, p.15) $51.05+$35.98 = $98.13/hr loaded; 20% Power Equipment Operator Group 1 (Zone 1 metro, p.22) $61.99+$17.55 = $89.3/hr loaded"
+    },
+    {
+      "csiCode": "06 10 00",
+      "description": "Rough carpentry, framing, sheathing, blocking & finish millwork",
+      "laborShare": 0.5,
+      "openShopRate": 82,
+      "boliLoadedRate": 82.88,
+      "boliBillingRate": 107.74,
+      "laborFactor": 1.157,
+      "unitCostOpenShop": 32,
+      "unitCostBoli": 37.02,
+      "crew": "85% Carpenter Group 1 (Zone A, p.5) $56.69+$17.81 = $85.13/hr loaded; 15% Laborer Group 1 (Zone A, p.16) $42.74+$19.4 = $70.15/hr loaded"
+    },
+    {
+      "csiCode": "07 50 00",
+      "description": "Roofing, waterproofing, mineral wool insulation & firestopping",
+      "laborShare": 0.5,
+      "openShopRate": 80,
+      "boliLoadedRate": 88.82,
+      "boliBillingRate": 115.47,
+      "laborFactor": 1.2217,
+      "unitCostOpenShop": 19.5,
+      "unitCostBoli": 23.82,
+      "crew": "40% Roofer (Area 1, p.24) $47.01+$23.85 = $82.97/hr loaded; 35% Carpenter Group 1 (Zone A, p.5) $56.69+$17.81 = $85.13/hr loaded; 10% Asbestos Worker/Insulator (mechanical) (statewide, p.5) $64.37+$26.57 = $101.72/hr loaded; 15% Sheet Metal Worker (Area 1, p.25) $59.24+$35.27 = $104.43/hr loaded"
+    },
+    {
+      "csiCode": "08 50 00",
+      "description": "Exterior windows, storefront glazing, unit entry & interior doors",
+      "laborShare": 0.35,
+      "openShopRate": 85,
+      "boliLoadedRate": 86.54,
+      "boliBillingRate": 112.5,
+      "laborFactor": 1.1132,
+      "unitCostOpenShop": 11200,
+      "unitCostBoli": 12467.84,
+      "crew": "50% Glazier (statewide, p.15) $54.82+$23.39 = $87.94/hr loaded; 50% Carpenter Group 1 (Zone A, p.5) $56.69+$17.81 = $85.13/hr loaded"
+    },
+    {
+      "csiCode": "09 29 00",
+      "description": "Gypsum board assemblies, fire separations, flooring, tile & painting",
+      "laborShare": 0.55,
+      "openShopRate": 76,
+      "boliLoadedRate": 75.09,
+      "boliBillingRate": 97.62,
+      "laborFactor": 1.1565,
+      "unitCostOpenShop": 29.5,
+      "unitCostBoli": 34.12,
+      "crew": "35% Drywall Installer (no zone adder <61 mi, p.8) $56.49+$18.01 = $84.53/hr loaded; 15% Drywall Taper (Zone A, p.20) $50.52+$22.03 = $80.51/hr loaded; 20% Painter, Commercial (statewide, p.19) $38.12+$17.22 = $61.73/hr loaded; 15% Soft Floor Layer (statewide, p.27) $45.78+$19.4 = $72.39/hr loaded; 10% Hard Tile Setter (statewide, p.29) $44.42+$23.01 = $74.43/hr loaded; 5% Tile, Terrazzo Finisher (statewide, p.29) $32.92+$17.43 = $55.53/hr loaded"
+    },
+    {
+      "csiCode": "21 13 00",
+      "description": "NFPA 13 / 13R automatic fire sprinkler system & standpipes",
+      "laborShare": 0.45,
+      "openShopRate": 94,
+      "boliLoadedRate": 92.23,
+      "boliBillingRate": 119.9,
+      "laborFactor": 1.124,
+      "unitCostOpenShop": 7.25,
+      "unitCostBoli": 8.15,
+      "crew": "100% Sprinkler Fitter (Area 1 (Multnomah), p.27) $54.74+$28.87 = $92.23/hr loaded"
+    },
+    {
+      "csiCode": "22 00 00",
+      "description": "Domestic water, DWV risers, fixtures & central hot water plant",
+      "laborShare": 0.45,
+      "openShopRate": 98,
+      "boliLoadedRate": 109.56,
+      "boliBillingRate": 142.43,
+      "laborFactor": 1.204,
+      "unitCostOpenShop": 16800,
+      "unitCostBoli": 20227.2,
+      "crew": "100% Plumber/Pipefitter/Steamfitter (Area 3 (Multnomah), p.21) $62.87+$37.1 = $109.56/hr loaded"
+    },
+    {
+      "csiCode": "23 00 00",
+      "description": "Heat-pump / VRF mechanical systems, corridor make-up air & exhaust",
+      "laborShare": 0.45,
+      "openShopRate": 96,
+      "boliLoadedRate": 106.64,
+      "boliBillingRate": 138.63,
+      "laborFactor": 1.1998,
+      "unitCostOpenShop": 26.5,
+      "unitCostBoli": 31.79,
+      "crew": "55% Sheet Metal Worker (Area 1, p.25) $59.24+$35.27 = $104.43/hr loaded; 30% Plumber/Pipefitter/Steamfitter (Area 3 (Multnomah), p.21) $62.87+$37.1 = $109.56/hr loaded; 15% Electrician (Inside) (Area 5 (Multnomah), p.12; 30-mile free zone) $65.5+$34.04 = $108.87/hr loaded"
+    },
+    {
+      "csiCode": "26 00 00",
+      "description": "Service switchgear (long-lead), distribution, lighting & fire alarm",
+      "laborShare": 0.5,
+      "openShopRate": 102,
+      "boliLoadedRate": 108.87,
+      "boliBillingRate": 141.53,
+      "laborFactor": 1.1938,
+      "unitCostOpenShop": 24,
+      "unitCostBoli": 28.65,
+      "crew": "100% Electrician (Inside) (Area 5 (Multnomah), p.12; 30-mile free zone) $65.5+$34.04 = $108.87/hr loaded"
+    },
+    {
+      "csiCode": "10 00 00",
+      "description": "Mailboxes, signage, toilet accessories, fire extinguishers & cabinets, corridor/unit specialties",
+      "laborShare": 0.3,
+      "openShopRate": 76,
+      "boliLoadedRate": 85.13,
+      "boliBillingRate": 110.67,
+      "laborFactor": 1.1369,
+      "unitCostOpenShop": 1077.59,
+      "unitCostBoli": 1225.11,
+      "crew": "100% Carpenter Group 1 (Zone A, p.5) $56.69+$17.81 = $85.13/hr loaded"
+    },
+    {
+      "csiCode": "11 31 00",
+      "description": "Residential appliance packages (range, hood, refrigerator, dishwasher) incl. ENERGY STAR; common laundry",
+      "laborShare": 0.1,
+      "openShopRate": 76,
+      "boliLoadedRate": 77.64,
+      "boliBillingRate": 100.93,
+      "laborFactor": 1.0328,
+      "unitCostOpenShop": 2931.03,
+      "unitCostBoli": 3027.17,
+      "crew": "50% Carpenter Group 1 (Zone A, p.5) $56.69+$17.81 = $85.13/hr loaded; 50% Laborer Group 1 (Zone A, p.16) $42.74+$19.4 = $70.15/hr loaded"
+    },
+    {
+      "csiCode": "27 00 00",
+      "description": "Structured cabling, access control, intercom/entry, CCTV, Wi-Fi backbone (not in Div 26 template)",
+      "laborShare": 0.5,
+      "openShopRate": 102,
+      "boliLoadedRate": 90.75,
+      "boliBillingRate": 117.98,
+      "laborFactor": 1.0783,
+      "unitCostOpenShop": 3.66,
+      "unitCostBoli": 3.95,
+      "crew": "100% Limited Energy Electrician (Area 5 (Multnomah), p.18) $54.5+$28.76 = $90.75/hr loaded"
+    },
+    {
+      "csiCode": "32 00 00",
+      "description": "Full-block frontage & streetscape (Portland PBOT standards, 4 frontages ~800 LF), interior courtyard hardscape, planting & irrigation",
+      "laborShare": 0.45,
+      "openShopRate": 74,
+      "boliLoadedRate": 73.44,
+      "boliBillingRate": 95.47,
+      "laborFactor": 1.1306,
+      "unitCostOpenShop": 36.21,
+      "unitCostBoli": 40.94,
+      "crew": "35% Laborer Group 1 (Zone A, p.16) $42.74+$19.4 = $70.15/hr loaded; 25% Cement Mason Group 1 (no zone adder <60 mi, p.7) $48.13+$23.39 = $80.06/hr loaded; 20% Landscape Laborer (Laborer Group 5) (Zone A, p.16) $30.53+$19.4 = $55.04/hr loaded; 20% Power Equipment Operator Group 1 (Zone 1 metro, p.22) $61.99+$17.55 = $89.3/hr loaded"
+    },
+    {
+      "csiCode": "33 00 00",
+      "description": "New water/fire/sanitary/storm services & stormwater management (Portland SWMM), dry utility conduits & transformer vault",
+      "laborShare": 0.45,
+      "openShopRate": 74,
+      "boliLoadedRate": 85.69,
+      "boliBillingRate": 111.4,
+      "laborFactor": 1.2274,
+      "unitCostOpenShop": 991379.31,
+      "unitCostBoli": 1216818.97,
+      "crew": "40% Laborer Group 1 (Zone A, p.16) $42.74+$19.4 = $70.15/hr loaded; 40% Power Equipment Operator Group 1 (Zone 1 metro, p.22) $61.99+$17.55 = $89.3/hr loaded; 20% Plumber/Pipefitter/Steamfitter (Area 3 (Multnomah), p.21) $62.87+$37.1 = $109.56/hr loaded"
+    },
+    {
+      "csiCode": "14 21 00",
+      "description": "Geared/gearless traction passenger elevators, 2 per building (4 total), 7 stops incl. garage level, machine rooms, 3,500 lb",
+      "laborShare": 0.45,
+      "openShopRate": 115,
+      "boliLoadedRate": 125.49,
+      "boliBillingRate": 163.14,
+      "laborFactor": 1.1884,
+      "unitCostOpenShop": 469827.59,
+      "unitCostBoli": 558343.11,
+      "crew": "100% Elevator Constructor Mechanic (Area 2 (Multnomah), p.14) $70.76+$44.65 = $125.49/hr loaded"
+    },
+    {
+      "csiCode": "31 23 00",
+      "description": "Underground garage: mass excavation & export (~19,000 CY), perimeter shoring (~800 LF), dewatering for 1 level below grade",
+      "laborShare": 0.4,
+      "openShopRate": 74,
+      "boliLoadedRate": 78.29,
+      "boliBillingRate": 101.78,
+      "laborFactor": 1.1502,
+      "unitCostOpenShop": 41.38,
+      "unitCostBoli": 47.6,
+      "crew": "50% Power Equipment Operator Group 1 (Zone 1 metro, p.22) $61.99+$17.55 = $89.3/hr loaded; 30% Laborer Group 1 (Zone A, p.16) $42.74+$19.4 = $70.15/hr loaded; 20% Truck Driver Group 1 (Zone A, p.29) $37.17+$19.23 = $63/hr loaded"
+    },
+    {
+      "csiCode": "03 30 53",
+      "description": "Underground garage structure: mat/thickened slab, foundation walls, columns & shear walls below podium (podium deck carried in 03 30 00)",
+      "laborShare": 0.5,
+      "openShopRate": 84,
+      "boliLoadedRate": 83.72,
+      "boliBillingRate": 108.84,
+      "laborFactor": 1.1479,
+      "unitCostOpenShop": 50,
+      "unitCostBoli": 57.4,
+      "crew": "40% Carpenter Group 1 (Zone A, p.5) $56.69+$17.81 = $85.13/hr loaded; 20% Cement Mason Group 1 (no zone adder <60 mi, p.7) $48.13+$23.39 = $80.06/hr loaded; 20% Ironworker (Zone 1, p.15) $51.05+$35.98 = $98.13/hr loaded; 20% Laborer Group 1 (Zone A, p.16) $42.74+$19.4 = $70.15/hr loaded"
+    },
+    {
+      "csiCode": "07 13 00",
+      "description": "Underground garage: blindside & underslab waterproofing, foundation drainage, sump system",
+      "laborShare": 0.5,
+      "openShopRate": 80,
+      "boliLoadedRate": 77.64,
+      "boliBillingRate": 100.93,
+      "laborFactor": 1.1308,
+      "unitCostOpenShop": 12.07,
+      "unitCostBoli": 13.65,
+      "crew": "50% Laborer Group 1 (Zone A, p.16) $42.74+$19.4 = $70.15/hr loaded; 50% Carpenter Group 1 (Zone A, p.5) $56.69+$17.81 = $85.13/hr loaded"
+    },
+    {
+      "csiCode": "21 13 13",
+      "description": "Underground garage: wet/dry-pipe sprinkler coverage",
+      "laborShare": 0.45,
+      "openShopRate": 94,
+      "boliLoadedRate": 92.23,
+      "boliBillingRate": 119.9,
+      "laborFactor": 1.124,
+      "unitCostOpenShop": 3.88,
+      "unitCostBoli": 4.36,
+      "crew": "100% Sprinkler Fitter (Area 1 (Multnomah), p.27) $54.74+$28.87 = $92.23/hr loaded"
+    },
+    {
+      "csiCode": "22 13 19",
+      "description": "Underground garage: trench drains, oil/water separator, sump pumps, hose bibbs",
+      "laborShare": 0.45,
+      "openShopRate": 98,
+      "boliLoadedRate": 109.56,
+      "boliBillingRate": 142.43,
+      "laborFactor": 1.204,
+      "unitCostOpenShop": 116379.31,
+      "unitCostBoli": 140120.69,
+      "crew": "100% Plumber/Pipefitter/Steamfitter (Area 3 (Multnomah), p.21) $62.87+$37.1 = $109.56/hr loaded"
+    },
+    {
+      "csiCode": "23 35 00",
+      "description": "Underground garage: CO/NO2-controlled exhaust & supply ventilation",
+      "laborShare": 0.45,
+      "openShopRate": 96,
+      "boliLoadedRate": 105.76,
+      "boliBillingRate": 137.49,
+      "laborFactor": 1.1945,
+      "unitCostOpenShop": 5.6,
+      "unitCostBoli": 6.69,
+      "crew": "70% Sheet Metal Worker (Area 1, p.25) $59.24+$35.27 = $104.43/hr loaded; 30% Electrician (Inside) (Area 5 (Multnomah), p.12; 30-mile free zone) $65.5+$34.04 = $108.87/hr loaded"
+    },
+    {
+      "csiCode": "26 50 00",
+      "description": "Underground garage: lighting, power, EV-ready infrastructure (Oregon/Portland EV-ready share), gate & access control",
+      "laborShare": 0.5,
+      "openShopRate": 102,
+      "boliLoadedRate": 107.06,
+      "boliBillingRate": 139.18,
+      "laborFactor": 1.1823,
+      "unitCostOpenShop": 9.48,
+      "unitCostBoli": 11.21,
+      "crew": "90% Electrician (Inside) (Area 5 (Multnomah), p.12; 30-mile free zone) $65.5+$34.04 = $108.87/hr loaded; 10% Limited Energy Electrician (Area 5 (Multnomah), p.18) $54.5+$28.76 = $90.75/hr loaded"
+    },
+    {
+      "csiCode": "09 96 00",
+      "description": "Underground garage: sealed concrete, column/curb painting, wayfinding paint",
+      "laborShare": 0.6,
+      "openShopRate": 76,
+      "boliLoadedRate": 61.73,
+      "boliBillingRate": 80.25,
+      "laborFactor": 1.0336,
+      "unitCostOpenShop": 3.45,
+      "unitCostBoli": 3.57,
+      "crew": "100% Painter, Commercial (statewide, p.19) $38.12+$17.22 = $61.73/hr loaded"
+    },
+    {
+      "csiCode": "10 14 53",
+      "description": "Underground garage: striping, wheel stops, signage, bollards, security gate hardware (123 stalls)",
+      "laborShare": 0.4,
+      "openShopRate": 76,
+      "boliLoadedRate": 88.28,
+      "boliBillingRate": 114.76,
+      "laborFactor": 1.204,
+      "unitCostOpenShop": 560.34,
+      "unitCostBoli": 674.65,
+      "crew": "50% Highway/Parking Striper (statewide, p.15) $71.89+$22.48 = $106.41/hr loaded; 50% Laborer Group 1 (Zone A, p.16) $42.74+$19.4 = $70.15/hr loaded"
+    }
+  ],
+  "generatedAt": "2026-12-22T20:57:47.637Z"
+}

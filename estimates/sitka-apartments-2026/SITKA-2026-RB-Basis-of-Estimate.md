@@ -3,6 +3,8 @@
 **Pursuit:** SITKA-2026-RB | **Client:** BRIDGE Housing | **Prepared by:** Cascadia Precon Estimating Agent (A0 Lead Estimator harness, headless run) | **Estimator of Record:** Tai Dunson | **Pricing date:** December 22, 2026 | **Revision:** 2 (adds owner-confirmed 123-stall underground garage and 4 traction elevators)
 **Status:** DRAFT ONLY. The agent prepares drafts; it cannot release, sign, or submit. Gate 3 is blocked pending Estimator of Record review.
 
+> **Revision 3 (December 22, 2026):** labor re-rated line by line to the BOLI Prevailing Wage Rate Book effective September 3, 2026, as amended October 5, 2026, for Multnomah County. Result: **$79,341,022 selling price, $379,622 per unit, $407/GSF**, within 0.4% of the revision 2 flat-multiplier figure below. The BOLI basis now governs; see `SITKA-2026-RB-BOLI-Rate-Book-Memo.md` and the `SITKA-2026-RB-BOLI-*` outputs. Revision 2 figures are retained below as the engine-multiplier cross-check.
+
 ## 1. Question answered
 
 What would it cost today to construct the Sitka Apartments (1115 NW Northrup St, Portland, OR, Pearl District), a 209-unit affordable mixed-use building completed in 2005, if it were built new at December 2026 prices?

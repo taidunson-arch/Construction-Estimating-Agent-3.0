@@ -11,6 +11,7 @@ _Replace the heading above with the project's name, and this line with one sente
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - `pnpm --filter @workspace/scripts run estimate <pursuit.json> [outDir]` — headless run of the deterministic engines (A3 parametric, A9 solver, A14 regulatory, A10 audit, workbook) without Postgres or Claude; see `estimates/` for examples
 - `pnpm --filter @workspace/scripts run hud2328 <pursuit.json> [outDir]` — restate an engine estimate on Form HUD-2328 (Schedule of Values) with MAP Guide checks
+- Pursuit `laborMode: "boli_rate_book"` re-rates labor from a transcribed BOLI rate-book JSON plus per-line crew specs (see `estimates/sitka-apartments-2026/boli-rates-2026-09-03.json`)
 - Required env: `DATABASE_URL` — Postgres connection string
 
 ## Stack

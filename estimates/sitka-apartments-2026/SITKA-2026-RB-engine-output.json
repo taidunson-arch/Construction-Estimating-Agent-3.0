@@ -19,7 +19,7 @@
     "estimatorOfRecord": "Tai Dunson",
     "principalApprover": "Tai Dunson",
     "bidDate": null,
-    "scopeSummary": "Replacement-cost study: rebuild the 2005 Sitka Apartments (1115 NW Northrup St, full Pearl District block) at today's prices. 209 units (203 at <=60% AMI, 6 market-rate live/work), ~7,600 SF ground-floor commercial, 6 stories (assumed 5 wood-frame residential levels over a 1-level concrete podium), interior courtyard, MRL elevators. GSF is an inferred program quantity (Grade C) pending verification against Ankrom Moisan record drawings.",
+    "scopeSummary": "Replacement-cost study: rebuild the 2005 Sitka Apartments (1115 NW Northrup St, full Pearl District block) at today's prices. 209 units (203 at <=60% AMI, 6 market-rate live/work), ~7,600 SF ground-floor commercial, 6 stories (assumed 5 wood-frame residential levels over a 1-level concrete podium), interior courtyard, two buildings each with two traction elevators (4 total), and a 123-stall underground parking garage (~42,000 SF, 1 level) below the podium. GSF is an inferred program quantity (Grade C) pending verification against Ankrom Moisan record drawings.",
     "commercial": {
       "overheadPct": 2,
       "marginPct": 6,
@@ -44,11 +44,11 @@
         "laborMode": "both"
       },
       {
-        "label": "GSF low (175,000)",
+        "label": "GSF low (175,000 above grade)",
         "gsf": 175000
       },
       {
-        "label": "GSF high (215,000)",
+        "label": "GSF high (215,000 above grade)",
         "gsf": 215000
       },
       {
@@ -116,7 +116,129 @@
         "escalationPct": 3,
         "sourceRef": "Section 11 All-Projects checklist — utility service upgrades commonly missed; LS allowance",
         "confidenceGrade": "C"
+      },
+      {
+        "csiDivision": "14 - Conveying Equipment",
+        "csiCode": "14 21 00",
+        "description": "Geared/gearless traction passenger elevators, 2 per building (4 total), 7 stops incl. garage level, machine rooms, 3,500 lb",
+        "quantity": 4,
+        "unit": "EA",
+        "unitCost": 545000,
+        "escalationPct": 3.44,
+        "sourceRef": "Owner-confirmed: 2 traction elevators per building; PNW 2026 traction unit benchmark at prevailing wage (replaces A3 MRL template line)",
+        "confidenceGrade": "C"
+      },
+      {
+        "csiDivision": "31 - Earthwork",
+        "csiCode": "31 23 00",
+        "description": "Underground garage: mass excavation & export (~19,000 CY), perimeter shoring (~800 LF), dewatering for 1 level below grade",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 48,
+        "escalationPct": 2.5,
+        "sourceRef": "Owner-confirmed 123-stall underground garage; ~42,000 SF at ~340 SF/stall; Pearl District fill & shallow groundwater (Grade C)",
+        "confidenceGrade": "C",
+        "group": "parking"
+      },
+      {
+        "csiDivision": "03 - Concrete",
+        "csiCode": "03 30 53",
+        "description": "Underground garage structure: mat/thickened slab, foundation walls, columns & shear walls below podium (podium deck carried in 03 30 00)",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 58,
+        "escalationPct": 3,
+        "sourceRef": "Parametric: below-grade parking structure $/SF, PNW 2026 PW",
+        "confidenceGrade": "C",
+        "group": "parking"
+      },
+      {
+        "csiDivision": "07 - Thermal & Moisture",
+        "csiCode": "07 13 00",
+        "description": "Underground garage: blindside & underslab waterproofing, foundation drainage, sump system",
+        "quantity": 53000,
+        "unit": "SF",
+        "unitCost": 14,
+        "escalationPct": 3.2,
+        "sourceRef": "Parametric: slab 42,000 SF + walls ~11,000 SF; high-water-table detailing",
+        "confidenceGrade": "C",
+        "group": "parking"
+      },
+      {
+        "csiDivision": "21 - Fire Suppression",
+        "csiCode": "21 13 13",
+        "description": "Underground garage: wet/dry-pipe sprinkler coverage",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 4.5,
+        "escalationPct": 3,
+        "sourceRef": "Parametric: garage fire protection $/SF",
+        "confidenceGrade": "C",
+        "group": "parking"
+      },
+      {
+        "csiDivision": "22 - Plumbing",
+        "csiCode": "22 13 19",
+        "description": "Underground garage: trench drains, oil/water separator, sump pumps, hose bibbs",
+        "quantity": 1,
+        "unit": "LS",
+        "unitCost": 135000,
+        "escalationPct": 3.7,
+        "sourceRef": "LS allowance (Grade C)",
+        "confidenceGrade": "C",
+        "group": "parking"
+      },
+      {
+        "csiDivision": "23 - HVAC",
+        "csiCode": "23 35 00",
+        "description": "Underground garage: CO/NO2-controlled exhaust & supply ventilation",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 6.5,
+        "escalationPct": 3.6,
+        "sourceRef": "Parametric: enclosed garage ventilation $/SF",
+        "confidenceGrade": "C",
+        "group": "parking"
+      },
+      {
+        "csiDivision": "26 - Electrical",
+        "csiCode": "26 50 00",
+        "description": "Underground garage: lighting, power, EV-ready infrastructure (Oregon/Portland EV-ready share), gate & access control",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 11,
+        "escalationPct": 4,
+        "sourceRef": "Parametric: garage electrical $/SF incl. EV-ready conduit/capacity",
+        "confidenceGrade": "C",
+        "group": "parking"
+      },
+      {
+        "csiDivision": "09 - Finishes",
+        "csiCode": "09 96 00",
+        "description": "Underground garage: sealed concrete, column/curb painting, wayfinding paint",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 4,
+        "escalationPct": 2.3,
+        "sourceRef": "Parametric allowance",
+        "confidenceGrade": "C",
+        "group": "parking"
+      },
+      {
+        "csiDivision": "10 - Specialties",
+        "csiCode": "10 14 53",
+        "description": "Underground garage: striping, wheel stops, signage, bollards, security gate hardware (123 stalls)",
+        "quantity": 123,
+        "unit": "EA",
+        "unitCost": 650,
+        "escalationPct": 2.5,
+        "sourceRef": "Per-stall allowance",
+        "confidenceGrade": "C",
+        "group": "parking"
       }
+    ],
+    "excludeCsiCodes": [
+      "14 21 00"
     ]
   },
   "estimate": {
@@ -268,24 +390,6 @@
         "extendedCost": 6829045.86
       },
       {
-        "csiDivision": "14 - Conveying Equipment",
-        "csiCode": "14 21 00",
-        "description": "MRL passenger elevators (long-lead procurement tracked by A13)",
-        "quantity": 4,
-        "unit": "EA",
-        "unitCost": 367720,
-        "laborRateOpenShop": 115,
-        "laborRatePrevailing": 158,
-        "escalationPct": 3.44,
-        "sourceRef": "A13 Lead-Time Benchmark: Elevator Count by Unit Load",
-        "confidenceGrade": "C",
-        "quoteValidUntil": null,
-        "isAiUnconfirmed": true,
-        "id": 9,
-        "pursuitId": 1,
-        "extendedCost": 1521478.27
-      },
-      {
         "csiDivision": "21 - Fire Suppression",
         "csiCode": "21 13 00",
         "description": "NFPA 13 / 13R automatic fire sprinkler system & standpipes",
@@ -299,7 +403,7 @@
         "confidenceGrade": "B",
         "quoteValidUntil": null,
         "isAiUnconfirmed": false,
-        "id": 10,
+        "id": 9,
         "pursuitId": 1,
         "extendedCost": 1689640.49
       },
@@ -317,7 +421,7 @@
         "confidenceGrade": "B",
         "quoteValidUntil": null,
         "isAiUnconfirmed": false,
-        "id": 11,
+        "id": 10,
         "pursuitId": 1,
         "extendedCost": 4224100
       },
@@ -335,7 +439,7 @@
         "confidenceGrade": "C",
         "quoteValidUntil": null,
         "isAiUnconfirmed": true,
-        "id": 12,
+        "id": 11,
         "pursuitId": 1,
         "extendedCost": 6208895.94
       },
@@ -353,7 +457,7 @@
         "confidenceGrade": "C",
         "quoteValidUntil": null,
         "isAiUnconfirmed": true,
-        "id": 13,
+        "id": 12,
         "pursuitId": 1,
         "extendedCost": 5645409.12
       },
@@ -371,7 +475,7 @@
         "confidenceGrade": "C",
         "quoteValidUntil": null,
         "isAiUnconfirmed": true,
-        "id": 14,
+        "id": 13,
         "pursuitId": 1,
         "extendedCost": 267781.25
       },
@@ -389,7 +493,7 @@
         "confidenceGrade": "C",
         "quoteValidUntil": null,
         "isAiUnconfirmed": true,
-        "id": 15,
+        "id": 14,
         "pursuitId": 1,
         "extendedCost": 731918
       },
@@ -407,7 +511,7 @@
         "confidenceGrade": "C",
         "quoteValidUntil": null,
         "isAiUnconfirmed": true,
-        "id": 16,
+        "id": 15,
         "pursuitId": 1,
         "extendedCost": 857756.25
       },
@@ -425,7 +529,7 @@
         "confidenceGrade": "C",
         "quoteValidUntil": null,
         "isAiUnconfirmed": true,
-        "id": 17,
+        "id": 16,
         "pursuitId": 1,
         "extendedCost": 1722000
       },
@@ -443,118 +547,304 @@
         "confidenceGrade": "C",
         "quoteValidUntil": null,
         "isAiUnconfirmed": true,
-        "id": 18,
+        "id": 17,
         "pursuitId": 1,
         "extendedCost": 1184500
+      },
+      {
+        "csiDivision": "14 - Conveying Equipment",
+        "csiCode": "14 21 00",
+        "description": "Geared/gearless traction passenger elevators, 2 per building (4 total), 7 stops incl. garage level, machine rooms, 3,500 lb",
+        "quantity": 4,
+        "unit": "EA",
+        "unitCost": 545000,
+        "laborRateOpenShop": null,
+        "laborRatePrevailing": null,
+        "escalationPct": 3.44,
+        "sourceRef": "Owner-confirmed: 2 traction elevators per building; PNW 2026 traction unit benchmark at prevailing wage (replaces A3 MRL template line)",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 18,
+        "pursuitId": 1,
+        "extendedCost": 2254992
+      },
+      {
+        "csiDivision": "31 - Earthwork",
+        "csiCode": "31 23 00",
+        "description": "Underground garage: mass excavation & export (~19,000 CY), perimeter shoring (~800 LF), dewatering for 1 level below grade",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 48,
+        "laborRateOpenShop": null,
+        "laborRatePrevailing": null,
+        "escalationPct": 2.5,
+        "sourceRef": "Owner-confirmed 123-stall underground garage; ~42,000 SF at ~340 SF/stall; Pearl District fill & shallow groundwater (Grade C)",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 19,
+        "pursuitId": 1,
+        "extendedCost": 2066400
+      },
+      {
+        "csiDivision": "03 - Concrete",
+        "csiCode": "03 30 53",
+        "description": "Underground garage structure: mat/thickened slab, foundation walls, columns & shear walls below podium (podium deck carried in 03 30 00)",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 58,
+        "laborRateOpenShop": null,
+        "laborRatePrevailing": null,
+        "escalationPct": 3,
+        "sourceRef": "Parametric: below-grade parking structure $/SF, PNW 2026 PW",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 20,
+        "pursuitId": 1,
+        "extendedCost": 2509080
+      },
+      {
+        "csiDivision": "07 - Thermal & Moisture",
+        "csiCode": "07 13 00",
+        "description": "Underground garage: blindside & underslab waterproofing, foundation drainage, sump system",
+        "quantity": 53000,
+        "unit": "SF",
+        "unitCost": 14,
+        "laborRateOpenShop": null,
+        "laborRatePrevailing": null,
+        "escalationPct": 3.2,
+        "sourceRef": "Parametric: slab 42,000 SF + walls ~11,000 SF; high-water-table detailing",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 21,
+        "pursuitId": 1,
+        "extendedCost": 765744
+      },
+      {
+        "csiDivision": "21 - Fire Suppression",
+        "csiCode": "21 13 13",
+        "description": "Underground garage: wet/dry-pipe sprinkler coverage",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 4.5,
+        "laborRateOpenShop": null,
+        "laborRatePrevailing": null,
+        "escalationPct": 3,
+        "sourceRef": "Parametric: garage fire protection $/SF",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 22,
+        "pursuitId": 1,
+        "extendedCost": 194670
+      },
+      {
+        "csiDivision": "22 - Plumbing",
+        "csiCode": "22 13 19",
+        "description": "Underground garage: trench drains, oil/water separator, sump pumps, hose bibbs",
+        "quantity": 1,
+        "unit": "LS",
+        "unitCost": 135000,
+        "laborRateOpenShop": null,
+        "laborRatePrevailing": null,
+        "escalationPct": 3.7,
+        "sourceRef": "LS allowance (Grade C)",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 23,
+        "pursuitId": 1,
+        "extendedCost": 139995
+      },
+      {
+        "csiDivision": "23 - HVAC",
+        "csiCode": "23 35 00",
+        "description": "Underground garage: CO/NO2-controlled exhaust & supply ventilation",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 6.5,
+        "laborRateOpenShop": null,
+        "laborRatePrevailing": null,
+        "escalationPct": 3.6,
+        "sourceRef": "Parametric: enclosed garage ventilation $/SF",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 24,
+        "pursuitId": 1,
+        "extendedCost": 282828
+      },
+      {
+        "csiDivision": "26 - Electrical",
+        "csiCode": "26 50 00",
+        "description": "Underground garage: lighting, power, EV-ready infrastructure (Oregon/Portland EV-ready share), gate & access control",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 11,
+        "laborRateOpenShop": null,
+        "laborRatePrevailing": null,
+        "escalationPct": 4,
+        "sourceRef": "Parametric: garage electrical $/SF incl. EV-ready conduit/capacity",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 25,
+        "pursuitId": 1,
+        "extendedCost": 480480
+      },
+      {
+        "csiDivision": "09 - Finishes",
+        "csiCode": "09 96 00",
+        "description": "Underground garage: sealed concrete, column/curb painting, wayfinding paint",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 4,
+        "laborRateOpenShop": null,
+        "laborRatePrevailing": null,
+        "escalationPct": 2.3,
+        "sourceRef": "Parametric allowance",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 26,
+        "pursuitId": 1,
+        "extendedCost": 171864
+      },
+      {
+        "csiDivision": "10 - Specialties",
+        "csiCode": "10 14 53",
+        "description": "Underground garage: striping, wheel stops, signage, bollards, security gate hardware (123 stalls)",
+        "quantity": 123,
+        "unit": "EA",
+        "unitCost": 650,
+        "laborRateOpenShop": null,
+        "laborRatePrevailing": null,
+        "escalationPct": 2.5,
+        "sourceRef": "Per-stall allowance",
+        "confidenceGrade": "C",
+        "quoteValidUntil": null,
+        "isAiUnconfirmed": true,
+        "id": 27,
+        "pursuitId": 1,
+        "extendedCost": 81948.75
       }
     ],
     "divisionRollups": [
       {
         "csiDivision": "01 - General Requirements",
         "subtotal": 3112636.41,
-        "sharePct": 5.77,
+        "sharePct": 5.07,
         "itemCount": 1
       },
       {
         "csiDivision": "02 - Existing Conditions",
         "subtotal": 1390858.56,
-        "sharePct": 2.58,
+        "sharePct": 2.27,
         "itemCount": 1
       },
       {
         "csiDivision": "03 - Concrete",
-        "subtotal": 2641277.08,
-        "sharePct": 4.9,
-        "itemCount": 1
+        "subtotal": 5150357.08,
+        "sharePct": 8.4,
+        "itemCount": 2
       },
       {
         "csiDivision": "05 - Metals",
         "subtotal": 3660368.4,
-        "sharePct": 6.79,
+        "sharePct": 5.97,
         "itemCount": 1
       },
       {
         "csiDivision": "06 - Wood & Plastics",
         "subtotal": 7417912.32,
-        "sharePct": 13.76,
+        "sharePct": 12.09,
         "itemCount": 1
       },
       {
         "csiDivision": "07 - Thermal & Moisture",
-        "subtotal": 2009708.96,
-        "sharePct": 3.73,
-        "itemCount": 1
+        "subtotal": 2775452.96,
+        "sharePct": 4.52,
+        "itemCount": 2
       },
       {
         "csiDivision": "08 - Openings",
         "subtotal": 2804933.82,
-        "sharePct": 5.2,
+        "sharePct": 4.57,
         "itemCount": 1
       },
       {
         "csiDivision": "09 - Finishes",
-        "subtotal": 6829045.86,
-        "sharePct": 12.67,
-        "itemCount": 1
+        "subtotal": 7000909.86,
+        "sharePct": 11.41,
+        "itemCount": 2
       },
       {
         "csiDivision": "10 - Specialties",
-        "subtotal": 267781.25,
-        "sharePct": 0.5,
-        "itemCount": 1
+        "subtotal": 349730,
+        "sharePct": 0.57,
+        "itemCount": 2
       },
       {
         "csiDivision": "11 - Equipment",
         "subtotal": 731918,
-        "sharePct": 1.36,
+        "sharePct": 1.19,
         "itemCount": 1
       },
       {
         "csiDivision": "14 - Conveying Equipment",
-        "subtotal": 1521478.27,
-        "sharePct": 2.82,
+        "subtotal": 2254992,
+        "sharePct": 3.68,
         "itemCount": 1
       },
       {
         "csiDivision": "21 - Fire Suppression",
-        "subtotal": 1689640.49,
-        "sharePct": 3.13,
-        "itemCount": 1
+        "subtotal": 1884310.49,
+        "sharePct": 3.07,
+        "itemCount": 2
       },
       {
         "csiDivision": "22 - Plumbing",
-        "subtotal": 4224100,
-        "sharePct": 7.83,
-        "itemCount": 1
+        "subtotal": 4364095,
+        "sharePct": 7.11,
+        "itemCount": 2
       },
       {
         "csiDivision": "23 - HVAC",
-        "subtotal": 6208895.94,
-        "sharePct": 11.51,
-        "itemCount": 1
+        "subtotal": 6491723.94,
+        "sharePct": 10.58,
+        "itemCount": 2
       },
       {
         "csiDivision": "26 - Electrical",
-        "subtotal": 5645409.12,
-        "sharePct": 10.47,
-        "itemCount": 1
+        "subtotal": 6125889.12,
+        "sharePct": 9.99,
+        "itemCount": 2
       },
       {
         "csiDivision": "27 - Communications",
         "subtotal": 857756.25,
-        "sharePct": 1.59,
+        "sharePct": 1.4,
+        "itemCount": 1
+      },
+      {
+        "csiDivision": "31 - Earthwork",
+        "subtotal": 2066400,
+        "sharePct": 3.37,
         "itemCount": 1
       },
       {
         "csiDivision": "32 - Exterior Improvements",
         "subtotal": 1722000,
-        "sharePct": 3.19,
+        "sharePct": 2.81,
         "itemCount": 1
       },
       {
         "csiDivision": "33 - Utilities",
         "subtotal": 1184500,
-        "sharePct": 2.2,
+        "sharePct": 1.93,
         "itemCount": 1
       }
     ],
@@ -571,107 +861,107 @@
       "ownerContingencyPct": 0,
       "gmpMode": false
     },
-    "directCostSubtotal": 53920220.73,
-    "overheadAmount": 1078404.41,
-    "designContingencyAmount": 4044016.55,
-    "constructionContingencyAmount": 2696011.04,
-    "escalationContingencyAmount": 1887207.73,
-    "totalCostBasis": 63625860.46,
+    "directCostSubtotal": 61346744.21,
+    "overheadAmount": 1226934.88,
+    "designContingencyAmount": 4601005.82,
+    "constructionContingencyAmount": 3067337.21,
+    "escalationContingencyAmount": 2147136.05,
+    "totalCostBasis": 72389158.17,
     "selectedScenario": {
       "marginPct": 6,
       "equivalentMarkupPct": 6.38,
-      "costBasis": 63625860.46,
-      "bondAmount": 429399.92,
-      "insuranceAmount": 833419.85,
-      "taxAmount": 395874.43,
-      "profitAmount": 4167099.23,
-      "sellingPrice": 69451653.89,
-      "pricePerGsf": 356.16,
-      "pricePerUnit": 332304.56,
+      "costBasis": 72389158.17,
+      "bondAmount": 486782.64,
+      "insuranceAmount": 948185.29,
+      "taxAmount": 450388.01,
+      "profitAmount": 4740926.43,
+      "sellingPrice": 79015440.54,
+      "pricePerGsf": 405.21,
+      "pricePerUnit": 378064.31,
       "iterations": 4
     },
     "scenarios": [
       {
         "marginPct": 6,
         "equivalentMarkupPct": 6.38,
-        "costBasis": 63625860.46,
-        "bondAmount": 429399.92,
-        "insuranceAmount": 833419.85,
-        "taxAmount": 395874.43,
-        "profitAmount": 4167099.23,
-        "sellingPrice": 69451653.89,
-        "pricePerGsf": 356.16,
-        "pricePerUnit": 332304.56,
+        "costBasis": 72389158.17,
+        "bondAmount": 486782.64,
+        "insuranceAmount": 948185.29,
+        "taxAmount": 450388.01,
+        "profitAmount": 4740926.43,
+        "sellingPrice": 79015440.54,
+        "pricePerGsf": 405.21,
+        "pricePerUnit": 378064.31,
         "iterations": 4
       },
       {
         "marginPct": 8,
         "equivalentMarkupPct": 8.7,
-        "costBasis": 63625860.46,
-        "bondAmount": 438698.37,
-        "insuranceAmount": 852016.74,
-        "taxAmount": 404707.95,
-        "profitAmount": 5680111.61,
-        "sellingPrice": 71001395.13,
-        "pricePerGsf": 364.11,
-        "pricePerUnit": 339719.59,
+        "costBasis": 72389158.17,
+        "bondAmount": 497361.53,
+        "insuranceAmount": 969343.05,
+        "taxAmount": 460437.95,
+        "profitAmount": 6462287.02,
+        "sellingPrice": 80778587.72,
+        "pricePerGsf": 414.25,
+        "pricePerUnit": 386500.42,
         "iterations": 4
       },
       {
         "marginPct": 10,
         "equivalentMarkupPct": 11.11,
-        "costBasis": 63625860.46,
-        "bondAmount": 448421.26,
-        "insuranceAmount": 871462.52,
-        "taxAmount": 413944.7,
-        "profitAmount": 7262187.66,
-        "sellingPrice": 72621876.6,
-        "pricePerGsf": 372.42,
-        "pricePerUnit": 347473.09,
+        "costBasis": 72389158.17,
+        "bondAmount": 508423.3,
+        "insuranceAmount": 991466.6,
+        "taxAmount": 470946.63,
+        "profitAmount": 8262221.63,
+        "sellingPrice": 82622216.33,
+        "pricePerGsf": 423.7,
+        "pricePerUnit": 395321.61,
         "iterations": 4
       },
       {
         "marginPct": 12,
         "equivalentMarkupPct": 13.64,
-        "costBasis": 63625860.46,
-        "bondAmount": 458598.33,
-        "insuranceAmount": 891816.66,
-        "taxAmount": 423612.91,
-        "profitAmount": 8918166.6,
-        "sellingPrice": 74318054.96,
-        "pricePerGsf": 381.12,
-        "pricePerUnit": 355588.78,
+        "costBasis": 72389158.17,
+        "bondAmount": 520001.79,
+        "insuranceAmount": 1014623.59,
+        "taxAmount": 481946.2,
+        "profitAmount": 10146235.88,
+        "sellingPrice": 84551965.63,
+        "pricePerGsf": 433.6,
+        "pricePerUnit": 404554.86,
         "iterations": 4
       },
       {
         "marginPct": 15,
         "equivalentMarkupPct": 17.65,
-        "costBasis": 63625860.46,
-        "bondAmount": 474787.67,
-        "insuranceAmount": 924195.34,
-        "taxAmount": 438992.78,
-        "profitAmount": 11552441.69,
-        "sellingPrice": 77016277.94,
-        "pricePerGsf": 394.96,
-        "pricePerUnit": 368498.94,
+        "costBasis": 72389158.17,
+        "bondAmount": 538420.47,
+        "insuranceAmount": 1051460.94,
+        "taxAmount": 499443.95,
+        "profitAmount": 13143261.8,
+        "sellingPrice": 87621745.33,
+        "pricePerGsf": 449.34,
+        "pricePerUnit": 419242.8,
         "iterations": 4
       }
     ],
     "gradeBreakdown": {
       "gradeAPct": 0,
-      "gradeBPct": 42.29,
-      "gradeCPct": 57.71
+      "gradeBPct": 37.17,
+      "gradeCPct": 62.83
     },
     "indicativeRange": {
-      "lowAmount": 52088740.42,
-      "highAmount": 97232315.45,
+      "lowAmount": 59261580.41,
+      "highAmount": 110621616.76,
       "lowPct": -25,
       "highPct": 40,
       "standard": "AACE 56R-08 Class 5 (Indicative)"
     }
   },
   "regulatory": {
-    "checkedAt": "2026-12-22T20:26:42.746Z",
+    "checkedAt": "2026-12-22T20:41:12.115Z",
     "davisBaconTriggered": false,
     "statePrevailingWageTriggered": true,
     "babaTriggered": false,
@@ -731,8 +1021,8 @@
     "warnings": []
   },
   "audit": {
-    "primaryTotal": 69451653.89,
-    "independentAuditorTotal": 69451653.89,
+    "primaryTotal": 79015440.54,
+    "independentAuditorTotal": 79015440.54,
     "recalculationVariance": 0,
     "releaseBlocked": false,
     "findings": [
@@ -741,7 +1031,7 @@
         "checkName": "Independent Recalculation (Separate Path)",
         "severity": "critical",
         "status": "pass",
-        "message": "Exact match: Primary engine ($69,451,653.89) matches A10 separate-path recalculation ($69,451,653.89).",
+        "message": "Exact match: Primary engine ($79,015,440.54) matches A10 separate-path recalculation ($79,015,440.54).",
         "owner": "A10 Auditor",
         "overrideReason": null,
         "overriddenBy": null,
@@ -774,7 +1064,7 @@
         "checkName": "Unit of Measure Validation",
         "severity": "warning",
         "status": "pass",
-        "message": "All 18 line items carry valid standard estimating units.",
+        "message": "All 27 line items carry valid standard estimating units.",
         "owner": "A10 Auditor",
         "overrideReason": null,
         "overriddenBy": null,
@@ -796,7 +1086,7 @@
         "checkName": "PNW $/GSF Benchmark Range",
         "severity": "warning",
         "status": "pass",
-        "message": "Selling price of $356/GSF falls within PNW/CA multifamily & rehab benchmark band ($140–$650/GSF).",
+        "message": "Selling price of $405/GSF falls within PNW/CA multifamily & rehab benchmark band ($140–$650/GSF).",
         "owner": "A10 Auditor",
         "overrideReason": null,
         "overriddenBy": null,
@@ -807,7 +1097,7 @@
         "checkName": "Source Traceability & Confidence Grades",
         "severity": "warning",
         "status": "pass",
-        "message": "100% of line items trace to a documented source. Grade mix: A 0% / B 42.29% / C 57.71%.",
+        "message": "100% of line items trace to a documented source. Grade mix: A 0% / B 37.17% / C 62.83%.",
         "owner": "A0 / A10",
         "overrideReason": null,
         "overriddenBy": null,
@@ -833,11 +1123,11 @@
       "gsf": 195000,
       "marginPct": 6,
       "overheadPct": 2,
-      "directCostSubtotal": 47140046.23,
-      "sellingPrice": 60720227.59,
-      "pricePerGsf": 311.39,
-      "pricePerUnit": 290527.4,
-      "deltaVsBase": -8731426.299999997
+      "directCostSubtotal": 54776428.78,
+      "sellingPrice": 70554268.22,
+      "pricePerGsf": 361.82,
+      "pricePerUnit": 337580.23,
+      "deltaVsBase": -8461172.320000008
     },
     {
       "label": "Blended labor (both)",
@@ -845,35 +1135,35 @@
       "gsf": 195000,
       "marginPct": 6,
       "overheadPct": 2,
-      "directCostSubtotal": 50530133.48,
-      "sellingPrice": 65085940.74,
-      "pricePerGsf": 333.77,
-      "pricePerUnit": 311415.98,
-      "deltaVsBase": -4365713.1499999985
+      "directCostSubtotal": 58061586.49,
+      "sellingPrice": 74784854.37,
+      "pricePerGsf": 383.51,
+      "pricePerUnit": 357822.27,
+      "deltaVsBase": -4230586.170000002
     },
     {
-      "label": "GSF low (175,000)",
+      "label": "GSF low (175,000 above grade)",
       "laborMode": "prevailing_wage",
       "gsf": 175000,
       "marginPct": 6,
       "overheadPct": 2,
-      "directCostSubtotal": 49667587.97,
-      "sellingPrice": 63975165.13,
-      "pricePerGsf": 365.57,
-      "pricePerUnit": 306101.27,
-      "deltaVsBase": -5476488.759999998
+      "directCostSubtotal": 57094111.45,
+      "sellingPrice": 73538951.77,
+      "pricePerGsf": 420.22,
+      "pricePerUnit": 351861.01,
+      "deltaVsBase": -5476488.770000011
     },
     {
-      "label": "GSF high (215,000)",
+      "label": "GSF high (215,000 above grade)",
       "laborMode": "prevailing_wage",
       "gsf": 215000,
       "marginPct": 6,
       "overheadPct": 2,
-      "directCostSubtotal": 58172853.49,
-      "sellingPrice": 74928142.65,
-      "pricePerGsf": 348.5,
-      "pricePerUnit": 358507.86,
-      "deltaVsBase": 5476488.760000005
+      "directCostSubtotal": 65599376.97,
+      "sellingPrice": 84491929.3,
+      "pricePerGsf": 392.99,
+      "pricePerUnit": 404267.6,
+      "deltaVsBase": 5476488.75999999
     },
     {
       "label": "Market-rate GC commercials (4.5% OH / 10% margin)",
@@ -881,11 +1171,11 @@
       "gsf": 195000,
       "marginPct": 10,
       "overheadPct": 4.5,
-      "directCostSubtotal": 53920220.73,
-      "sellingPrice": 74160168.87,
-      "pricePerGsf": 380.31,
-      "pricePerUnit": 354833.34,
-      "deltaVsBase": 4708514.980000004
+      "directCostSubtotal": 61346744.21,
+      "sellingPrice": 84372380.21,
+      "pricePerGsf": 432.68,
+      "pricePerUnit": 403695.6,
+      "deltaVsBase": 5356939.669999987
     },
     {
       "label": "Design-contingency relief at Class 4 (5% design cont.)",
@@ -893,12 +1183,12 @@
       "gsf": 195000,
       "marginPct": 6,
       "overheadPct": 2,
-      "directCostSubtotal": 53920220.73,
-      "sellingPrice": 67980513.97,
-      "pricePerGsf": 348.62,
-      "pricePerUnit": 325265.62,
-      "deltaVsBase": -1471139.9200000018
+      "directCostSubtotal": 61346744.21,
+      "sellingPrice": 77341678.01,
+      "pricePerGsf": 396.62,
+      "pricePerUnit": 370055.88,
+      "deltaVsBase": -1673762.5300000012
     }
   ],
-  "generatedAt": "2026-12-22T20:26:42.771Z"
+  "generatedAt": "2026-12-22T20:41:12.167Z"
 }

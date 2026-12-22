@@ -31,6 +31,8 @@ export interface AdditionalItem {
   escalationPct?: number;
   sourceRef: string;
   confidenceGrade: "A" | "B" | "C";
+  /** Optional grouping tag (e.g. "parking") used by the HUD-2328 side boxes. */
+  group?: string;
 }
 
 export interface PursuitFile extends Omit<WorkbookPursuitMeta, "id"> {
@@ -39,6 +41,8 @@ export interface PursuitFile extends Omit<WorkbookPursuitMeta, "id"> {
   sensitivities?: Sensitivity[];
   /** Scope-diarization allowances the parametric template does not carry (mirrors propose_estimate_line_item). */
   additionalItems?: AdditionalItem[];
+  /** Template CSI codes to drop before adding additionalItems (e.g. replace MRL elevators with traction). */
+  excludeCsiCodes?: string[];
 }
 
 export const DEFAULT_COMMERCIAL: CommercialParams = {
@@ -92,7 +96,9 @@ export function runOnce(p: PursuitFile, over: Partial<Sensitivity> = {}) {
     quoteValidUntil: null,
     isAiUnconfirmed: true,
   }));
-  const rawItems: CalcLineItemInput[] = [...generated, ...extra].map((g, i) => ({ ...g, id: i + 1, pursuitId: 1 }));
+  const exclude = new Set(p.excludeCsiCodes ?? []);
+  const kept = generated.filter((g) => !exclude.has(g.csiCode));
+  const rawItems: CalcLineItemInput[] = [...kept, ...extra].map((g, i) => ({ ...g, id: i + 1, pursuitId: 1 }));
   const estimate = computeFullEstimate(1, 1, p.estimateClass, gsf, unitCount, rawItems, commercial);
   return { gsf, unitCount, floorCount, laborMode, commercial, rawItems, estimate };
 }

@@ -20,7 +20,7 @@
     "estimatorOfRecord": "Tai Dunson",
     "principalApprover": "Tai Dunson",
     "bidDate": null,
-    "scopeSummary": "Replacement-cost study: rebuild the 2005 Sitka Apartments (1115 NW Northrup St, full Pearl District block) at today's prices. 209 units (203 at <=60% AMI, 6 market-rate live/work), ~7,600 SF ground-floor commercial, 6 stories (assumed 5 wood-frame residential levels over a 1-level concrete podium), interior courtyard, MRL elevators. GSF is an inferred program quantity (Grade C) pending verification against Ankrom Moisan record drawings. HUD-2328 pass: trade items restated on the 16-division Form HUD-2328 (5/95) layout under an assumed FHA 221(d)(4) insured loan, Davis-Bacon / BOLI higher-of wage basis, no identity of interest (no BSPRA).",
+    "scopeSummary": "Replacement-cost study: rebuild the 2005 Sitka Apartments (1115 NW Northrup St, full Pearl District block) at today's prices. 209 units (203 at <=60% AMI, 6 market-rate live/work), ~7,600 SF ground-floor commercial, 6 stories (assumed 5 wood-frame residential levels over a 1-level concrete podium), interior courtyard, two buildings each with two traction elevators (4 total), and a 123-stall underground parking garage (~42,000 SF, 1 level) below the podium. GSF is an inferred program quantity (Grade C) pending verification against Ankrom Moisan record drawings. HUD-2328 pass: trade items restated on the 16-division Form HUD-2328 (5/95) layout under an assumed FHA 221(d)(4) insured loan, Davis-Bacon / BOLI higher-of wage basis, no identity of interest (no BSPRA).",
     "commercial": {
       "overheadPct": 2,
       "marginPct": 6,
@@ -45,11 +45,11 @@
         "laborMode": "both"
       },
       {
-        "label": "GSF low (175,000)",
+        "label": "GSF low (175,000 above grade)",
         "gsf": 175000
       },
       {
-        "label": "GSF high (215,000)",
+        "label": "GSF high (215,000 above grade)",
         "gsf": 215000
       },
       {
@@ -117,7 +117,129 @@
         "escalationPct": 3,
         "sourceRef": "Section 11 All-Projects checklist — utility service upgrades commonly missed; LS allowance",
         "confidenceGrade": "C"
+      },
+      {
+        "csiDivision": "14 - Conveying Equipment",
+        "csiCode": "14 21 00",
+        "description": "Geared/gearless traction passenger elevators, 2 per building (4 total), 7 stops incl. garage level, machine rooms, 3,500 lb",
+        "quantity": 4,
+        "unit": "EA",
+        "unitCost": 545000,
+        "escalationPct": 3.44,
+        "sourceRef": "Owner-confirmed: 2 traction elevators per building; PNW 2026 traction unit benchmark at prevailing wage (replaces A3 MRL template line)",
+        "confidenceGrade": "C"
+      },
+      {
+        "csiDivision": "31 - Earthwork",
+        "csiCode": "31 23 00",
+        "description": "Underground garage: mass excavation & export (~19,000 CY), perimeter shoring (~800 LF), dewatering for 1 level below grade",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 48,
+        "escalationPct": 2.5,
+        "sourceRef": "Owner-confirmed 123-stall underground garage; ~42,000 SF at ~340 SF/stall; Pearl District fill & shallow groundwater (Grade C)",
+        "confidenceGrade": "C",
+        "group": "parking"
+      },
+      {
+        "csiDivision": "03 - Concrete",
+        "csiCode": "03 30 53",
+        "description": "Underground garage structure: mat/thickened slab, foundation walls, columns & shear walls below podium (podium deck carried in 03 30 00)",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 58,
+        "escalationPct": 3,
+        "sourceRef": "Parametric: below-grade parking structure $/SF, PNW 2026 PW",
+        "confidenceGrade": "C",
+        "group": "parking"
+      },
+      {
+        "csiDivision": "07 - Thermal & Moisture",
+        "csiCode": "07 13 00",
+        "description": "Underground garage: blindside & underslab waterproofing, foundation drainage, sump system",
+        "quantity": 53000,
+        "unit": "SF",
+        "unitCost": 14,
+        "escalationPct": 3.2,
+        "sourceRef": "Parametric: slab 42,000 SF + walls ~11,000 SF; high-water-table detailing",
+        "confidenceGrade": "C",
+        "group": "parking"
+      },
+      {
+        "csiDivision": "21 - Fire Suppression",
+        "csiCode": "21 13 13",
+        "description": "Underground garage: wet/dry-pipe sprinkler coverage",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 4.5,
+        "escalationPct": 3,
+        "sourceRef": "Parametric: garage fire protection $/SF",
+        "confidenceGrade": "C",
+        "group": "parking"
+      },
+      {
+        "csiDivision": "22 - Plumbing",
+        "csiCode": "22 13 19",
+        "description": "Underground garage: trench drains, oil/water separator, sump pumps, hose bibbs",
+        "quantity": 1,
+        "unit": "LS",
+        "unitCost": 135000,
+        "escalationPct": 3.7,
+        "sourceRef": "LS allowance (Grade C)",
+        "confidenceGrade": "C",
+        "group": "parking"
+      },
+      {
+        "csiDivision": "23 - HVAC",
+        "csiCode": "23 35 00",
+        "description": "Underground garage: CO/NO2-controlled exhaust & supply ventilation",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 6.5,
+        "escalationPct": 3.6,
+        "sourceRef": "Parametric: enclosed garage ventilation $/SF",
+        "confidenceGrade": "C",
+        "group": "parking"
+      },
+      {
+        "csiDivision": "26 - Electrical",
+        "csiCode": "26 50 00",
+        "description": "Underground garage: lighting, power, EV-ready infrastructure (Oregon/Portland EV-ready share), gate & access control",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 11,
+        "escalationPct": 4,
+        "sourceRef": "Parametric: garage electrical $/SF incl. EV-ready conduit/capacity",
+        "confidenceGrade": "C",
+        "group": "parking"
+      },
+      {
+        "csiDivision": "09 - Finishes",
+        "csiCode": "09 96 00",
+        "description": "Underground garage: sealed concrete, column/curb painting, wayfinding paint",
+        "quantity": 42000,
+        "unit": "SF",
+        "unitCost": 4,
+        "escalationPct": 2.3,
+        "sourceRef": "Parametric allowance",
+        "confidenceGrade": "C",
+        "group": "parking"
+      },
+      {
+        "csiDivision": "10 - Specialties",
+        "csiCode": "10 14 53",
+        "description": "Underground garage: striping, wheel stops, signage, bollards, security gate hardware (123 stalls)",
+        "quantity": 123,
+        "unit": "EA",
+        "unitCost": 650,
+        "escalationPct": 2.5,
+        "sourceRef": "Per-stall allowance",
+        "confidenceGrade": "C",
+        "group": "parking"
       }
+    ],
+    "excludeCsiCodes": [
+      "14 21 00"
     ]
   },
   "form": {
@@ -126,8 +248,8 @@
         "line": 1,
         "div": "3",
         "trade": "Concrete",
-        "cost": 3063881.41,
-        "description": "Foundations, slab-on-grade, podium transfer slab & walls (incl. pro-rata estimate reserves 16.0%)",
+        "cost": 5974414.21,
+        "description": "Foundations, slab-on-grade, podium transfer slab & walls; Underground garage mat/slab, foundation walls, columns & shear walls (incl. pro-rata estimate reserves 16.0%)",
         "section": "structure"
       },
       {
@@ -166,8 +288,8 @@
         "line": 6,
         "div": "7",
         "trade": "Waterproofing",
-        "cost": 699378.72,
-        "description": "Below-grade & podium deck waterproofing, air/weather barrier, sealants (incl. pro-rata estimate reserves 16.0%)",
+        "cost": 1587641.76,
+        "description": "Below-grade & podium deck waterproofing, air/weather barrier, sealants; Underground garage blindside/underslab waterproofing & foundation drainage (incl. pro-rata estimate reserves 16.0%)",
         "section": "structure"
       },
       {
@@ -270,16 +392,16 @@
         "line": 19,
         "div": "9",
         "trade": "Painting and Decorating",
-        "cost": 1188253.98,
-        "description": "Interior & exterior painting (incl. pro-rata estimate reserves 16.0%)",
+        "cost": 1387616.22,
+        "description": "Interior & exterior painting; Garage sealed concrete & painting (incl. pro-rata estimate reserves 16.0%)",
         "section": "structure"
       },
       {
         "line": 20,
         "div": "10",
         "trade": "Specialties",
-        "cost": 248501,
-        "description": "Mailboxes, signage, toilet & bath accessories, fire extinguishers (incl. pro-rata estimate reserves 16.0%)",
+        "cost": 343561.55,
+        "description": "Mailboxes, signage, toilet & bath accessories, fire extinguishers; Garage striping, wheel stops, signage, bollards (123 stalls) (incl. pro-rata estimate reserves 16.0%)",
         "section": "structure"
       },
       {
@@ -334,24 +456,24 @@
         "line": 27,
         "div": "14",
         "trade": "Elevators",
-        "cost": 1764914.79,
-        "description": "MRL passenger elevators (4), long-lead (incl. pro-rata estimate reserves 16.0%)",
+        "cost": 2615790.72,
+        "description": "Traction passenger elevators, 2 per building (4), 7 stops incl. garage, machine rooms, long-lead (incl. pro-rata estimate reserves 16.0%)",
         "section": "structure"
       },
       {
         "line": 28,
         "div": "15",
         "trade": "Plumbing and Hot Water",
-        "cost": 6859938.97,
-        "description": "NFPA 13 fire sprinklers & standpipes (carried with Div 15 per 2328 layout); Domestic water, DWV, fixtures, central hot water plant (incl. pro-rata estimate reserves 16.0%)",
+        "cost": 7248150.37,
+        "description": "NFPA 13 fire sprinklers & standpipes (carried with Div 15 per 2328 layout); Domestic water, DWV, fixtures, central hot water plant; Underground garage sprinkler coverage; Garage trench drains, oil/water separator, sump pumps (incl. pro-rata estimate reserves 16.0%)",
         "section": "structure"
       },
       {
         "line": 29,
         "div": "15",
         "trade": "Heat and Ventilation",
-        "cost": 3961275.61,
-        "description": "Heat-pump / VRF heating, corridor make-up air, exhaust, ventilation (incl. pro-rata estimate reserves 16.0%)",
+        "cost": 4289356.09,
+        "description": "Heat-pump / VRF heating, corridor make-up air, exhaust, ventilation; Garage CO/NO2-controlled exhaust & supply ventilation (incl. pro-rata estimate reserves 16.0%)",
         "section": "structure"
       },
       {
@@ -366,16 +488,16 @@
         "line": 31,
         "div": "16",
         "trade": "Electrical",
-        "cost": 7543671.83,
-        "description": "Service switchgear, distribution, unit panels, lighting, fire alarm; Structured cabling, access control, intercom, CCTV (Div 16 low voltage) (incl. pro-rata estimate reserves 16.0%)",
+        "cost": 8101028.63,
+        "description": "Service switchgear, distribution, unit panels, lighting, fire alarm; Structured cabling, access control, intercom, CCTV (Div 16 low voltage); Garage lighting, power, EV-ready infrastructure, gate & access control (incl. pro-rata estimate reserves 16.0%)",
         "section": "structure"
       },
       {
         "line": 35,
         "div": "2",
         "trade": "Earth Work",
-        "cost": 1613395.93,
-        "description": "Site clearing, erosion control, mass & fine grading, existing utility disconnects (incl. pro-rata estimate reserves 16.0%)",
+        "cost": 4010419.93,
+        "description": "Site clearing, erosion control, mass & fine grading, existing utility disconnects; Underground garage excavation, export, perimeter shoring & dewatering (incl. pro-rata estimate reserves 16.0%)",
         "section": "land"
       },
       {
@@ -424,7 +546,7 @@
         "line": 32,
         "div": "",
         "trade": "Subtotal (Structures)",
-        "cost": 53951861.87,
+        "cost": 60169605.11,
         "description": "Lines 1-31",
         "section": "summary"
       },
@@ -440,7 +562,7 @@
         "line": 34,
         "div": "",
         "trade": "Total (Lines 32 and 33)",
-        "cost": 53951861.87,
+        "cost": 60169605.11,
         "description": "",
         "section": "summary"
       },
@@ -448,7 +570,7 @@
         "line": 41,
         "div": "",
         "trade": "Total Land Improvements",
-        "cost": 4984935.93,
+        "cost": 7381959.93,
         "description": "Lines 35-40",
         "section": "summary"
       },
@@ -456,7 +578,7 @@
         "line": 42,
         "div": "",
         "trade": "Total Struct. & Land Imprvts.",
-        "cost": 58936797.8,
+        "cost": 67551565.04,
         "description": "",
         "section": "summary"
       },
@@ -464,15 +586,15 @@
         "line": 43,
         "div": "1",
         "trade": "General Requirements",
-        "cost": 4441924.58,
-        "description": "Div 01 temporary facilities, logistics, staging, hoisting, cleaning & closeout $3,610,658 + contractor GL insurance $831,266 (1.2% of line 53)",
+        "cost": 4556394.8,
+        "description": "Div 01 temporary facilities, logistics, staging, hoisting, cleaning & closeout $3,610,658 + contractor GL insurance $945,737 (1.2% of line 53)",
         "section": "summary"
       },
       {
         "line": 44,
         "div": "",
         "trade": "Subtotal (Lines 42 and 43)",
-        "cost": 63378722.38,
+        "cost": 72107959.84,
         "description": "",
         "section": "summary"
       },
@@ -480,7 +602,7 @@
         "line": 45,
         "div": "",
         "trade": "Builder's Overhead",
-        "cost": 1267574.45,
+        "cost": 1442159.2,
         "description": "2% of line 44 (MAP Guide convention)",
         "section": "summary"
       },
@@ -488,7 +610,7 @@
         "line": 46,
         "div": "",
         "trade": "Builder's Profit",
-        "cost": 3802723.34,
+        "cost": 4326477.59,
         "description": "6% of line 44; no identity of interest assumed, so no BSPRA",
         "section": "summary"
       },
@@ -496,7 +618,7 @@
         "line": 47,
         "div": "",
         "trade": "Subtotal (Lines 44 thru 46)",
-        "cost": 68449020.17,
+        "cost": 77876596.63,
         "description": "",
         "section": "summary"
       },
@@ -512,7 +634,7 @@
         "line": 49,
         "div": "",
         "trade": "Other Fees",
-        "cost": 394851.51,
+        "cost": 449224.86,
         "description": "Oregon Corporate Activity Tax 0.57% of contractor gross receipts (ORS 317A). Utility tap/SDC fees are mortgagor costs and excluded.",
         "section": "summary"
       },
@@ -520,7 +642,7 @@
         "line": 50,
         "div": "",
         "trade": "Bond Premium",
-        "cost": 428323.17,
+        "cost": 485558.28,
         "description": "Tiered P&P surety schedule on line 53, solved circularly",
         "section": "summary"
       },
@@ -528,7 +650,7 @@
         "line": 51,
         "div": "",
         "trade": "Total for All Improvements",
-        "cost": 69272194.85,
+        "cost": 78811379.77,
         "description": "Sum of lines 1-50",
         "section": "summary"
       },
@@ -544,7 +666,7 @@
         "line": 53,
         "div": "",
         "trade": "Total for All Improvements Less Line 52",
-        "cost": 69272194.85,
+        "cost": 78811379.77,
         "description": "Circular solve converged in 6 iterations",
         "section": "summary"
       }
@@ -751,16 +873,6 @@
         "hudAmount": 792169.32
       },
       {
-        "engineCsi": "14 21 00",
-        "engineItem": "MRL passenger elevators (long-lead procurement tracked by A13)",
-        "engineExtended": 1521478.27,
-        "grade": "C",
-        "hudLine": 27,
-        "sharePct": 100,
-        "reserveFactor": 1.16,
-        "hudAmount": 1764914.79
-      },
-      {
         "engineCsi": "21 13 00",
         "engineItem": "NFPA 13 / 13R automatic fire sprinkler system & standpipes",
         "engineExtended": 1689640.49,
@@ -889,44 +1001,144 @@
         "sharePct": 100,
         "reserveFactor": 1.16,
         "hudAmount": 1374020
+      },
+      {
+        "engineCsi": "14 21 00",
+        "engineItem": "Geared/gearless traction passenger elevators, 2 per building (4 total), 7 stops incl. garage level, machine rooms, 3,500 lb",
+        "engineExtended": 2254992,
+        "grade": "C",
+        "hudLine": 27,
+        "sharePct": 100,
+        "reserveFactor": 1.16,
+        "hudAmount": 2615790.72
+      },
+      {
+        "engineCsi": "31 23 00",
+        "engineItem": "Underground garage: mass excavation & export (~19,000 CY), perimeter shoring (~800 LF), dewatering for 1 level below grade",
+        "engineExtended": 2066400,
+        "grade": "C",
+        "hudLine": 35,
+        "sharePct": 100,
+        "reserveFactor": 1.16,
+        "hudAmount": 2397024
+      },
+      {
+        "engineCsi": "03 30 53",
+        "engineItem": "Underground garage structure: mat/thickened slab, foundation walls, columns & shear walls below podium (podium deck carried in 03 30 00)",
+        "engineExtended": 2509080,
+        "grade": "C",
+        "hudLine": 1,
+        "sharePct": 100,
+        "reserveFactor": 1.16,
+        "hudAmount": 2910532.8
+      },
+      {
+        "engineCsi": "07 13 00",
+        "engineItem": "Underground garage: blindside & underslab waterproofing, foundation drainage, sump system",
+        "engineExtended": 765744,
+        "grade": "C",
+        "hudLine": 6,
+        "sharePct": 100,
+        "reserveFactor": 1.16,
+        "hudAmount": 888263.04
+      },
+      {
+        "engineCsi": "21 13 13",
+        "engineItem": "Underground garage: wet/dry-pipe sprinkler coverage",
+        "engineExtended": 194670,
+        "grade": "C",
+        "hudLine": 28,
+        "sharePct": 100,
+        "reserveFactor": 1.16,
+        "hudAmount": 225817.2
+      },
+      {
+        "engineCsi": "22 13 19",
+        "engineItem": "Underground garage: trench drains, oil/water separator, sump pumps, hose bibbs",
+        "engineExtended": 139995,
+        "grade": "C",
+        "hudLine": 28,
+        "sharePct": 100,
+        "reserveFactor": 1.16,
+        "hudAmount": 162394.2
+      },
+      {
+        "engineCsi": "23 35 00",
+        "engineItem": "Underground garage: CO/NO2-controlled exhaust & supply ventilation",
+        "engineExtended": 282828,
+        "grade": "C",
+        "hudLine": 29,
+        "sharePct": 100,
+        "reserveFactor": 1.16,
+        "hudAmount": 328080.48
+      },
+      {
+        "engineCsi": "26 50 00",
+        "engineItem": "Underground garage: lighting, power, EV-ready infrastructure (Oregon/Portland EV-ready share), gate & access control",
+        "engineExtended": 480480,
+        "grade": "C",
+        "hudLine": 31,
+        "sharePct": 100,
+        "reserveFactor": 1.16,
+        "hudAmount": 557356.8
+      },
+      {
+        "engineCsi": "09 96 00",
+        "engineItem": "Underground garage: sealed concrete, column/curb painting, wayfinding paint",
+        "engineExtended": 171864,
+        "grade": "C",
+        "hudLine": 19,
+        "sharePct": 100,
+        "reserveFactor": 1.16,
+        "hudAmount": 199362.24
+      },
+      {
+        "engineCsi": "10 14 53",
+        "engineItem": "Underground garage: striping, wheel stops, signage, bollards, security gate hardware (123 stalls)",
+        "engineExtended": 81948.75,
+        "grade": "C",
+        "hudLine": 20,
+        "sharePct": 100,
+        "reserveFactor": 1.16,
+        "hudAmount": 95060.55
       }
     ],
-    "l32": 53951861.87,
+    "l32": 60169605.11,
     "l33": 0,
-    "l41": 4984935.93,
-    "l42": 58936797.8,
-    "l43": 4441924.58,
-    "l44": 63378722.38,
-    "l45": 1267574.45,
-    "l46": 3802723.34,
-    "l47": 68449020.17,
-    "l49": 394851.51,
-    "l50": 428323.17,
-    "l51": 69272194.85,
-    "l53": 69272194.85,
+    "l41": 7381959.93,
+    "l42": 67551565.04,
+    "l43": 4556394.8,
+    "l44": 72107959.84,
+    "l45": 1442159.2,
+    "l46": 4326477.59,
+    "l47": 77876596.63,
+    "l49": 449224.86,
+    "l50": 485558.28,
+    "l51": 78811379.77,
+    "l53": 78811379.77,
     "grDiv01": 3610658.24,
-    "gl": 831266.34,
+    "gl": 945736.56,
     "iterations": 6
   },
   "firmBasis": {
-    "l42": 50807584.34,
-    "l43": 3829266.86,
-    "l44": 54636851.2,
-    "l45": 1092737.02,
-    "l46": 3278211.07,
-    "l49": 340399.46,
-    "l50": 371005.22,
-    "l53": 59719203.97
+    "l42": 58234107.82,
+    "l43": 3927948.08,
+    "l44": 62162055.9,
+    "l45": 1243241.12,
+    "l46": 3729723.35,
+    "l49": 387273.04,
+    "l50": 420345.84,
+    "l53": 67942639.25
   },
   "sideBoxes": {
     "nonresidentialAndSpecial": [
       {
         "description": "Ground-floor commercial space, ~7,600 SF cold shell (pro-rata share of line 32 by area)",
-        "estCost": 2102739.23
+        "estCost": 2345071.79
       },
       {
-        "description": "On-site parking: none carried (configuration unconfirmed, RFI 2)",
-        "estCost": 0
+        "description": "Underground parking garage, 123 stalls, 1 level, ~42,000 SF ($63,121/stall incl. reserves; owner-confirmed)",
+        "estCost": 7763891.31
       }
     ],
     "offsite": [
@@ -945,7 +1157,7 @@
   "checks": [
     {
       "check": "General Requirements vs. line 42",
-      "value": "7.54%",
+      "value": "6.75%",
       "benchmark": "<= 6% (MAP Guide; higher requires justification)",
       "status": "FLAG",
       "note": "Full-block urban logistics, two streetcar frontages and contractor GL insurance inside line 43 drive GR above benchmark; prepare justification or move GL to overhead per cost analyst direction."
@@ -983,14 +1195,14 @@
       "value": "16.0%",
       "benchmark": "HUD new-construction replacement cost carries no hard-cost contingency line",
       "status": "DISCLOSED",
-      "note": "Design 7.5%, construction 5%, escalation 3.5% distributed pro rata. Reserve-stripped line 53 = $59,719,204."
+      "note": "Design 7.5%, construction 5%, escalation 3.5% distributed pro rata. Reserve-stripped line 53 = $67,942,639."
     },
     {
       "check": "Reconciliation to engine selling price",
-      "value": "$69,272,195",
-      "benchmark": "$69,451,654",
+      "value": "$78,811,380",
+      "benchmark": "$79,015,441",
       "status": "INFO",
-      "note": "Delta $-179,459: HUD computes overhead and profit as % of line 44 (cost) while the engine solves 2% overhead on direct cost and 6% margin on price."
+      "note": "Delta $-204,061: HUD computes overhead and profit as % of line 44 (cost) while the engine solves 2% overhead on direct cost and 6% margin on price."
     },
     {
       "check": "A10 separate-path audit",
@@ -1001,7 +1213,7 @@
     }
   ],
   "regulatory": {
-    "checkedAt": "2026-12-22T20:26:03.554Z",
+    "checkedAt": "2026-12-22T20:41:12.674Z",
     "davisBaconTriggered": true,
     "statePrevailingWageTriggered": true,
     "babaTriggered": false,
@@ -1088,8 +1300,8 @@
     ]
   },
   "audit": {
-    "primaryTotal": 69451653.89,
-    "independentAuditorTotal": 69451653.89,
+    "primaryTotal": 79015440.54,
+    "independentAuditorTotal": 79015440.54,
     "recalculationVariance": 0,
     "releaseBlocked": false,
     "findings": [
@@ -1098,7 +1310,7 @@
         "checkName": "Independent Recalculation (Separate Path)",
         "severity": "critical",
         "status": "pass",
-        "message": "Exact match: Primary engine ($69,451,653.89) matches A10 separate-path recalculation ($69,451,653.89).",
+        "message": "Exact match: Primary engine ($79,015,440.54) matches A10 separate-path recalculation ($79,015,440.54).",
         "owner": "A10 Auditor",
         "overrideReason": null,
         "overriddenBy": null,
@@ -1131,7 +1343,7 @@
         "checkName": "Unit of Measure Validation",
         "severity": "warning",
         "status": "pass",
-        "message": "All 18 line items carry valid standard estimating units.",
+        "message": "All 27 line items carry valid standard estimating units.",
         "owner": "A10 Auditor",
         "overrideReason": null,
         "overriddenBy": null,
@@ -1153,7 +1365,7 @@
         "checkName": "PNW $/GSF Benchmark Range",
         "severity": "warning",
         "status": "pass",
-        "message": "Selling price of $356/GSF falls within PNW/CA multifamily & rehab benchmark band ($140–$650/GSF).",
+        "message": "Selling price of $405/GSF falls within PNW/CA multifamily & rehab benchmark band ($140–$650/GSF).",
         "owner": "A10 Auditor",
         "overrideReason": null,
         "overriddenBy": null,
@@ -1164,7 +1376,7 @@
         "checkName": "Source Traceability & Confidence Grades",
         "severity": "warning",
         "status": "pass",
-        "message": "100% of line items trace to a documented source. Grade mix: A 0% / B 42.29% / C 57.71%.",
+        "message": "100% of line items trace to a documented source. Grade mix: A 0% / B 37.17% / C 62.83%.",
         "owner": "A0 / A10",
         "overrideReason": null,
         "overriddenBy": null,
@@ -1183,6 +1395,6 @@
       }
     ]
   },
-  "engineSellingPrice": 69451653.89,
-  "generatedAt": "2026-12-22T20:26:03.573Z"
+  "engineSellingPrice": 79015440.54,
+  "generatedAt": "2026-12-22T20:41:12.688Z"
 }

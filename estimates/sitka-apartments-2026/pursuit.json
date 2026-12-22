@@ -18,7 +18,7 @@
   "estimatorOfRecord": "Tai Dunson",
   "principalApprover": "Tai Dunson",
   "bidDate": null,
-  "scopeSummary": "Replacement-cost study: rebuild the 2005 Sitka Apartments (1115 NW Northrup St, full Pearl District block) at today's prices. 209 units (203 at <=60% AMI, 6 market-rate live/work), ~7,600 SF ground-floor commercial, 6 stories (assumed 5 wood-frame residential levels over a 1-level concrete podium), interior courtyard, MRL elevators. GSF is an inferred program quantity (Grade C) pending verification against Ankrom Moisan record drawings.",
+  "scopeSummary": "Replacement-cost study: rebuild the 2005 Sitka Apartments (1115 NW Northrup St, full Pearl District block) at today's prices. 209 units (203 at <=60% AMI, 6 market-rate live/work), ~7,600 SF ground-floor commercial, 6 stories (assumed 5 wood-frame residential levels over a 1-level concrete podium), interior courtyard, two buildings each with two traction elevators (4 total), and a 123-stall underground parking garage (~42,000 SF, 1 level) below the podium. GSF is an inferred program quantity (Grade C) pending verification against Ankrom Moisan record drawings.",
   "commercial": {
     "overheadPct": 2.0,
     "marginPct": 6.0,
@@ -43,11 +43,11 @@
       "laborMode": "both"
     },
     {
-      "label": "GSF low (175,000)",
+      "label": "GSF low (175,000 above grade)",
       "gsf": 175000
     },
     {
-      "label": "GSF high (215,000)",
+      "label": "GSF high (215,000 above grade)",
       "gsf": 215000
     },
     {
@@ -115,6 +115,128 @@
       "escalationPct": 3.0,
       "sourceRef": "Section 11 All-Projects checklist \u2014 utility service upgrades commonly missed; LS allowance",
       "confidenceGrade": "C"
+    },
+    {
+      "csiDivision": "14 - Conveying Equipment",
+      "csiCode": "14 21 00",
+      "description": "Geared/gearless traction passenger elevators, 2 per building (4 total), 7 stops incl. garage level, machine rooms, 3,500 lb",
+      "quantity": 4,
+      "unit": "EA",
+      "unitCost": 545000,
+      "escalationPct": 3.44,
+      "sourceRef": "Owner-confirmed: 2 traction elevators per building; PNW 2026 traction unit benchmark at prevailing wage (replaces A3 MRL template line)",
+      "confidenceGrade": "C"
+    },
+    {
+      "csiDivision": "31 - Earthwork",
+      "csiCode": "31 23 00",
+      "description": "Underground garage: mass excavation & export (~19,000 CY), perimeter shoring (~800 LF), dewatering for 1 level below grade",
+      "quantity": 42000,
+      "unit": "SF",
+      "unitCost": 48,
+      "escalationPct": 2.5,
+      "sourceRef": "Owner-confirmed 123-stall underground garage; ~42,000 SF at ~340 SF/stall; Pearl District fill & shallow groundwater (Grade C)",
+      "confidenceGrade": "C",
+      "group": "parking"
+    },
+    {
+      "csiDivision": "03 - Concrete",
+      "csiCode": "03 30 53",
+      "description": "Underground garage structure: mat/thickened slab, foundation walls, columns & shear walls below podium (podium deck carried in 03 30 00)",
+      "quantity": 42000,
+      "unit": "SF",
+      "unitCost": 58,
+      "escalationPct": 3.0,
+      "sourceRef": "Parametric: below-grade parking structure $/SF, PNW 2026 PW",
+      "confidenceGrade": "C",
+      "group": "parking"
+    },
+    {
+      "csiDivision": "07 - Thermal & Moisture",
+      "csiCode": "07 13 00",
+      "description": "Underground garage: blindside & underslab waterproofing, foundation drainage, sump system",
+      "quantity": 53000,
+      "unit": "SF",
+      "unitCost": 14,
+      "escalationPct": 3.2,
+      "sourceRef": "Parametric: slab 42,000 SF + walls ~11,000 SF; high-water-table detailing",
+      "confidenceGrade": "C",
+      "group": "parking"
+    },
+    {
+      "csiDivision": "21 - Fire Suppression",
+      "csiCode": "21 13 13",
+      "description": "Underground garage: wet/dry-pipe sprinkler coverage",
+      "quantity": 42000,
+      "unit": "SF",
+      "unitCost": 4.5,
+      "escalationPct": 3.0,
+      "sourceRef": "Parametric: garage fire protection $/SF",
+      "confidenceGrade": "C",
+      "group": "parking"
+    },
+    {
+      "csiDivision": "22 - Plumbing",
+      "csiCode": "22 13 19",
+      "description": "Underground garage: trench drains, oil/water separator, sump pumps, hose bibbs",
+      "quantity": 1,
+      "unit": "LS",
+      "unitCost": 135000,
+      "escalationPct": 3.7,
+      "sourceRef": "LS allowance (Grade C)",
+      "confidenceGrade": "C",
+      "group": "parking"
+    },
+    {
+      "csiDivision": "23 - HVAC",
+      "csiCode": "23 35 00",
+      "description": "Underground garage: CO/NO2-controlled exhaust & supply ventilation",
+      "quantity": 42000,
+      "unit": "SF",
+      "unitCost": 6.5,
+      "escalationPct": 3.6,
+      "sourceRef": "Parametric: enclosed garage ventilation $/SF",
+      "confidenceGrade": "C",
+      "group": "parking"
+    },
+    {
+      "csiDivision": "26 - Electrical",
+      "csiCode": "26 50 00",
+      "description": "Underground garage: lighting, power, EV-ready infrastructure (Oregon/Portland EV-ready share), gate & access control",
+      "quantity": 42000,
+      "unit": "SF",
+      "unitCost": 11,
+      "escalationPct": 4.0,
+      "sourceRef": "Parametric: garage electrical $/SF incl. EV-ready conduit/capacity",
+      "confidenceGrade": "C",
+      "group": "parking"
+    },
+    {
+      "csiDivision": "09 - Finishes",
+      "csiCode": "09 96 00",
+      "description": "Underground garage: sealed concrete, column/curb painting, wayfinding paint",
+      "quantity": 42000,
+      "unit": "SF",
+      "unitCost": 4,
+      "escalationPct": 2.3,
+      "sourceRef": "Parametric allowance",
+      "confidenceGrade": "C",
+      "group": "parking"
+    },
+    {
+      "csiDivision": "10 - Specialties",
+      "csiCode": "10 14 53",
+      "description": "Underground garage: striping, wheel stops, signage, bollards, security gate hardware (123 stalls)",
+      "quantity": 123,
+      "unit": "EA",
+      "unitCost": 650,
+      "escalationPct": 2.5,
+      "sourceRef": "Per-stall allowance",
+      "confidenceGrade": "C",
+      "group": "parking"
     }
+  ],
+  "excludeCsiCodes": [
+    "14 21 00"
   ]
 }

@@ -110,7 +110,16 @@ const MAPPING: Record<string, Array<[number, number, string]>> = {
     [24, 0.2, "Window coverings / blinds (allowance)"],
   ],
   "11 31 00": [[23, 1, "Residential appliance packages, common laundry equipment"]],
-  "14 21 00": [[27, 1, "MRL passenger elevators (4), long-lead"]],
+  "14 21 00": [[27, 1, "Traction passenger elevators, 2 per building (4), 7 stops incl. garage, machine rooms, long-lead"]],
+  "31 23 00": [[35, 1, "Underground garage excavation, export, perimeter shoring & dewatering"]],
+  "03 30 53": [[1, 1, "Underground garage mat/slab, foundation walls, columns & shear walls"]],
+  "07 13 00": [[6, 1, "Underground garage blindside/underslab waterproofing & foundation drainage"]],
+  "21 13 13": [[28, 1, "Underground garage sprinkler coverage"]],
+  "22 13 19": [[28, 1, "Garage trench drains, oil/water separator, sump pumps"]],
+  "23 35 00": [[29, 1, "Garage CO/NO2-controlled exhaust & supply ventilation"]],
+  "26 50 00": [[31, 1, "Garage lighting, power, EV-ready infrastructure, gate & access control"]],
+  "09 96 00": [[19, 1, "Garage sealed concrete & painting"]],
+  "10 14 53": [[20, 1, "Garage striping, wheel stops, signage, bollards (123 stalls)"]],
   "21 13 00": [[28, 1, "NFPA 13 fire sprinklers & standpipes (carried with Div 15 per 2328 layout)"]],
   "22 00 00": [[28, 1, "Domestic water, DWV, fixtures, central hot water plant"]],
   "23 00 00": [
@@ -266,10 +275,16 @@ function main() {
   const commercialSf = 7600;
   const commercialShare = round2(form.l32 * (commercialSf / p.gsf));
   const frontageShare = round2((form.lines.find((l) => l.line === 37)?.cost ?? 0) * 0.5);
+  const parkingStalls = 123;
+  const parkingCost = round2(
+    (p.additionalItems ?? [])
+      .filter((a) => a.group === "parking")
+      .reduce((acc, a) => acc + a.quantity * a.unitCost * (1 + (a.escalationPct ?? 0) / 100), 0) * reserveFactor
+  );
   const sideBoxes = {
     nonresidentialAndSpecial: [
       { description: `Ground-floor commercial space, ~${commercialSf.toLocaleString()} SF cold shell (pro-rata share of line 32 by area)`, estCost: commercialShare },
-      { description: "On-site parking: none carried (configuration unconfirmed, RFI 2)", estCost: 0 },
+      { description: `Underground parking garage, ${parkingStalls} stalls, 1 level, ~42,000 SF (${usd(parkingCost / parkingStalls)}/stall incl. reserves; owner-confirmed)`, estCost: parkingCost },
     ],
     offsite: [
       { description: `Public right-of-way frontage (PBOT half-street) carried in line 37; HUD cost analyst may reclassify ~${usd(frontageShare)} as offsite`, estCost: 0 },
@@ -295,7 +310,7 @@ function main() {
   const header = [
     ["FORM HUD-2328 (5/95) — CONTRACTOR'S AND/OR MORTGAGOR'S COST BREAKDOWN, SCHEDULE OF VALUES — DRAFT (AGENT-PREPARED)"],
     ["Date", new Date().toISOString().slice(0, 10), "Sponsor", p.clientName],
-    ["Project No.", "TBD (FHA 221(d)(4) assumed)", "Building Identification", "Single structure type (master form)"],
+    ["Project No.", "TBD (FHA 221(d)(4) assumed)", "Building Identification", "Buildings A and B (same structure type; master form) over shared underground garage"],
     ["Name of Project", p.name, "Location", `1115 NW Northrup St, ${p.jurisdiction}, ${p.locationState}`],
     ["Notice", "Agent prepares drafts only. Estimator of Record must review; not for HUD submission without a firm cost basis."],
     [],
@@ -374,7 +389,7 @@ function main() {
   }
   console.log(`\nPer unit (line 53 / ${p.unitCount}): ${usd(form.l53 / p.unitCount)} | Per GSF: ${usd(form.l53 / p.gsf)}`);
   console.log(`Reserve-stripped (firm) line 53: ${usd(firm.l53)} (${usd(firm.l53 / p.unitCount)}/unit)`);
-  console.log(`\nSIDE BOXES: commercial share ${usd(commercialShare)} (included); offsite $0 (frontage ${usd(frontageShare)} in line 37); demolition $0`);
+  console.log(`\nSIDE BOXES: commercial share ${usd(commercialShare)} (included); parking ${usd(parkingCost)} = ${usd(parkingCost / parkingStalls)}/stall (included); offsite $0 (frontage ${usd(frontageShare)} in line 37); demolition $0`);
   console.log(`\nCHECKS:`);
   for (const c of checks) console.log(`  [${c.status}] ${c.check}: ${c.value} vs ${c.benchmark}${c.note ? " — " + c.note : ""}`);
   console.log(`\nA14: DB=${reg.davisBaconTriggered} StatePW=${reg.statePrevailingWageTriggered} BABA=${reg.babaTriggered} Counsel=${reg.counselReviewRequired}`);

@@ -110,18 +110,33 @@ export function allocateAllowances(
       !plan.parts.every(([code]) => listed(code))
     )
       return [line];
+    const approval = line.sectionApproval;
+    if (
+      approval &&
+      (approval.parts.length !== plan.parts.length ||
+        approval.parts.some(
+          (part, i) =>
+            part.code !== plan.parts[i]?.[0] ||
+            !Number.isInteger(part.points) ||
+            part.points < 0,
+        ) ||
+        approval.parts.reduce((sum, p) => sum + p.points, 0) !== 10000)
+    )
+      throw new Error("Invalid approved section allocation");
     const cents = Math.round(line.extendedCost * 100);
     if (
-      !Number.isSafeInteger(cents * 100) ||
+      !Number.isSafeInteger(cents * 10000) ||
       plan.parts.reduce((n, [, pct]) => n + pct, 0) !== 100
     )
       throw new Error(`Invalid MasterFormat allocation for ${line.id}`);
     // Round cumulative boundaries, not individual shares, to conserve every cent.
     let pct = 0,
       prior = 0;
-    return plan.parts.map(([code, share, scope]) => {
-      pct += share;
-      const boundary = Math.round((cents * pct) / 100);
+    return plan.parts.map(([code, share, scope], i) => {
+      const part = approval?.parts[i];
+      const points = part?.points ?? share * 100;
+      pct += points;
+      const boundary = Math.round((cents * pct) / 10000);
       const extendedCost = (boundary - prior) / 100;
       prior = boundary;
       return {
@@ -130,13 +145,17 @@ export function allocateAllowances(
         csiDivision: code.slice(0, 2),
         description: scope,
         extendedCost,
-        confidenceGrade: "C",
+        confidenceGrade: part?.grade ?? "C",
         sourceRef: line.sourceRef,
         allocation: {
           parentId: line.id,
           parentCode: line.csiCode,
           parentCost: line.extendedCost,
-          sharePct: share,
+          sharePct: points / 100,
+          evidence: part?.evidence,
+          approval: approval
+            ? `Approved #${approval.revision} · ${approval.actor}`
+            : undefined,
         },
       };
     });

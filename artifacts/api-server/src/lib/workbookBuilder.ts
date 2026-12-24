@@ -39,10 +39,11 @@ export function codingFileSuffix(coding: CodingOptions): string {
   return coding.standard === "masterformat" ? `_MasterFormat${coding.edition}` : "";
 }
 
-const allocationNote = "Provisional Grade C cost shares, not measured quantities or quotes. These shares replace parent totals only in reporting. Do not add them to Estimate Detail. A10 checks original lines. Cross-division shares retain their original engine code.";
+const tableText=(s:string)=>s.replace(/[\r\n|<>]/g," ");
+const allocationNote = "Default shares are provisional Grade C. Approval covers reporting only, not the bid. These shares replace parent totals only in reporting. Do not add them to Estimate Detail. A10 checks original lines. Cross-division shares retain their original engine code.";
 function allocations(mf: MasterFormatRollup) {
   return mf.divisions.flatMap(d => d.sections.flatMap(s => s.lines.flatMap(line =>
-    line.allocation ? [{...line.allocation, code:line.csiCode, scope:line.description, amount:line.extendedCost}] : []
+    line.allocation ? [{...line.allocation, grade:line.confidenceGrade, code:line.csiCode, scope:line.description, amount:line.extendedCost}] : []
   ))).sort((a,b)=>a.parentCode.localeCompare(b.parentCode) || a.code.localeCompare(b.code));
 }
 
@@ -64,7 +65,7 @@ function masterFormatSheets(rollup: MasterFormatRollup): { structure: unknown[][
       structure.push([s.number, s.title, s.subtotal, "", s.itemCount, "", s.level === 1 ? "division-level allowance" : "", ""]);
       for (const l of s.lines) {
         const c = l.classification;
-        structure.push([c.code ?? c.input, `    ${l.description}${l.allocation ? ` (provisional ${l.allocation.sharePct}%)` : ""}`, l.extendedCost, "", "", l.confidenceGrade ?? "", c.status, l.allocation?.parentCode ?? l.csiCode]);
+        structure.push([c.code ?? c.input, `    ${l.description}${l.allocation ? ` (${l.allocation.approval ?? "Provisional"} · ${l.allocation.sharePct}%)` : ""}`, l.extendedCost, "", "", l.confidenceGrade ?? "", c.status, l.allocation?.parentCode ?? l.csiCode]);
       }
     }
   }
@@ -86,11 +87,11 @@ function masterFormatSheets(rollup: MasterFormatRollup): { structure: unknown[][
   ];
   for (const d of rollup.divisions) for (const s of d.sections) for (const l of s.lines) {
     const c = l.classification;
-    check.push([l.id, l.allocation?.parentCode ?? l.csiCode, c.code ?? "", c.status, c.reportsUnder?.number ?? "", c.reportsUnder?.title ?? "", l.description, l.extendedCost, l.allocation ? `Provisional ${l.allocation.sharePct}% of source line ${l.allocation.parentId} (Grade C)` : c.message]);
+    check.push([l.id, l.allocation?.parentCode ?? l.csiCode, c.code ?? "", c.status, c.reportsUnder?.number ?? "", c.reportsUnder?.title ?? "", l.description, l.extendedCost, l.allocation ? `${l.allocation.approval ?? "Provisional"} ${l.allocation.sharePct}% of source line ${l.allocation.parentId} (Grade ${l.confidenceGrade})` : c.message]);
   }
   for (const l of rollup.unplaced) {
     const c = l.classification;
-    check.push([l.id, l.allocation?.parentCode ?? l.csiCode, c.code ?? "", c.status, "", "", l.description, l.extendedCost, l.allocation ? `Provisional ${l.allocation.sharePct}% of source line ${l.allocation.parentId} (Grade C)` : c.message]);
+    check.push([l.id, l.allocation?.parentCode ?? l.csiCode, c.code ?? "", c.status, "", "", l.description, l.extendedCost, l.allocation ? `${l.allocation.approval ?? "Provisional"} ${l.allocation.sharePct}% of source line ${l.allocation.parentId} (Grade ${l.confidenceGrade})` : c.message]);
   }
   if (split.length) check[2] = ["Reporting codes", allocationNote];
   return { structure, check };
@@ -196,13 +197,13 @@ export function buildEstimateWorkbookBuffer(params: {
       const group = split.filter(a => divisions.some(div => a.parentCode.startsWith(div)));
       if (!group.length) continue;
       const rows:unknown[][] = [[`${name.toUpperCase()} · DRAFT · DIVISIONS ${divisions.join(", ")}`],[allocationNote],
-        ["Parent ID","Engine code","Parent cost ($)","Reporting code","Provisional scope","Share (%)","Allocated ($)","Grade"]];
+        ["Parent ID","Engine code","Parent cost ($)","Reporting code","Provisional scope","Share (%)","Allocated ($)","Grade","Status","Evidence"]];
       for (const parent of estimate.items) {
         const children = group.filter(a=>a.parentId===parent.id);
         if (!children.length) continue;
-        children.forEach((a,i)=>rows.push([a.parentId,a.parentCode,i===0?a.parentCost:null,a.code,a.scope,a.sharePct,a.amount,"C"]));
+        children.forEach((a,i)=>rows.push([a.parentId,a.parentCode,i===0?a.parentCost:null,a.code,a.scope,a.sharePct,a.amount,a.grade,a.approval ?? "Provisional",a.evidence ?? ""]));
       }
-      addSheet(name,rows,[20,16,21,19,54,15,19,10]);
+      addSheet(name,rows,[20,16,21,19,54,15,19,10,42,52]);
     }
   }
 
@@ -381,12 +382,12 @@ ${mf.divisions
   )
   .join("\n") || "| No line items yet | | $0.00 | 0% | 0 |"}
 
-${allocations(mf).length ? `### Provisional section allocations
+${allocations(mf).length ? `### Section allocations
 ${allocationNote}
 
-| Source line | Engine code | Section | Scope | Share | Allocated cost |
-| --- | --- | --- | --- | ---: | ---: |
-${allocations(mf).map(a=>`| ${a.parentId} | ${a.parentCode} | ${a.code} | ${a.scope} | ${a.sharePct}% | ${usd2(a.amount)} |`).join("\n")}
+| Source line | Engine code | Section | Scope | Share | Allocated cost | Grade | Status | Evidence |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
+${allocations(mf).map(a=>`| ${a.parentId} | ${a.parentCode} | ${a.code} | ${a.scope} | ${a.sharePct}% | ${usd2(a.amount)} | ${a.grade} | ${tableText(a.approval ?? "Provisional")} | ${tableText(a.evidence ?? "")} |`).join("\n")}
 ` : ""}
 **Reporting code check:** ${mf.counts.exact} exact, ${mf.counts.division_placeholder} division-level allowances, ${mf.counts.rolled_up} reported under a listed parent, ${mf.counts.unrecognized} unrecognized, ${mf.counts.malformed} malformed.${
         mf.counts.unrecognized + mf.counts.malformed > 0

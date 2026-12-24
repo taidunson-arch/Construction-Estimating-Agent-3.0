@@ -5,6 +5,7 @@
  * functions over a static list: no AI, no network. Editions are registered in EDITIONS; each is
  * a generated data module. The 2018 list is loaded; 2026 is registered and awaits import.
  */
+export { allocateAllowances } from "./allocations";
 import { allocateAllowances } from "./allocations";
 import { edition as mf2018 } from "./data/masterformat-2018";
 import { edition as mf2026 } from "./data/masterformat-2026";

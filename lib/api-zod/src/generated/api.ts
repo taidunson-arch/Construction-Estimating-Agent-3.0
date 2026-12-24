@@ -8,6 +8,166 @@
 import * as zod from 'zod';
 
 
+export const getAllocationsPathIdMin = 1;
+
+
+
+export const GetAllocationsParams = zod.object({
+  "id": zod.coerce.number().int().min(getAllocationsPathIdMin)
+})
+
+export const getAllocationsResponseHistoryItemChangeSourceKeyMax = 100;
+
+export const getAllocationsResponseHistoryItemChangeRevisionMin = 0;
+
+export const getAllocationsResponseHistoryItemChangeActorMax = 100;
+
+export const getAllocationsResponseHistoryItemChangeReasonMax = 500;
+
+export const getAllocationsResponseHistoryItemChangePartsItemCodeMax = 16;
+
+export const getAllocationsResponseHistoryItemChangePartsItemPointsMin = 0;
+export const getAllocationsResponseHistoryItemChangePartsItemPointsMax = 10000;
+
+export const getAllocationsResponseHistoryItemChangePartsItemEvidenceMax = 300;
+
+export const getAllocationsResponseHistoryItemChangePartsMax = 30;
+
+
+
+export const GetAllocationsResponse = zod.object({
+  "sources": zod.array(zod.object({
+  "parentId": zod.int(),
+  "sourceKey": zod.string(),
+  "code": zod.string(),
+  "title": zod.string(),
+  "budget": zod.number(),
+  "sections": zod.array(zod.object({
+  "code": zod.string(),
+  "scope": zod.string(),
+  "points": zod.int()
+}))
+})),
+  "history": zod.array(zod.object({
+  "revision": zod.int(),
+  "at": zod.string(),
+  "budget": zod.number(),
+  "change": zod.object({
+  "parentId": zod.int(),
+  "sourceKey": zod.string().max(getAllocationsResponseHistoryItemChangeSourceKeyMax),
+  "revision": zod.int().min(getAllocationsResponseHistoryItemChangeRevisionMin),
+  "action": zod.enum(['draft', 'approve']),
+  "actor": zod.string().max(getAllocationsResponseHistoryItemChangeActorMax),
+  "reason": zod.string().max(getAllocationsResponseHistoryItemChangeReasonMax),
+  "parts": zod.array(zod.object({
+  "code": zod.string().max(getAllocationsResponseHistoryItemChangePartsItemCodeMax),
+  "points": zod.int().min(getAllocationsResponseHistoryItemChangePartsItemPointsMin).max(getAllocationsResponseHistoryItemChangePartsItemPointsMax),
+  "grade": zod.enum(['A', 'B', 'C']),
+  "evidence": zod.string().max(getAllocationsResponseHistoryItemChangePartsItemEvidenceMax)
+})).max(getAllocationsResponseHistoryItemChangePartsMax)
+})
+})),
+  "approvers": zod.array(zod.string())
+})
+
+
+export const reviseAllocationPathIdMin = 1;
+
+
+
+export const ReviseAllocationParams = zod.object({
+  "id": zod.coerce.number().int().min(reviseAllocationPathIdMin)
+})
+
+export const reviseAllocationBodySourceKeyMax = 100;
+
+export const reviseAllocationBodyRevisionMin = 0;
+
+export const reviseAllocationBodyActorMax = 100;
+
+export const reviseAllocationBodyReasonMax = 500;
+
+export const reviseAllocationBodyPartsItemCodeMax = 16;
+
+export const reviseAllocationBodyPartsItemPointsMin = 0;
+export const reviseAllocationBodyPartsItemPointsMax = 10000;
+
+export const reviseAllocationBodyPartsItemEvidenceMax = 300;
+
+export const reviseAllocationBodyPartsMax = 30;
+
+
+
+export const ReviseAllocationBody = zod.object({
+  "parentId": zod.int(),
+  "sourceKey": zod.string().max(reviseAllocationBodySourceKeyMax),
+  "revision": zod.int().min(reviseAllocationBodyRevisionMin),
+  "action": zod.enum(['draft', 'approve']),
+  "actor": zod.string().max(reviseAllocationBodyActorMax),
+  "reason": zod.string().max(reviseAllocationBodyReasonMax),
+  "parts": zod.array(zod.object({
+  "code": zod.string().max(reviseAllocationBodyPartsItemCodeMax),
+  "points": zod.int().min(reviseAllocationBodyPartsItemPointsMin).max(reviseAllocationBodyPartsItemPointsMax),
+  "grade": zod.enum(['A', 'B', 'C']),
+  "evidence": zod.string().max(reviseAllocationBodyPartsItemEvidenceMax)
+})).max(reviseAllocationBodyPartsMax)
+})
+
+export const reviseAllocationResponseHistoryItemChangeSourceKeyMax = 100;
+
+export const reviseAllocationResponseHistoryItemChangeRevisionMin = 0;
+
+export const reviseAllocationResponseHistoryItemChangeActorMax = 100;
+
+export const reviseAllocationResponseHistoryItemChangeReasonMax = 500;
+
+export const reviseAllocationResponseHistoryItemChangePartsItemCodeMax = 16;
+
+export const reviseAllocationResponseHistoryItemChangePartsItemPointsMin = 0;
+export const reviseAllocationResponseHistoryItemChangePartsItemPointsMax = 10000;
+
+export const reviseAllocationResponseHistoryItemChangePartsItemEvidenceMax = 300;
+
+export const reviseAllocationResponseHistoryItemChangePartsMax = 30;
+
+
+
+export const ReviseAllocationResponse = zod.object({
+  "sources": zod.array(zod.object({
+  "parentId": zod.int(),
+  "sourceKey": zod.string(),
+  "code": zod.string(),
+  "title": zod.string(),
+  "budget": zod.number(),
+  "sections": zod.array(zod.object({
+  "code": zod.string(),
+  "scope": zod.string(),
+  "points": zod.int()
+}))
+})),
+  "history": zod.array(zod.object({
+  "revision": zod.int(),
+  "at": zod.string(),
+  "budget": zod.number(),
+  "change": zod.object({
+  "parentId": zod.int(),
+  "sourceKey": zod.string().max(reviseAllocationResponseHistoryItemChangeSourceKeyMax),
+  "revision": zod.int().min(reviseAllocationResponseHistoryItemChangeRevisionMin),
+  "action": zod.enum(['draft', 'approve']),
+  "actor": zod.string().max(reviseAllocationResponseHistoryItemChangeActorMax),
+  "reason": zod.string().max(reviseAllocationResponseHistoryItemChangeReasonMax),
+  "parts": zod.array(zod.object({
+  "code": zod.string().max(reviseAllocationResponseHistoryItemChangePartsItemCodeMax),
+  "points": zod.int().min(reviseAllocationResponseHistoryItemChangePartsItemPointsMin).max(reviseAllocationResponseHistoryItemChangePartsItemPointsMax),
+  "grade": zod.enum(['A', 'B', 'C']),
+  "evidence": zod.string().max(reviseAllocationResponseHistoryItemChangePartsItemEvidenceMax)
+})).max(reviseAllocationResponseHistoryItemChangePartsMax)
+})
+})),
+  "approvers": zod.array(zod.string())
+})
+
+
 /**
  * @summary Health check
  */
@@ -1426,6 +1586,97 @@ export const UpdateFirmSettingsResponse = zod.object({
   "hardBidSecondReviewerThreshold": zod.number(),
   "counselContact": zod.string(),
   "scheduledJobsEnabled": zod.boolean()
+})
+
+
+/**
+ * @summary Registered MasterFormat editions, whether each list is loaded, and their divisions
+ */
+export const ListMasterFormatEditionsResponseItem = zod.object({
+  "id": zod.enum(['2018', '2026']),
+  "label": zod.string(),
+  "loaded": zod.boolean(),
+  "sourceNote": zod.string(),
+  "sectionCount": zod.int(),
+  "divisionCount": zod.int(),
+  "divisions": zod.array(zod.object({
+  "number": zod.string(),
+  "title": zod.string()
+}))
+})
+export const ListMasterFormatEditionsResponse = zod.array(ListMasterFormatEditionsResponseItem)
+
+
+/**
+ * @summary Classify one number against an edition (exact, division placeholder, rolled up, unrecognized, malformed)
+ */
+export const lookupMasterFormatCodeQueryEditionDefault = `2018`;
+
+export const LookupMasterFormatCodeQueryParams = zod.object({
+  "code": zod.coerce.string(),
+  "edition": zod.enum(['2018', '2026']).default(lookupMasterFormatCodeQueryEditionDefault)
+})
+
+export const LookupMasterFormatCodeResponse = zod.object({
+  "edition": zod.string(),
+  "input": zod.string(),
+  "code": zod.string().nullable(),
+  "status": zod.enum(['exact', 'division_placeholder', 'rolled_up', 'unrecognized', 'malformed']),
+  "section": zod.union([zod.object({
+  "number": zod.string(),
+  "title": zod.string(),
+  "level": zod.union([zod.literal(1),zod.literal(2),zod.literal(3),zod.literal(4)]),
+  "division": zod.string(),
+  "parent": zod.string().nullable()
+}),zod.null()]),
+  "reportsUnder": zod.union([zod.object({
+  "number": zod.string(),
+  "title": zod.string(),
+  "level": zod.union([zod.literal(1),zod.literal(2),zod.literal(3),zod.literal(4)]),
+  "division": zod.string(),
+  "parent": zod.string().nullable()
+}),zod.null()]),
+  "division": zod.union([zod.object({
+  "number": zod.string(),
+  "title": zod.string()
+}),zod.null()]),
+  "message": zod.string(),
+  "ancestors": zod.array(zod.object({
+  "number": zod.string(),
+  "title": zod.string(),
+  "level": zod.union([zod.literal(1),zod.literal(2),zod.literal(3),zod.literal(4)]),
+  "division": zod.string(),
+  "parent": zod.string().nullable()
+}))
+})
+
+
+/**
+ * @summary Number-prefix or title search within an edition
+ */
+export const searchMasterFormatSectionsQueryEditionDefault = `2018`;
+export const searchMasterFormatSectionsQueryLimitDefault = 10;
+export const searchMasterFormatSectionsQueryLimitMax = 50;
+
+
+
+export const SearchMasterFormatSectionsQueryParams = zod.object({
+  "q": zod.coerce.string(),
+  "division": zod.coerce.string().optional(),
+  "edition": zod.enum(['2018', '2026']).default(searchMasterFormatSectionsQueryEditionDefault),
+  "limit": zod.coerce.number().int().max(searchMasterFormatSectionsQueryLimitMax).default(searchMasterFormatSectionsQueryLimitDefault)
+})
+
+export const SearchMasterFormatSectionsResponse = zod.object({
+  "edition": zod.string(),
+  "query": zod.string(),
+  "results": zod.array(zod.object({
+  "number": zod.string(),
+  "title": zod.string(),
+  "level": zod.union([zod.literal(1),zod.literal(2),zod.literal(3),zod.literal(4)]),
+  "division": zod.string(),
+  "parent": zod.string().nullable()
+}))
 })
 
 

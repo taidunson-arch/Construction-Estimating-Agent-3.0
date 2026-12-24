@@ -36,6 +36,34 @@ tags:
     description: MasterFormat number and title reference (editions, lookup, search)
 
 paths:
+  /pursuits/{id}/allocations:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer, minimum: 1}}
+    get:
+      operationId: getAllocations
+      responses:
+        '200':
+          description: Eligible source lines with default shares and revision history
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AllocationState'}
+        '404': {description: Pursuit not found}
+    post:
+      operationId: reviseAllocation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AllocationInput'}
+      responses:
+        '200':
+          description: Updated allocation state
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AllocationState'}
+        '400': {description: Invalid shares or evidence or actor}
+        '404': {description: Pursuit not found}
+        '409': {description: Stale allocation or source line}
   /healthz:
     get:
       operationId: healthCheck
@@ -904,6 +932,58 @@ paths:
 
 components:
   schemas:
+    AllocationPart:
+      type: object
+      required: [code, points, grade, evidence]
+      properties:
+        code: {type: string, maxLength: 16}
+        points: {type: integer, minimum: 0, maximum: 10000}
+        grade: {type: string, enum: [A, B, C]}
+        evidence: {type: string, maxLength: 300}
+    AllocationInput:
+      type: object
+      required: [parentId, sourceKey, revision, action, actor, reason, parts]
+      properties:
+        parentId: {type: integer}
+        sourceKey: {type: string, maxLength: 100}
+        revision: {type: integer, minimum: 0}
+        action: {type: string, enum: [draft, approve]}
+        actor: {type: string, maxLength: 100}
+        reason: {type: string, maxLength: 500}
+        parts: {type: array, maxItems: 30, items: {$ref: '#/components/schemas/AllocationPart'}}
+    AllocationEvent:
+      type: object
+      required: [revision, at, change, budget]
+      properties:
+        revision: {type: integer}
+        at: {type: string}
+        budget: {type: number}
+        change: {$ref: '#/components/schemas/AllocationInput'}
+    AllocationSource:
+      type: object
+      required: [parentId, sourceKey, code, title, budget, sections]
+      properties:
+        parentId: {type: integer}
+        sourceKey: {type: string}
+        code: {type: string}
+        title: {type: string}
+        budget: {type: number}
+        sections:
+          type: array
+          items:
+            type: object
+            required: [code, scope, points]
+            properties:
+              code: {type: string}
+              scope: {type: string}
+              points: {type: integer}
+    AllocationState:
+      type: object
+      required: [sources, history, approvers]
+      properties:
+        sources: {type: array, items: {$ref: '#/components/schemas/AllocationSource'}}
+        history: {type: array, items: {$ref: '#/components/schemas/AllocationEvent'}}
+        approvers: {type: array, items: {type: string}}
 
     MasterFormatSection:
       type: object

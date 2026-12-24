@@ -1,3 +1,4 @@
+import {allocationState,withApprovals} from "../lib/sectionRevisions";
 import { Router, type IRouter, type Request, type Response } from "express";
 import { eq, desc, and, asc } from "drizzle-orm";
 import {
@@ -1175,7 +1176,7 @@ router.get("/pursuits/:id/export/workbook", async (req: Request, res: Response) 
 
   const buffer = buildEstimateWorkbookBuffer({
     pursuit,
-    estimate,
+    estimate: parsedCoding.coding.standard === "masterformat" ? withApprovals(estimate,await allocationState(pursuit,rows)) : estimate,
     auditFindings: latestAudit?.findings ?? [],
     gates,
     coding,
@@ -1236,7 +1237,7 @@ router.get("/pursuits/:id/export/proposal", async (req: Request, res: Response) 
   }
   const md = buildBasisOfEstimateMarkdown({
     pursuit,
-    estimate,
+    estimate: parsedCoding.coding.standard === "masterformat" ? withApprovals(estimate,await allocationState(pursuit,rows)) : estimate,
     auditFindings: latestAudit?.findings ?? [],
     coding: parsedCoding.coding,
   });

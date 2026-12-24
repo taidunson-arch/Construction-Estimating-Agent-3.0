@@ -59,8 +59,14 @@ export interface CodeClassification {
   message: string;
 }
 
+export interface SectionApproval {
+  revision: number;
+  actor: string;
+  parts: { code: string; points: number; grade: string; evidence: string }[];
+}
 export interface RollupLineInput {
-  allocation?: { parentId: number | string; parentCode: string; parentCost: number; sharePct: number };
+  sectionApproval?: SectionApproval;
+  allocation?: { parentId: number | string; parentCode: string; parentCost: number; sharePct: number; evidence?: string; approval?: string };
   id: number | string;
   csiCode: string;
   csiDivision?: string;

@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { desc } from "drizzle-orm";
+import { desc, sql } from "drizzle-orm";
 import { db, auditLogTable } from "@workspace/db";
 
 const GENESIS_HASH = "0000000000000000000000000000000000000000000000000000000000000000";
@@ -23,14 +23,22 @@ function computeHash(payload: {
   return crypto.createHash("sha256").update(raw).digest("hex");
 }
 
-export async function appendAuditEntry(params: {
+type AuditEntry = {
   pursuitId?: number | null;
   actor: string;
   action: string;
   entityType: string;
   detail: string;
-}) {
-  const [latest] = await db
+};
+export type AuditTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+export async function appendAuditEntry(params: AuditEntry, tx?: AuditTransaction) {
+  if (!tx) return db.transaction(t => insertEntry(params,t));
+  return insertEntry(params,tx);
+}
+async function insertEntry(params:AuditEntry, tx:AuditTransaction) {
+  // Serialize chain tail reads across all app instances until commit.
+  await tx.execute(sql`select pg_advisory_xact_lock(593417)`);
+  const [latest] = await tx
     .select()
     .from(auditLogTable)
     .orderBy(desc(auditLogTable.id))
@@ -47,7 +55,7 @@ export async function appendAuditEntry(params: {
     prevHash,
   });
 
-  const [inserted] = await db
+  const [inserted] = await tx
     .insert(auditLogTable)
     .values({
       pursuitId,

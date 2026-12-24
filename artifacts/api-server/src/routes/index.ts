@@ -1,4 +1,5 @@
 import { Router, type IRouter } from "express";
+import allocationsRouter from "./allocations";
 import healthRouter from "./health";
 import pursuitsRouter from "./pursuits";
 import governanceRouter from "./governance";
@@ -8,6 +9,7 @@ import masterformatRouter from "./masterformat";
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(allocationsRouter);
 router.use(pursuitsRouter);
 router.use(governanceRouter);
 router.use(readinessRouter);

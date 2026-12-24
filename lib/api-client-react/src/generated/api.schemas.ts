@@ -5,6 +5,150 @@
  * Construction Estimating Agent API specification
  * OpenAPI spec version: 0.1.0
  */
+export type AllocationPartGrade = typeof AllocationPartGrade[keyof typeof AllocationPartGrade];
+
+
+export const AllocationPartGrade = {
+  A: 'A',
+  B: 'B',
+  C: 'C',
+} as const;
+
+export interface AllocationPart {
+  /** @maxLength 16 */
+  code: string;
+  /**
+     * @minimum 0
+     * @maximum 10000
+     */
+  points: number;
+  grade: AllocationPartGrade;
+  /** @maxLength 300 */
+  evidence: string;
+}
+
+export type AllocationInputAction = typeof AllocationInputAction[keyof typeof AllocationInputAction];
+
+
+export const AllocationInputAction = {
+  draft: 'draft',
+  approve: 'approve',
+} as const;
+
+export interface AllocationInput {
+  parentId: number;
+  /** @maxLength 100 */
+  sourceKey: string;
+  /** @minimum 0 */
+  revision: number;
+  action: AllocationInputAction;
+  /** @maxLength 100 */
+  actor: string;
+  /** @maxLength 500 */
+  reason: string;
+  /** @maxItems 30 */
+  parts: AllocationPart[];
+}
+
+export interface AllocationEvent {
+  revision: number;
+  at: string;
+  budget: number;
+  change: AllocationInput;
+}
+
+export type AllocationSourceSectionsItem = {
+  code: string;
+  scope: string;
+  points: number;
+};
+
+export interface AllocationSource {
+  parentId: number;
+  sourceKey: string;
+  code: string;
+  title: string;
+  budget: number;
+  sections: AllocationSourceSectionsItem[];
+}
+
+export interface AllocationState {
+  sources: AllocationSource[];
+  history: AllocationEvent[];
+  approvers: string[];
+}
+
+export type MasterFormatSectionLevel = typeof MasterFormatSectionLevel[keyof typeof MasterFormatSectionLevel];
+
+
+export const MasterFormatSectionLevel = {
+  NUMBER_1: 1,
+  NUMBER_2: 2,
+  NUMBER_3: 3,
+  NUMBER_4: 4,
+} as const;
+
+export interface MasterFormatSection {
+  number: string;
+  title: string;
+  level: MasterFormatSectionLevel;
+  division: string;
+  /** @nullable */
+  parent: string | null;
+}
+
+export type MasterFormatEditionId = typeof MasterFormatEditionId[keyof typeof MasterFormatEditionId];
+
+
+export const MasterFormatEditionId = {
+  NUMBER_2018: '2018',
+  NUMBER_2026: '2026',
+} as const;
+
+export type MasterFormatEditionDivisionsItem = {
+  number: string;
+  title: string;
+};
+
+export interface MasterFormatEdition {
+  id: MasterFormatEditionId;
+  label: string;
+  loaded: boolean;
+  sourceNote: string;
+  sectionCount: number;
+  divisionCount: number;
+  divisions: MasterFormatEditionDivisionsItem[];
+}
+
+export type MasterFormatClassificationStatus = typeof MasterFormatClassificationStatus[keyof typeof MasterFormatClassificationStatus];
+
+
+export const MasterFormatClassificationStatus = {
+  exact: 'exact',
+  division_placeholder: 'division_placeholder',
+  rolled_up: 'rolled_up',
+  unrecognized: 'unrecognized',
+  malformed: 'malformed',
+} as const;
+
+export type MasterFormatClassificationDivision = {
+  number: string;
+  title: string;
+} | null;
+
+export interface MasterFormatClassification {
+  edition: string;
+  input: string;
+  /** @nullable */
+  code: string | null;
+  status: MasterFormatClassificationStatus;
+  section: MasterFormatSection | null;
+  reportsUnder: MasterFormatSection | null;
+  division: MasterFormatClassificationDivision;
+  message: string;
+  ancestors: MasterFormatSection[];
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -1021,5 +1165,40 @@ export type ListMemoryPagesParams = {
 export type ListAuditLogParams = {
   pursuitId?: number;
   limit?: number;
+};
+
+export type LookupMasterFormatCodeParams = {
+  code: string;
+  edition?: LookupMasterFormatCodeEdition;
+};
+
+export type LookupMasterFormatCodeEdition = typeof LookupMasterFormatCodeEdition[keyof typeof LookupMasterFormatCodeEdition];
+
+
+export const LookupMasterFormatCodeEdition = {
+  NUMBER_2018: '2018',
+  NUMBER_2026: '2026',
+} as const;
+
+export type SearchMasterFormatSectionsParams = {
+  q: string;
+  division?: string;
+  edition?: SearchMasterFormatSectionsEdition;
+  /** @maximum 50 */
+  limit?: number;
+};
+
+export type SearchMasterFormatSectionsEdition = typeof SearchMasterFormatSectionsEdition[keyof typeof SearchMasterFormatSectionsEdition];
+
+
+export const SearchMasterFormatSectionsEdition = {
+  NUMBER_2018: '2018',
+  NUMBER_2026: '2026',
+} as const;
+
+export type SearchMasterFormatSections200 = {
+  edition: string;
+  query: string;
+  results: MasterFormatSection[];
 };
 

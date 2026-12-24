@@ -28,6 +28,8 @@ import type {
   AcceptanceCriteriaUpdate,
   AgentChatInput,
   AgentMessage,
+  AllocationInput,
+  AllocationState,
   ApiErrorResponse,
   AuditLogResponse,
   AuditOverrideInput,
@@ -47,6 +49,9 @@ import type {
   ListAuditLogParams,
   ListMemoryPagesParams,
   ListPursuitsParams,
+  LookupMasterFormatCodeParams,
+  MasterFormatClassification,
+  MasterFormatEdition,
   MemoryPage,
   MemoryPageInput,
   MemoryPageUpdate,
@@ -61,6 +66,8 @@ import type {
   RegulatoryEvalInput,
   RegulatoryRule,
   ReviewGate,
+  SearchMasterFormatSections200,
+  SearchMasterFormatSectionsParams,
   ShadowRun,
   ShadowRunInput,
   SkillFile,
@@ -114,6 +121,169 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetAllocationsUrl = (id: number,) => {
+
+
+
+
+  return `/api/pursuits/${id}/allocations`
+}
+
+export const getAllocations = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<AllocationState> => {
+
+  return customFetch<AllocationState>(getGetAllocationsUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAllocationsQueryKey = (id: number,) => {
+    return [
+    `/api/pursuits/${id}/allocations`
+    ] as const;
+    }
+
+
+export const getGetAllocationsQueryOptions = <TData = Awaited<ReturnType<typeof getAllocations>>, TError = ErrorType<void>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllocations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAllocationsQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAllocations>>> = ({ signal }) => getAllocations(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAllocations>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAllocationsQueryResult = NonNullable<Awaited<ReturnType<typeof getAllocations>>>
+export type GetAllocationsQueryError = ErrorType<void>
+
+
+export function useGetAllocations<TData = Awaited<ReturnType<typeof getAllocations>>, TError = ErrorType<void>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllocations>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAllocations>>,
+          TError,
+          Awaited<ReturnType<typeof getAllocations>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAllocations<TData = Awaited<ReturnType<typeof getAllocations>>, TError = ErrorType<void>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllocations>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAllocations>>,
+          TError,
+          Awaited<ReturnType<typeof getAllocations>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAllocations<TData = Awaited<ReturnType<typeof getAllocations>>, TError = ErrorType<void>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllocations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAllocations<TData = Awaited<ReturnType<typeof getAllocations>>, TError = ErrorType<void>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAllocations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAllocationsQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReviseAllocationUrl = (id: number,) => {
+
+
+
+
+  return `/api/pursuits/${id}/allocations`
+}
+
+export const reviseAllocation = async (id: number,
+    allocationInput: AllocationInput, options?: Parameters<typeof customFetch>[1]): Promise<AllocationState> => {
+
+  return customFetch<AllocationState>(getReviseAllocationUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(allocationInput)
+  }
+);}
+
+
+
+
+
+export const getReviseAllocationMutationKey = () => ['reviseAllocation'] as const;
+
+export const getReviseAllocationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviseAllocation>>, TError,ReviseAllocationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviseAllocation>>, TError,ReviseAllocationMutationVariables, TContext> => {
+
+const mutationKey = getReviseAllocationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviseAllocation>>, ReviseAllocationMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  reviseAllocation(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviseAllocationMutationResult = NonNullable<Awaited<ReturnType<typeof reviseAllocation>>>
+    export type ReviseAllocationMutationBody = BodyType<AllocationInput>
+    export type ReviseAllocationMutationError = ErrorType<void>
+    export type ReviseAllocationMutationVariables = {id: number;data: BodyType<AllocationInput>}
+
+    export const useReviseAllocation = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviseAllocation>>, TError,ReviseAllocationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reviseAllocation>>,
+        TError,
+        ReviseAllocationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviseAllocationMutationOptions(options), queryClient);
+    }
 
 export const getHealthCheckUrl = () => {
 
@@ -3528,3 +3698,313 @@ export const useUpdateFirmSettings = <TError = ErrorType<unknown>,
       return useMutation(getUpdateFirmSettingsMutationOptions(options), queryClient);
     }
 
+export const getListMasterFormatEditionsUrl = () => {
+
+
+
+
+  return `/api/masterformat/editions`
+}
+
+/**
+ * @summary Registered MasterFormat editions, whether each list is loaded, and their divisions
+ */
+export const listMasterFormatEditions = async ( options?: Parameters<typeof customFetch>[1]): Promise<MasterFormatEdition[]> => {
+
+  return customFetch<MasterFormatEdition[]>(getListMasterFormatEditionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMasterFormatEditionsQueryKey = () => {
+    return [
+    `/api/masterformat/editions`
+    ] as const;
+    }
+
+
+export const getListMasterFormatEditionsQueryOptions = <TData = Awaited<ReturnType<typeof listMasterFormatEditions>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMasterFormatEditions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMasterFormatEditionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMasterFormatEditions>>> = ({ signal }) => listMasterFormatEditions({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMasterFormatEditions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListMasterFormatEditionsQueryResult = NonNullable<Awaited<ReturnType<typeof listMasterFormatEditions>>>
+export type ListMasterFormatEditionsQueryError = ErrorType<unknown>
+
+
+/** @summary Registered MasterFormat editions, whether each list is loaded, and their divisions */
+export function useListMasterFormatEditions<TData = Awaited<ReturnType<typeof listMasterFormatEditions>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMasterFormatEditions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMasterFormatEditions>>,
+          TError,
+          Awaited<ReturnType<typeof listMasterFormatEditions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Registered MasterFormat editions, whether each list is loaded, and their divisions */
+export function useListMasterFormatEditions<TData = Awaited<ReturnType<typeof listMasterFormatEditions>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMasterFormatEditions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMasterFormatEditions>>,
+          TError,
+          Awaited<ReturnType<typeof listMasterFormatEditions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Registered MasterFormat editions, whether each list is loaded, and their divisions */
+export function useListMasterFormatEditions<TData = Awaited<ReturnType<typeof listMasterFormatEditions>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMasterFormatEditions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Registered MasterFormat editions, whether each list is loaded, and their divisions */
+export function useListMasterFormatEditions<TData = Awaited<ReturnType<typeof listMasterFormatEditions>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMasterFormatEditions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListMasterFormatEditionsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getLookupMasterFormatCodeUrl = (params: LookupMasterFormatCodeParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/masterformat/lookup?${stringifiedParams}` : `/api/masterformat/lookup`
+}
+
+/**
+ * @summary Classify one number against an edition (exact, division placeholder, rolled up, unrecognized, malformed)
+ */
+export const lookupMasterFormatCode = async (params: LookupMasterFormatCodeParams, options?: Parameters<typeof customFetch>[1]): Promise<MasterFormatClassification> => {
+
+  return customFetch<MasterFormatClassification>(getLookupMasterFormatCodeUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getLookupMasterFormatCodeQueryKey = (params?: LookupMasterFormatCodeParams,) => {
+    return [
+    `/api/masterformat/lookup`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getLookupMasterFormatCodeQueryOptions = <TData = Awaited<ReturnType<typeof lookupMasterFormatCode>>, TError = ErrorType<void>>(params: LookupMasterFormatCodeParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lookupMasterFormatCode>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getLookupMasterFormatCodeQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof lookupMasterFormatCode>>> = ({ signal }) => lookupMasterFormatCode(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof lookupMasterFormatCode>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type LookupMasterFormatCodeQueryResult = NonNullable<Awaited<ReturnType<typeof lookupMasterFormatCode>>>
+export type LookupMasterFormatCodeQueryError = ErrorType<void>
+
+
+/** @summary Classify one number against an edition (exact, division placeholder, rolled up, unrecognized, malformed) */
+export function useLookupMasterFormatCode<TData = Awaited<ReturnType<typeof lookupMasterFormatCode>>, TError = ErrorType<void>>(
+ params: LookupMasterFormatCodeParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof lookupMasterFormatCode>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof lookupMasterFormatCode>>,
+          TError,
+          Awaited<ReturnType<typeof lookupMasterFormatCode>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Classify one number against an edition (exact, division placeholder, rolled up, unrecognized, malformed) */
+export function useLookupMasterFormatCode<TData = Awaited<ReturnType<typeof lookupMasterFormatCode>>, TError = ErrorType<void>>(
+ params: LookupMasterFormatCodeParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lookupMasterFormatCode>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof lookupMasterFormatCode>>,
+          TError,
+          Awaited<ReturnType<typeof lookupMasterFormatCode>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Classify one number against an edition (exact, division placeholder, rolled up, unrecognized, malformed) */
+export function useLookupMasterFormatCode<TData = Awaited<ReturnType<typeof lookupMasterFormatCode>>, TError = ErrorType<void>>(
+ params: LookupMasterFormatCodeParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lookupMasterFormatCode>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Classify one number against an edition (exact, division placeholder, rolled up, unrecognized, malformed) */
+export function useLookupMasterFormatCode<TData = Awaited<ReturnType<typeof lookupMasterFormatCode>>, TError = ErrorType<void>>(
+ params: LookupMasterFormatCodeParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof lookupMasterFormatCode>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getLookupMasterFormatCodeQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSearchMasterFormatSectionsUrl = (params: SearchMasterFormatSectionsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/masterformat/sections?${stringifiedParams}` : `/api/masterformat/sections`
+}
+
+/**
+ * @summary Number-prefix or title search within an edition
+ */
+export const searchMasterFormatSections = async (params: SearchMasterFormatSectionsParams, options?: Parameters<typeof customFetch>[1]): Promise<SearchMasterFormatSections200> => {
+
+  return customFetch<SearchMasterFormatSections200>(getSearchMasterFormatSectionsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSearchMasterFormatSectionsQueryKey = (params?: SearchMasterFormatSectionsParams,) => {
+    return [
+    `/api/masterformat/sections`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSearchMasterFormatSectionsQueryOptions = <TData = Awaited<ReturnType<typeof searchMasterFormatSections>>, TError = ErrorType<unknown>>(params: SearchMasterFormatSectionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchMasterFormatSections>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSearchMasterFormatSectionsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchMasterFormatSections>>> = ({ signal }) => searchMasterFormatSections(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchMasterFormatSections>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SearchMasterFormatSectionsQueryResult = NonNullable<Awaited<ReturnType<typeof searchMasterFormatSections>>>
+export type SearchMasterFormatSectionsQueryError = ErrorType<unknown>
+
+
+/** @summary Number-prefix or title search within an edition */
+export function useSearchMasterFormatSections<TData = Awaited<ReturnType<typeof searchMasterFormatSections>>, TError = ErrorType<unknown>>(
+ params: SearchMasterFormatSectionsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchMasterFormatSections>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchMasterFormatSections>>,
+          TError,
+          Awaited<ReturnType<typeof searchMasterFormatSections>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Number-prefix or title search within an edition */
+export function useSearchMasterFormatSections<TData = Awaited<ReturnType<typeof searchMasterFormatSections>>, TError = ErrorType<unknown>>(
+ params: SearchMasterFormatSectionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchMasterFormatSections>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchMasterFormatSections>>,
+          TError,
+          Awaited<ReturnType<typeof searchMasterFormatSections>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Number-prefix or title search within an edition */
+export function useSearchMasterFormatSections<TData = Awaited<ReturnType<typeof searchMasterFormatSections>>, TError = ErrorType<unknown>>(
+ params: SearchMasterFormatSectionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchMasterFormatSections>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Number-prefix or title search within an edition */
+export function useSearchMasterFormatSections<TData = Awaited<ReturnType<typeof searchMasterFormatSections>>, TError = ErrorType<unknown>>(
+ params: SearchMasterFormatSectionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchMasterFormatSections>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSearchMasterFormatSectionsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}

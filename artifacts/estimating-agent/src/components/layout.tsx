@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutGrid, BookOpenText, Brain, Scale, ShieldCheck, Settings2, Rocket, Menu, X, BookOpen } from "lucide-react";
+import { BookMarked, LayoutGrid, BookOpenText, Brain, Scale, ShieldCheck, Settings2, Rocket, Menu, X, BookOpen } from "lucide-react";
 import { useHealthCheck, getHealthCheckQueryKey } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
 
@@ -8,6 +8,7 @@ const NAV = [
   { href: "/", label: "Overview", code: "A-01", icon: LayoutGrid },
   { href: "/skills", label: "Skills", code: "S-02", icon: BookOpenText },
   { href: "/memory", label: "Project Memory", code: "M-03", icon: Brain },
+  { href: "/cost-library", label: "Cost Library", code: "C-09", icon: BookMarked },
   { href: "/regulatory", label: "Regulatory", code: "R-04", icon: Scale },
   { href: "/audit", label: "Audit & Back-Test", code: "V-05", icon: ShieldCheck },
   { href: "/settings", label: "Firm Settings", code: "F-06", icon: Settings2 },

@@ -36,6 +36,30 @@ tags:
     description: MasterFormat number and title reference (editions, lookup, search)
 
 paths:
+  /cost-library:
+    get:
+      operationId: listCostRates
+      responses:
+        '200':
+          description: Company revisions and dated reference rates
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/CostRate'}}
+    post:
+      operationId: saveCostRate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CostRateInput'}
+      responses:
+        '200':
+          description: Saved revision
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CostRate'}
+        '400': {description: Invalid rate}
+        '409': {description: Rate changed}
   /pursuits/{id}/allocations:
     parameters:
       - {name: id, in: path, required: true, schema: {type: integer, minimum: 1}}
@@ -932,11 +956,47 @@ paths:
 
 components:
   schemas:
+    CostRateInput:
+      type: object
+      required: [key, revision, actor, archived, item]
+      properties:
+        key: {type: string, maxLength: 80}
+        revision: {type: integer, minimum: 0}
+        actor: {type: string, maxLength: 100}
+        archived: {type: boolean}
+        item: {$ref: '#/components/schemas/RateItem'}
+    CostRate:
+      type: object
+      required: [key, revision, actor, archived, item, recorded]
+      properties:
+        key: {type: string}
+        revision: {type: integer}
+        actor: {type: string}
+        archived: {type: boolean}
+        recorded: {type: string}
+        item: {$ref: '#/components/schemas/RateItem'}
+    RateItem:
+      type: object
+      required: [market, kind, name, section, unit, amount, source, effective, expires, vendor, origin, notes]
+      properties:
+        market: {type: string, maxLength: 80}
+        kind: {type: string, enum: [material, productivity, labor, reference, equipment, quote, award, location, escalation]}
+        name: {type: string, maxLength: 120}
+        section: {type: string, maxLength: 16}
+        unit: {type: string, maxLength: 16}
+        amount: {type: number, minimum: -99, maximum: 100000000}
+        source: {type: string, maxLength: 500}
+        effective: {type: string, maxLength: 10}
+        expires: {type: string, maxLength: 10}
+        vendor: {type: string, maxLength: 100}
+        origin: {type: string, maxLength: 80}
+        notes: {type: string, maxLength: 800}
     SectionPricing:
       type: object
       required: [method, quantity, unit, material, hours, labor, equipmentHours, equipmentRate, quote, vendor, expiry, escalation]
       properties:
         method: {type: string, enum: [build, quote]}
+        rateSources: {type: array, maxItems: 8, items: {type: string, maxLength: 1000}}
         quantity: {type: string, maxLength: 16}
         unit: {type: string, maxLength: 16}
         material: {type: string, maxLength: 16}

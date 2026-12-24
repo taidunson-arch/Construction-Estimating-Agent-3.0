@@ -9,6 +9,11 @@ import type { SectionPricingMethod } from './sectionPricingMethod';
 
 export interface SectionPricing {
   method: SectionPricingMethod;
+  /**
+     * @maxItems 8
+     * @items.maxLength 1000
+     */
+  rateSources?: string[];
   /** @maxLength 16 */
   quantity: string;
   /** @maxLength 16 */

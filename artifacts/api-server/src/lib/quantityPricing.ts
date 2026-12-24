@@ -44,7 +44,7 @@ export function sectionInputs(
       isAiUnconfirmed: !price,
       laborRateOpenShop: null,
       laborRatePrevailing: null,
-      sourceRef: `Section pricing · ${basis} · ${part.evidence.trim() || "Provisional"} · ${change.actor} · source #${source.parentId}`,
+      sourceRef: `Section pricing · ${basis} · ${part.evidence.trim() || "Provisional"} · ${part.pricing?.rateSources?.join("; ") ?? "Manual"} · ${change.actor} · source #${source.parentId}`,
     };
   });
 }

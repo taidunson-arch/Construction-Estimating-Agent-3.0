@@ -5,6 +5,70 @@
  * Construction Estimating Agent API specification
  * OpenAPI spec version: 0.1.0
  */
+export type RateItemKind = typeof RateItemKind[keyof typeof RateItemKind];
+
+
+export const RateItemKind = {
+  material: 'material',
+  productivity: 'productivity',
+  labor: 'labor',
+  reference: 'reference',
+  equipment: 'equipment',
+  quote: 'quote',
+  award: 'award',
+  location: 'location',
+  escalation: 'escalation',
+} as const;
+
+export interface RateItem {
+  /** @maxLength 80 */
+  market: string;
+  kind: RateItemKind;
+  /** @maxLength 120 */
+  name: string;
+  /** @maxLength 16 */
+  section: string;
+  /** @maxLength 16 */
+  unit: string;
+  /**
+     * @minimum -99
+     * @maximum 100000000
+     */
+  amount: number;
+  /** @maxLength 500 */
+  source: string;
+  /** @maxLength 10 */
+  effective: string;
+  /** @maxLength 10 */
+  expires: string;
+  /** @maxLength 100 */
+  vendor: string;
+  /** @maxLength 80 */
+  origin: string;
+  /** @maxLength 800 */
+  notes: string;
+}
+
+export interface CostRateInput {
+  /** @maxLength 80 */
+  key: string;
+  /** @minimum 0 */
+  revision: number;
+  /** @maxLength 100 */
+  actor: string;
+  archived: boolean;
+  item: RateItem;
+}
+
+export interface CostRate {
+  key: string;
+  revision: number;
+  actor: string;
+  archived: boolean;
+  recorded: string;
+  item: RateItem;
+}
+
 export type SectionPricingMethod = typeof SectionPricingMethod[keyof typeof SectionPricingMethod];
 
 
@@ -15,6 +79,11 @@ export const SectionPricingMethod = {
 
 export interface SectionPricing {
   method: SectionPricingMethod;
+  /**
+     * @maxItems 8
+     * @items.maxLength 1000
+     */
+  rateSources?: string[];
   /** @maxLength 16 */
   quantity: string;
   /** @maxLength 16 */

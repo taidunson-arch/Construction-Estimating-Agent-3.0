@@ -36,6 +36,8 @@ import type {
   AuditReport,
   BacktestSuiteSummary,
   CommercialInputsUpdate,
+  CostRate,
+  CostRateInput,
   DashboardSummary,
   EstimateItemInput,
   EstimateItemUpdate,
@@ -121,6 +123,168 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getListCostRatesUrl = () => {
+
+
+
+
+  return `/api/cost-library`
+}
+
+export const listCostRates = async ( options?: Parameters<typeof customFetch>[1]): Promise<CostRate[]> => {
+
+  return customFetch<CostRate[]>(getListCostRatesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListCostRatesQueryKey = () => {
+    return [
+    `/api/cost-library`
+    ] as const;
+    }
+
+
+export const getListCostRatesQueryOptions = <TData = Awaited<ReturnType<typeof listCostRates>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCostRates>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCostRatesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCostRates>>> = ({ signal }) => listCostRates({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCostRates>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListCostRatesQueryResult = NonNullable<Awaited<ReturnType<typeof listCostRates>>>
+export type ListCostRatesQueryError = ErrorType<unknown>
+
+
+export function useListCostRates<TData = Awaited<ReturnType<typeof listCostRates>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCostRates>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCostRates>>,
+          TError,
+          Awaited<ReturnType<typeof listCostRates>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListCostRates<TData = Awaited<ReturnType<typeof listCostRates>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCostRates>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCostRates>>,
+          TError,
+          Awaited<ReturnType<typeof listCostRates>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListCostRates<TData = Awaited<ReturnType<typeof listCostRates>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCostRates>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListCostRates<TData = Awaited<ReturnType<typeof listCostRates>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCostRates>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListCostRatesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveCostRateUrl = () => {
+
+
+
+
+  return `/api/cost-library`
+}
+
+export const saveCostRate = async (costRateInput: CostRateInput, options?: Parameters<typeof customFetch>[1]): Promise<CostRate> => {
+
+  return customFetch<CostRate>(getSaveCostRateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(costRateInput)
+  }
+);}
+
+
+
+
+
+export const getSaveCostRateMutationKey = () => ['saveCostRate'] as const;
+
+export const getSaveCostRateMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveCostRate>>, TError,SaveCostRateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveCostRate>>, TError,SaveCostRateMutationVariables, TContext> => {
+
+const mutationKey = getSaveCostRateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveCostRate>>, SaveCostRateMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveCostRate(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveCostRateMutationResult = NonNullable<Awaited<ReturnType<typeof saveCostRate>>>
+    export type SaveCostRateMutationBody = BodyType<CostRateInput>
+    export type SaveCostRateMutationError = ErrorType<void>
+    export type SaveCostRateMutationVariables = {data: BodyType<CostRateInput>}
+
+    export const useSaveCostRate = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveCostRate>>, TError,SaveCostRateMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof saveCostRate>>,
+        TError,
+        SaveCostRateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveCostRateMutationOptions(options), queryClient);
+    }
 
 export const getGetAllocationsUrl = (id: number,) => {
 

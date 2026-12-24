@@ -1,3 +1,4 @@
+import { RatePicker } from "./rate-picker";
 import { type SectionPricing } from "@workspace/api-client-react";
 import { priceSection } from "@workspace/masterformat/pricing";
 import { Input } from "@/components/ui/input";
@@ -27,17 +28,21 @@ export function PricingFields({
   update,
   baseline,
   converted,
+  market,
+  bidDate,
 }: {
   code: string;
   pricing?: SectionPricing;
   update: (p?: SectionPricing) => void;
   baseline: number;
   converted: boolean;
+  market: string;
+  bidDate?: string | null;
 }) {
   const p = pricing ?? blank;
   const result = priceSection(p);
   const field = (
-    key: Exclude<keyof SectionPricing, "method">,
+    key: Exclude<keyof SectionPricing, "method" | "rateSources">,
     label: string,
     type = "decimal",
   ) => (
@@ -51,7 +56,26 @@ export function PricingFields({
         inputMode={type === "decimal" ? "decimal" : undefined}
         maxLength={key === "vendor" ? 100 : 16}
         placeholder={key === "unit" ? "EA, LF, SF, LS…" : undefined}
-        onChange={(e) => update({ ...p, [key]: e.target.value })}
+        onChange={(e) => {
+          const changed: Record<string, string[]> = {
+            material: ["material"],
+            hours: ["productivity"],
+            labor: ["labor"],
+            equipmentRate: ["equipment"],
+            vendor: ["quote"],
+            expiry: ["quote"],
+            quote: ["quote"],
+            escalation: ["escalation"],
+            unit: ["quote", "material", "productivity"],
+          };
+          update({
+            ...p,
+            [key]: e.target.value,
+            rateSources: p.rateSources?.filter(
+              (s) => !changed[key]?.includes(s.split(":")[0]),
+            ),
+          });
+        }}
       />
     </label>
   );
@@ -95,6 +119,25 @@ export function PricingFields({
       </div>
       {pricing && (
         <>
+          <RatePicker
+            market={market}
+            bidDate={bidDate}
+            code={code}
+            pricing={p}
+            update={update}
+          />
+          {!!p.rateSources?.length && (
+            <details className="mt-2 text-xs">
+              <summary className="cursor-pointer">
+                Library references ({p.rateSources.length})
+              </summary>
+              {p.rateSources.map((s) => (
+                <p key={s} className="mt-2 break-words">
+                  {s}
+                </p>
+              ))}
+            </details>
+          )}
           <div className="my-3 grid grid-cols-2 gap-3 md:grid-cols-3">
             {field("quantity", "Measured quantity")}
             {field("unit", "Unit", "text")}

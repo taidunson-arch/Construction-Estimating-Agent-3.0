@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useGetAllocations,
+  useGetPursuit,
   getGetAllocationsQueryKey,
   useReviseAllocation,
   type AllocationEvent,
@@ -182,6 +183,13 @@ function Editor({
   const qc = useQueryClient(),
     save = useReviseAllocation(),
     { toast } = useToast();
+  const pursuit = useGetPursuit(id).data;
+  const market = pursuit
+    ? `${pursuit.jurisdiction
+        .replace(/^City of /i, "")
+        .split(",")[0]
+        .trim()}, ${pursuit.locationState}`
+    : "";
   const events = data.history.filter(
     (e) => e.change.parentId === source.parentId,
   );
@@ -426,6 +434,8 @@ function Editor({
                       </div>
                     </div>
                     <PricingFields
+                      market={market}
+                      bidDate={pursuit?.bidDate}
                       code={r.code}
                       pricing={r.pricing}
                       converted={!!source.applied}

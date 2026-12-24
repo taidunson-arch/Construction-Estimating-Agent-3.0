@@ -93,7 +93,10 @@ test(
           points: s.points,
           evidence: i < 2 ? "Test reference" : "",
           grade: i === 0 ? "B" : i === 1 ? "A" : "C",
-          pricing: [build, quote][i],
+          pricing: [
+            { ...build, rateSources: ["material: Sample revision #123"] },
+            quote,
+          ][i],
         }));
         const draft = ReviseAllocationBody.parse({
           actor: "Test",
@@ -176,10 +179,15 @@ test(
         };
         const boe = buildBasisOfEstimateMarkdown(args);
         assert.match(boe, /Test vendor/);
+        assert.match(boe, /Sample revision #123/);
         assert.match(boe, /165,624.00/);
         const wb = XLSX.read(buildEstimateWorkbookBuffer(args), {
           type: "buffer",
         });
+        assert.match(
+          XLSX.utils.sheet_to_csv(wb.Sheets["Section Pricing"]!),
+          /Sample revision #123/,
+        );
         assert.equal(
           XLSX.utils.sheet_to_json(wb.Sheets["Section Pricing"]!).length,
           4,

@@ -7,15 +7,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 export function PageHeader({ sheet, title, subtitle, actions }: { sheet: string; title: ReactNode; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
     <div className="flex flex-col gap-4 pb-1 md:flex-row md:items-end md:justify-between reveal">
-      <div>
-        <div className="label-caps mb-2 flex items-center gap-2">
-          <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" />
-          {sheet}
-        </div>
-        <h1 className="font-display text-3xl tracking-tight text-primary md:text-[2.25rem] leading-[1.05]">
+      <div className="max-w-[64ch]">
+        <h1 className="font-display text-[2rem] leading-[1.05] tracking-tight text-primary md:text-[2.5rem]">
           {title}
+          <span className="ml-3 align-middle font-sans text-[13px] font-normal tracking-normal text-muted-foreground">Sheet {sheet}</span>
         </h1>
-        {subtitle && <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{subtitle}</p>}
+        {subtitle && <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -28,7 +25,7 @@ export function Panel({ title, code, actions, children, className, bodyClass }: 
       {(title || actions) && (
         <header className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4 pb-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            {code && <span className="hidden font-mono text-[9.5px] text-muted-foreground/70 sm:inline">{code}</span>}
+            {code && <span className="hidden text-[11px] text-muted-foreground/70 sm:inline">{code}</span>}
             <h2 className="order-first font-display text-[17px] text-primary">{title}</h2>
           </div>
           {actions && <div className="flex max-w-full flex-wrap items-center gap-1.5">{actions}</div>}
@@ -42,10 +39,10 @@ export function Panel({ title, code, actions, children, className, bodyClass }: 
 export function Kpi({ label, value, hint, tone = "default", testId }: { label: string; value: ReactNode; hint?: ReactNode; tone?: "default" | "warn" | "good" | "bad"; testId?: string }) {
   const toneClass = { default: "text-primary", warn: "text-accent", good: "text-grade-a", bad: "text-destructive" }[tone];
   return (
-    <div className="group rounded-2xl border border-card-border bg-card px-5 py-4 shadow-sm transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-md reveal" data-testid={testId}>
-      <div className="label-caps">{label}</div>
-      <div className={cn("mt-1.5 font-display text-[1.75rem] leading-tight tabular-nums", toneClass)}>{value}</div>
-      {hint && <div className="mt-1 text-[11px] text-muted-foreground">{hint}</div>}
+    <div className="rounded-xl border border-card-border bg-card px-4 py-3.5 reveal" data-testid={testId}>
+      <div className={cn("font-display text-[1.7rem] leading-none tabular-nums", toneClass)}>{value}</div>
+      <div className="mt-2 text-[12.5px] leading-snug text-foreground/85">{label}</div>
+      {hint && <div className="mt-0.5 text-[11.5px] text-muted-foreground">{hint}</div>}
     </div>
   );
 }

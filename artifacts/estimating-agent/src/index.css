@@ -240,11 +240,13 @@
 
   .font-display { font-family: var(--app-font-serif); font-weight: 500 !important; letter-spacing: -0.01em; }
   .font-serif-i { font-family: var(--app-font-serif); font-style: italic; font-weight: 400; }
+  /* Field and column labels: sentence case in the body face. The class name is historical. */
   .label-caps {
-    font-family: var(--app-font-mono);
-    font-size: 10px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-family: var(--app-font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
     color: hsl(var(--muted-foreground));
   }
   .tick-corners { position: relative; }

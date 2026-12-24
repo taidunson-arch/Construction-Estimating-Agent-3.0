@@ -41,23 +41,23 @@ export function ToolRow({ t }: { t: LiveTool | AgentToolCall }) {
 export function LiveTrace({ tools }: { tools: LiveTool[] }) {
   if (!tools.length) return null;
   return (
-    <div className="w-full max-w-[92%] border border-dashed border-accent/50 bg-accent/[0.04] px-2.5 py-1.5" data-testid="live-trace">
-      <div className="label-caps flex items-center gap-1.5"><Wrench className="h-3 w-3" />Deterministic tools · live</div>
+    <div className="w-full max-w-[92%] rounded-lg border border-accent/50 bg-accent/[0.04] px-2.5 py-1.5" data-testid="live-trace">
+      <div className="label-caps flex items-center gap-1.5"><Wrench className="h-3 w-3" />Deterministic tools, running</div>
       <ul className="divide-y divide-card-border/60">{tools.map((t) => <ToolRow key={t.id} t={t} />)}</ul>
     </div>
   );
 }
 
 function Chip({ label, value }: { label: string; value: string }) {
-  return <span className="border border-card-border bg-background/60 px-1.5 py-0.5 font-mono text-[10px]"><span className="text-muted-foreground">{label}</span> {value}</span>;
+  return <span className="rounded-md border border-card-border bg-background/60 px-1.5 py-0.5 text-[11px] tabular-nums"><span className="text-muted-foreground">{label}</span> {value}</span>;
 }
 
 export function TraceBar({ m }: { m: AgentMessage }) {
   const [open, setOpen] = useState(false);
   const tools = m.toolCalls ?? [];
   const chips: [string, string][] = [];
-  if (m.latencyMs != null) chips.push(["lat", `${(m.latencyMs / 1000).toFixed(2)}s`]);
-  if (m.inputTokens != null || m.outputTokens != null) chips.push(["tok", `${num(m.inputTokens ?? 0)}/${num(m.outputTokens ?? 0)}`]);
+  if (m.latencyMs != null) chips.push(["latency", `${(m.latencyMs / 1000).toFixed(2)}s`]);
+  if (m.inputTokens != null || m.outputTokens != null) chips.push(["tokens in/out", `${num(m.inputTokens ?? 0)}/${num(m.outputTokens ?? 0)}`]);
   if (m.estimatedCostUsd != null) chips.push(["cost", `$${m.estimatedCostUsd.toFixed(4)}`]);
   if (!tools.length && !chips.length) return null;
   return (
@@ -65,7 +65,7 @@ export function TraceBar({ m }: { m: AgentMessage }) {
       <button onClick={() => setOpen((o) => !o)} className="flex w-full flex-wrap items-center gap-1.5 text-left" data-testid={`button-trace-${m.id}`}>
         <ChevronRight className={cn("h-3 w-3 text-muted-foreground transition-transform", open && "rotate-90")} />
         <span className="label-caps">Agent trace</span>
-        <span className="font-mono text-[10px] text-primary">{tools.length} tool{tools.length === 1 ? "" : "s"}</span>
+        <span className="text-[11.5px] text-primary">{tools.length} tool{tools.length === 1 ? "" : "s"}</span>
         {tools.some((t) => t.status === "error") && <Tag tone="bad">error</Tag>}
         {chips.map(([l, v]) => <Chip key={l} label={l} value={v} />)}
       </button>
@@ -92,12 +92,12 @@ export function SmeReview({ m, pursuitId }: { m: AgentMessage; pursuitId: number
         <Tag tone={m.smeGrade === "pass" ? "good" : "bad"}>{m.smeGrade}</Tag>
         {m.smeFailureMode && <Tag tone="signal">{humanize(m.smeFailureMode)}</Tag>}
         {m.smeRationale && <span className="font-serif-i text-[13px] text-muted-foreground">"{m.smeRationale}"</span>}
-        <button onClick={() => setOpen(true)} className="font-mono text-[10px] text-accent hover:underline" data-testid={`button-rereview-${m.id}`}>re-grade</button>
+        <button onClick={() => setOpen(true)} className="text-[11.5px] text-primary underline decoration-accent/60 underline-offset-2" data-testid={`button-rereview-${m.id}`}>Grade again</button>
       </div>
     );
   }
   if (!open) {
-    return <button onClick={() => setOpen(true)} className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground hover:text-accent" data-testid={`button-review-${m.id}`}><ClipboardCheck className="h-3 w-3" />SME review</button>;
+    return <button onClick={() => setOpen(true)} className="flex items-center gap-1 text-[11.5px] text-muted-foreground hover:text-primary" data-testid={`button-review-${m.id}`}><ClipboardCheck className="h-3 w-3" />Grade this answer</button>;
   }
   const valid = name.trim() && why.trim().length >= 3;
   const submit = () =>
@@ -111,11 +111,11 @@ export function SmeReview({ m, pursuitId }: { m: AgentMessage; pursuitId: number
       onError: (e) => toast({ title: "Review failed", description: errMsg(e), variant: "destructive" }),
     });
   return (
-    <div className="w-full max-w-[92%] space-y-2 border border-primary/30 bg-background/70 p-2.5 reveal" data-testid={`form-review-${m.id}`}>
+    <div className="w-full max-w-[92%] space-y-2 rounded-lg border border-primary/30 bg-background/70 p-2.5 reveal" data-testid={`form-review-${m.id}`}>
       <div className="flex items-center gap-1">
         <span className="label-caps mr-auto">SME trace review</span>
         {(["pass", "fail"] as const).map((g) => (
-          <button key={g} onClick={() => setGrade(g)} className={cn("border px-2 py-0.5 font-mono text-[10px] uppercase", grade === g ? (g === "pass" ? "border-grade-a bg-grade-a text-primary-foreground" : "border-destructive bg-destructive text-destructive-foreground") : "border-card-border text-muted-foreground")} data-testid={`button-grade-${g}-${m.id}`}>{g}</button>
+          <button key={g} onClick={() => setGrade(g)} className={cn("rounded-full border px-2.5 py-0.5 text-[11.5px] font-medium capitalize", grade === g ? (g === "pass" ? "border-grade-a bg-grade-a text-primary-foreground" : "border-destructive bg-destructive text-destructive-foreground") : "border-card-border text-muted-foreground")} data-testid={`button-grade-${g}-${m.id}`}>{g}</button>
         ))}
       </div>
       {grade === "fail" && <NativeSelect className="h-8 text-xs" value={mode} onChange={(e) => setMode(e.target.value)} options={FAILURE_MODES.map((f) => ({ value: f, label: humanize(f) }))} data-testid={`select-failure-mode-${m.id}`} />}

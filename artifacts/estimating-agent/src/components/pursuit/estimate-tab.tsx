@@ -119,27 +119,33 @@ export function EstimateTab({ pursuitId, estimate }: { pursuitId: number; estima
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Panel code="E.1" title="AACE indicative range" className="lg:col-span-2">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div className="font-mono text-2xl font-semibold text-primary" data-testid="text-selected-price">{usd(mid)}</div>
+            <div>
+              <div className="font-display text-[1.9rem] leading-none tabular-nums text-primary" data-testid="text-selected-price">{usd(mid)}</div>
+              <div className="mt-1 text-[12px] text-muted-foreground">selected scenario selling price</div>
+            </div>
             <Tag tone="ink">{r.standard}</Tag>
           </div>
-          <div className="relative mt-5 h-8">
-            <div className="absolute inset-x-0 top-3 h-2 bg-gradient-to-r from-cyan/30 via-primary/50 to-cyan/30" />
-            <div className="absolute top-0 h-8 w-[2px] bg-accent" style={{ left: `${Math.min(100, Math.max(0, ((mid - r.lowAmount) / span) * 100))}%` }} />
+          <div className="relative mt-6 h-9">
+            <div className="absolute inset-x-0 top-4 h-px bg-primary/30" />
+            <div className="absolute top-4 h-1.5 -translate-y-[2.5px] rounded-sm bg-primary/15" style={{ left: 0, right: 0 }} />
+            <div className="absolute top-2 h-5 w-px bg-primary/50" style={{ left: 0 }} />
+            <div className="absolute top-2 h-5 w-px bg-primary/50" style={{ right: 0 }} />
+            <div className="absolute top-0 h-9 w-[2px] bg-accent" style={{ left: `${Math.min(100, Math.max(0, ((mid - r.lowAmount) / span) * 100))}%` }} />
           </div>
-          <div className="mt-1 flex justify-between font-mono text-[11px]">
-            <span><span className="text-muted-foreground">Low {pct(r.lowPct, 0)}</span> <b className="text-primary">{usdCompact(r.lowAmount)}</b></span>
-            <span><b className="text-primary">{usdCompact(r.highAmount)}</b> <span className="text-muted-foreground">High +{pct(r.highPct, 0)}</span></span>
+          <div className="mt-1 flex justify-between text-[12px] tabular-nums">
+            <span><b className="font-semibold text-primary">{usdCompact(r.lowAmount)}</b> <span className="text-muted-foreground">low, {pct(r.lowPct, 0)}</span></span>
+            <span><span className="text-muted-foreground">high, +{pct(r.highPct, 0)}</span> <b className="font-semibold text-primary">{usdCompact(r.highAmount)}</b></span>
           </div>
         </Panel>
         <Panel code="E.2" title="Confidence grades">
-          <div className="flex h-3 w-full overflow-hidden">
+          <div className="flex h-3 w-full gap-0.5 overflow-hidden rounded-sm">
             <div className="bg-grade-a" style={{ width: `${g.gradeAPct}%` }} />
             <div className="bg-grade-b" style={{ width: `${g.gradeBPct}%` }} />
             <div className="bg-grade-c" style={{ width: `${g.gradeCPct}%` }} />
           </div>
           <div className="mt-3 space-y-1.5 text-xs">
             {[["A", "Firm quotes", g.gradeAPct], ["B", "Historical / adjusted", g.gradeBPct], ["C", "Parametric / assumed", g.gradeCPct]].map(([k, l, v]) => (
-              <div key={k as string} className="flex items-center gap-2"><GradeChip grade={k as string} /><span className="flex-1">{l}</span><span className="font-mono font-semibold">{pct(v as number)}</span></div>
+              <div key={k as string} className="flex items-center gap-2"><GradeChip grade={k as string} /><span className="flex-1">{l}</span><span className="font-semibold tabular-nums">{pct(v as number)}</span></div>
             ))}
           </div>
         </Panel>
@@ -150,10 +156,10 @@ export function EstimateTab({ pursuitId, estimate }: { pursuitId: number; estima
           <div className="divide-y divide-card-border">
             {estimate.divisionRollups.map((d) => (
               <button key={d.csiDivision} onClick={() => setDivFilter(divFilter === d.csiDivision ? "" : d.csiDivision)} className={`grid w-full grid-cols-[56px_1fr_110px_60px] items-center gap-3 px-4 py-2 text-left text-xs transition-colors hover:bg-primary/[0.04] ${divFilter === d.csiDivision ? "bg-accent/10" : ""}`} data-testid={`row-division-${d.csiDivision}`}>
-                <span className="font-mono font-semibold text-accent">Div {d.csiDivision}</span>
-                <div className="h-2 bg-primary/10"><div className="h-full bg-primary" style={{ width: `${Math.min(100, d.sharePct)}%` }} /></div>
-                <span className="text-right font-mono font-semibold">{usd(d.subtotal)}</span>
-                <span className="text-right font-mono text-muted-foreground">{pct(d.sharePct)}</span>
+                <span className="font-mono text-[11.5px] text-muted-foreground">Div {d.csiDivision}</span>
+                <div className="h-[7px] rounded-[2px] bg-primary/8"><div className="h-full rounded-[2px] bg-primary/70" style={{ width: `${Math.min(100, d.sharePct)}%` }} /></div>
+                <span className="text-right font-semibold tabular-nums">{usd(d.subtotal)}</span>
+                <span className="text-right tabular-nums text-muted-foreground">{pct(d.sharePct)}</span>
               </button>
             ))}
           </div>
@@ -162,7 +168,7 @@ export function EstimateTab({ pursuitId, estimate }: { pursuitId: number; estima
 
       <Panel
         code="E.4"
-        title={<>Line items {divFilter && <span className="ml-1 font-mono text-accent normal-case">Div {divFilter}</span>}</>}
+        title={<>Line items{divFilter && <span className="ml-2 font-sans text-[13px] font-normal text-muted-foreground">in division {divFilter}</span>}</>}
         bodyClass="p-0"
         actions={
           <>
@@ -176,7 +182,7 @@ export function EstimateTab({ pursuitId, estimate }: { pursuitId: number; estima
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
-              <thead><tr className="border-b border-card-border bg-secondary/40 text-left">{["Code", "Description", "Qty", "Unit $", "Esc", "Extended", "Gr", "Source", ""].map((h) => <th key={h} className="label-caps px-3 py-2 font-normal">{h}</th>)}</tr></thead>
+              <thead><tr className="border-b border-card-border text-left">{["Code", "Description", "Quantity", "Unit cost", "Escalation", "Extended", "Grade", "Source", ""].map((h, i) => <th key={h} className={`label-caps px-3 py-2 ${[2, 3, 4, 5].includes(i) ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
               <tbody>
                 {items.map((i) => (
                   <tr key={i.id} className="group border-b border-card-border/60 hover:bg-primary/[0.03]" data-testid={`row-item-${i.id}`}>
@@ -197,7 +203,7 @@ export function EstimateTab({ pursuitId, estimate }: { pursuitId: number; estima
                   </tr>
                 ))}
               </tbody>
-              <tfoot><tr className="bg-primary text-primary-foreground"><td colSpan={5} className="px-3 py-2 font-mono text-[10px] uppercase tracking-widest">Direct cost subtotal</td><td className="px-3 py-2 text-right font-mono font-semibold">{usd(estimate.directCostSubtotal)}</td><td colSpan={3} /></tr></tfoot>
+              <tfoot><tr className="border-t-2 border-primary"><td colSpan={5} className="px-3 py-2.5 text-[12.5px] font-semibold text-primary">Direct cost subtotal</td><td className="px-3 py-2.5 text-right font-mono font-semibold text-primary">{usd(estimate.directCostSubtotal)}</td><td colSpan={3} /></tr></tfoot>
             </table>
           </div>
         )}

@@ -13,5 +13,8 @@
     "@types/node": "catalog:",
     "tsx": "catalog:",
     "xlsx": "^0.18.5"
+  },
+  "dependencies": {
+    "@workspace/masterformat": "workspace:*"
   }
 }

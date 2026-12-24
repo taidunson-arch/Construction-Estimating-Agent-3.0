@@ -87,7 +87,7 @@
       },
       {
         "csiDivision": "11 - Equipment",
-        "csiCode": "11 31 00",
+        "csiCode": "11 30 13",
         "description": "Residential appliance packages (range, hood, refrigerator, dishwasher) incl. ENERGY STAR; common laundry",
         "quantity": 209,
         "unit": "UNIT",
@@ -336,7 +336,7 @@
           "carpenter": 1
         }
       },
-      "11 31 00": {
+      "11 30 13": {
         "laborShare": 0.1,
         "openShopRate": 76,
         "crew": {
@@ -722,7 +722,7 @@
       },
       {
         "csiDivision": "11 - Equipment",
-        "csiCode": "11 31 00",
+        "csiCode": "11 30 13",
         "description": "Residential appliance packages (range, hood, refrigerator, dishwasher) incl. ENERGY STAR; common laundry",
         "quantity": 209,
         "unit": "UNIT",
@@ -1202,7 +1202,7 @@
     }
   },
   "regulatory": {
-    "checkedAt": "2026-12-22T20:57:47.612Z",
+    "checkedAt": "2026-12-24T22:38:37.278Z",
     "davisBaconTriggered": false,
     "statePrevailingWageTriggered": true,
     "babaTriggered": false,
@@ -1351,6 +1351,17 @@
         "status": "pass",
         "message": "No federal funding sources listed; state tax & public-work rules verified via A14 rules table.",
         "owner": "A14 Regulatory",
+        "overrideReason": null,
+        "overriddenBy": null,
+        "overriddenAt": null
+      },
+      {
+        "id": "masterformat-coding",
+        "checkName": "MasterFormat Coding Integrity (MasterFormat 2018)",
+        "severity": "warning",
+        "status": "pass",
+        "message": "20 of 27 lines carry an exact MasterFormat 2018 number. 7 division-level allowances (NN 00 00), acceptable at Class 5/4: 22 00 00 (Domestic water, DWV risers, fixt), 23 00 00 (Heat-pump / VRF mechanical syste), 26 00 00 (Service switchgear (long-lead), ), 10 00 00 (Mailboxes, signage, toilet acces), 27 00 00 (Structured cabling, access contr), 32 00 00 (Full-block frontage & streetscap), 33 00 00 (New water/fire/sanitary/storm se).",
+        "owner": "A10 Auditor",
         "overrideReason": null,
         "overriddenBy": null,
         "overriddenAt": null
@@ -1828,7 +1839,7 @@
       "crew": "100% Carpenter Group 1 (Zone A, p.5) $56.69+$17.81 = $85.13/hr loaded"
     },
     {
-      "csiCode": "11 31 00",
+      "csiCode": "11 30 13",
       "description": "Residential appliance packages (range, hood, refrigerator, dishwasher) incl. ENERGY STAR; common laundry",
       "laborShare": 0.1,
       "openShopRate": 76,
@@ -1996,5 +2007,590 @@
       "crew": "50% Highway/Parking Striper (statewide, p.15) $71.89+$22.48 = $106.41/hr loaded; 50% Laborer Group 1 (Zone A, p.16) $42.74+$19.4 = $70.15/hr loaded"
     }
   ],
-  "generatedAt": "2026-12-22T20:57:47.637Z"
+  "masterformat": {
+    "edition": {
+      "id": "2018",
+      "label": "MasterFormat 2018",
+      "loaded": true,
+      "sourceNote": "CSI MasterFormat 2018 Master List of Numbers, Titles, and Explanations (PDF, Divisions 01 to 49), text extracted with pdftotext and parsed; Division 00 is not in the source document",
+      "sectionCount": 8643,
+      "divisionCount": 34,
+      "counts": {
+        "level1": 34,
+        "level2": 1353,
+        "level3": 4823,
+        "level4": 2433
+      }
+    },
+    "counts": {
+      "exact": 20,
+      "division_placeholder": 7,
+      "rolled_up": 0,
+      "unrecognized": 0,
+      "malformed": 0
+    },
+    "divisions": [
+      {
+        "number": "01",
+        "title": "General Requirements",
+        "subtotal": 3134500.4,
+        "sharePct": 5.09,
+        "itemCount": 1,
+        "sections": [
+          {
+            "number": "01 50 00",
+            "title": "Temporary Facilities and Controls",
+            "subtotal": 3134500.4,
+            "itemCount": 1,
+            "lines": [
+              {
+                "id": 1,
+                "csiCode": "01 50 00",
+                "status": "exact",
+                "reportsUnder": "01 50 00",
+                "extendedCost": 3134500.4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "number": "02",
+        "title": "Existing Conditions",
+        "subtotal": 1386861.84,
+        "sharePct": 2.25,
+        "itemCount": 1,
+        "sections": [
+          {
+            "number": "02 41 00",
+            "title": "Demolition",
+            "subtotal": 1386861.84,
+            "itemCount": 1,
+            "lines": [
+              {
+                "id": 2,
+                "csiCode": "02 41 00",
+                "status": "exact",
+                "reportsUnder": "02 41 00",
+                "extendedCost": 1386861.84
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "number": "03",
+        "title": "Concrete",
+        "subtotal": 5096943.59,
+        "sharePct": 8.27,
+        "itemCount": 2,
+        "sections": [
+          {
+            "number": "03 30 00",
+            "title": "Cast-in-Place Concrete",
+            "subtotal": 5096943.59,
+            "itemCount": 2,
+            "lines": [
+              {
+                "id": 3,
+                "csiCode": "03 30 00",
+                "status": "exact",
+                "reportsUnder": "03 30 00",
+                "extendedCost": 2613819.59
+              },
+              {
+                "id": 20,
+                "csiCode": "03 30 53",
+                "status": "exact",
+                "reportsUnder": "03 30 53",
+                "extendedCost": 2483124
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "number": "05",
+        "title": "Metals",
+        "subtotal": 3611509.2,
+        "sharePct": 5.86,
+        "itemCount": 1,
+        "sections": [
+          {
+            "number": "05 12 00",
+            "title": "Structural Steel Framing",
+            "subtotal": 3611509.2,
+            "itemCount": 1,
+            "lines": [
+              {
+                "id": 4,
+                "csiCode": "05 12 00",
+                "status": "exact",
+                "reportsUnder": "05 12 00",
+                "extendedCost": 3611509.2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "number": "06",
+        "title": "Wood, Plastics, and Composites",
+        "subtotal": 7397928.72,
+        "sharePct": 12.01,
+        "itemCount": 1,
+        "sections": [
+          {
+            "number": "06 10 00",
+            "title": "Rough Carpentry",
+            "subtotal": 7397928.72,
+            "itemCount": 1,
+            "lines": [
+              {
+                "id": 5,
+                "csiCode": "06 10 00",
+                "status": "exact",
+                "reportsUnder": "06 10 00",
+                "extendedCost": 7397928.72
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "number": "07",
+        "title": "Thermal and Moisture Protection",
+        "subtotal": 2862925.22,
+        "sharePct": 4.65,
+        "itemCount": 2,
+        "sections": [
+          {
+            "number": "07 13 00",
+            "title": "Sheet Waterproofing",
+            "subtotal": 746600.4,
+            "itemCount": 1,
+            "lines": [
+              {
+                "id": 21,
+                "csiCode": "07 13 00",
+                "status": "exact",
+                "reportsUnder": "07 13 00",
+                "extendedCost": 746600.4
+              }
+            ]
+          },
+          {
+            "number": "07 50 00",
+            "title": "Membrane Roofing",
+            "subtotal": 2116324.82,
+            "itemCount": 1,
+            "lines": [
+              {
+                "id": 6,
+                "csiCode": "07 50 00",
+                "status": "exact",
+                "reportsUnder": "07 50 00",
+                "extendedCost": 2116324.82
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "number": "08",
+        "title": "Openings",
+        "subtotal": 2691769.25,
+        "sharePct": 4.37,
+        "itemCount": 1,
+        "sections": [
+          {
+            "number": "08 50 00",
+            "title": "Windows",
+            "subtotal": 2691769.25,
+            "itemCount": 1,
+            "lines": [
+              {
+                "id": 7,
+                "csiCode": "08 50 00",
+                "status": "exact",
+                "reportsUnder": "08 50 00",
+                "extendedCost": 2691769.25
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "number": "09",
+        "title": "Finishes",
+        "subtotal": 6962478.18,
+        "sharePct": 11.3,
+        "itemCount": 2,
+        "sections": [
+          {
+            "number": "09 29 00",
+            "title": "Gypsum Board",
+            "subtotal": 6809089.56,
+            "itemCount": 1,
+            "lines": [
+              {
+                "id": 8,
+                "csiCode": "09 29 00",
+                "status": "exact",
+                "reportsUnder": "09 29 00",
+                "extendedCost": 6809089.56
+              }
+            ]
+          },
+          {
+            "number": "09 96 00",
+            "title": "High-Performance Coatings",
+            "subtotal": 153388.62,
+            "itemCount": 1,
+            "lines": [
+              {
+                "id": 26,
+                "csiCode": "09 96 00",
+                "status": "exact",
+                "reportsUnder": "09 96 00",
+                "extendedCost": 153388.62
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "number": "10",
+        "title": "Specialties",
+        "subtotal": 347505.69,
+        "sharePct": 0.56,
+        "itemCount": 2,
+        "sections": [
+          {
+            "number": "10 00 00",
+            "title": "Division-level allowance",
+            "subtotal": 262449.19,
+            "itemCount": 1,
+            "lines": [
+              {
+                "id": 13,
+                "csiCode": "10 00 00",
+                "status": "division_placeholder",
+                "reportsUnder": "10 00 00",
+                "extendedCost": 262449.19
+              }
+            ]
+          },
+          {
+            "number": "10 14 00",
+            "title": "Signage",
+            "subtotal": 85056.5,
+            "itemCount": 1,
+            "lines": [
+              {
+                "id": 27,
+                "csiCode": "10 14 53",
+                "status": "exact",
+                "reportsUnder": "10 14 53",
+                "extendedCost": 85056.5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "number": "11",
+        "title": "Equipment",
+        "subtotal": 651658.89,
+        "sharePct": 1.06,
+        "itemCount": 1,
+        "sections": [
+          {
+            "number": "11 30 00",
+            "title": "Residential Equipment",
+            "subtotal": 651658.89,
+            "itemCount": 1,
+            "lines": [
+              {
+                "id": 14,
+                "csiCode": "11 30 13",
+                "status": "exact",
+                "reportsUnder": "11 30 13",
+                "extendedCost": 651658.89
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "number": "14",
+        "title": "Conveying Equipment",
+        "subtotal": 2310200.45,
+        "sharePct": 3.75,
+        "itemCount": 1,
+        "sections": [
+          {
+            "number": "14 21 00",
+            "title": "Electric Traction Elevators",
+            "subtotal": 2310200.45,
+            "itemCount": 1,
+            "lines": [
+              {
+                "id": 18,
+                "csiCode": "14 21 00",
+                "status": "exact",
+                "reportsUnder": "14 21 00",
+                "extendedCost": 2310200.45
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "number": "21",
+        "title": "Fire Suppression",
+        "subtotal": 1826017.88,
+        "sharePct": 2.96,
+        "itemCount": 2,
+        "sections": [
+          {
+            "number": "21 13 00",
+            "title": "Fire-Suppression Sprinkler Systems",
+            "subtotal": 1826017.88,
+            "itemCount": 2,
+            "lines": [
+              {
+                "id": 9,
+                "csiCode": "21 13 00",
+                "status": "exact",
+                "reportsUnder": "21 13 00",
+                "extendedCost": 1637404.28
+              },
+              {
+                "id": 22,
+                "csiCode": "21 13 13",
+                "status": "exact",
+                "reportsUnder": "21 13 13",
+                "extendedCost": 188613.6
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "number": "22",
+        "title": "Plumbing",
+        "subtotal": 4529629.65,
+        "sharePct": 7.35,
+        "itemCount": 2,
+        "sections": [
+          {
+            "number": "22 00 00",
+            "title": "Division-level allowance",
+            "subtotal": 4384324.49,
+            "itemCount": 1,
+            "lines": [
+              {
+                "id": 10,
+                "csiCode": "22 00 00",
+                "status": "division_placeholder",
+                "reportsUnder": "22 00 00",
+                "extendedCost": 4384324.49
+              }
+            ]
+          },
+          {
+            "number": "22 13 00",
+            "title": "Facility Sanitary Sewerage",
+            "subtotal": 145305.16,
+            "itemCount": 1,
+            "lines": [
+              {
+                "id": 23,
+                "csiCode": "22 13 19",
+                "status": "exact",
+                "reportsUnder": "22 13 19",
+                "extendedCost": 145305.16
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "number": "23",
+        "title": "Heating, Ventilating, and Air Conditioning (HVAC)",
+        "subtotal": 6712071.27,
+        "sharePct": 10.9,
+        "itemCount": 2,
+        "sections": [
+          {
+            "number": "23 00 00",
+            "title": "Division-level allowance",
+            "subtotal": 6420975.99,
+            "itemCount": 1,
+            "lines": [
+              {
+                "id": 11,
+                "csiCode": "23 00 00",
+                "status": "division_placeholder",
+                "reportsUnder": "23 00 00",
+                "extendedCost": 6420975.99
+              }
+            ]
+          },
+          {
+            "number": "23 35 00",
+            "title": "Special Exhaust Systems",
+            "subtotal": 291095.28,
+            "itemCount": 1,
+            "lines": [
+              {
+                "id": 24,
+                "csiCode": "23 35 00",
+                "status": "exact",
+                "reportsUnder": "23 35 00",
+                "extendedCost": 291095.28
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "number": "26",
+        "title": "Electrical",
+        "subtotal": 6299314.13,
+        "sharePct": 10.23,
+        "itemCount": 2,
+        "sections": [
+          {
+            "number": "26 00 00",
+            "title": "Division-level allowance",
+            "subtotal": 5809661.33,
+            "itemCount": 1,
+            "lines": [
+              {
+                "id": 12,
+                "csiCode": "26 00 00",
+                "status": "division_placeholder",
+                "reportsUnder": "26 00 00",
+                "extendedCost": 5809661.33
+              }
+            ]
+          },
+          {
+            "number": "26 50 00",
+            "title": "Lighting",
+            "subtotal": 489652.8,
+            "itemCount": 1,
+            "lines": [
+              {
+                "id": 25,
+                "csiCode": "26 50 00",
+                "status": "exact",
+                "reportsUnder": "26 50 00",
+                "extendedCost": 489652.8
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "number": "27",
+        "title": "Communications",
+        "subtotal": 797208.75,
+        "sharePct": 1.29,
+        "itemCount": 1,
+        "sections": [
+          {
+            "number": "27 00 00",
+            "title": "Division-level allowance",
+            "subtotal": 797208.75,
+            "itemCount": 1,
+            "lines": [
+              {
+                "id": 15,
+                "csiCode": "27 00 00",
+                "status": "division_placeholder",
+                "reportsUnder": "27 00 00",
+                "extendedCost": 797208.75
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "number": "31",
+        "title": "Earthwork",
+        "subtotal": 2049180,
+        "sharePct": 3.33,
+        "itemCount": 1,
+        "sections": [
+          {
+            "number": "31 23 00",
+            "title": "Excavation and Fill",
+            "subtotal": 2049180,
+            "itemCount": 1,
+            "lines": [
+              {
+                "id": 19,
+                "csiCode": "31 23 00",
+                "status": "exact",
+                "reportsUnder": "31 23 00",
+                "extendedCost": 2049180
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "number": "32",
+        "title": "Exterior Improvements",
+        "subtotal": 1678540,
+        "sharePct": 2.72,
+        "itemCount": 1,
+        "sections": [
+          {
+            "number": "32 00 00",
+            "title": "Division-level allowance",
+            "subtotal": 1678540,
+            "itemCount": 1,
+            "lines": [
+              {
+                "id": 16,
+                "csiCode": "32 00 00",
+                "status": "division_placeholder",
+                "reportsUnder": "32 00 00",
+                "extendedCost": 1678540
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "number": "33",
+        "title": "Utilities",
+        "subtotal": 1253323.54,
+        "sharePct": 2.03,
+        "itemCount": 1,
+        "sections": [
+          {
+            "number": "33 00 00",
+            "title": "Division-level allowance",
+            "subtotal": 1253323.54,
+            "itemCount": 1,
+            "lines": [
+              {
+                "id": 17,
+                "csiCode": "33 00 00",
+                "status": "division_placeholder",
+                "reportsUnder": "33 00 00",
+                "extendedCost": 1253323.54
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "generatedAt": "2026-12-24T22:38:37.339Z"
 }

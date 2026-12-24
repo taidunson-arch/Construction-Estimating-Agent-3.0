@@ -34,6 +34,8 @@ import { appendAuditEntry, verifyAuditChain } from "../lib/auditLog";
 import {
   buildEstimateWorkbookBuffer,
   buildBasisOfEstimateMarkdown,
+  parseCodingOptions,
+  codingFileSuffix,
 } from "../lib/workbookBuilder";
 import {
   resolveSkillsForPrompt,
@@ -1163,11 +1165,20 @@ router.get("/pursuits/:id/export/workbook", async (req: Request, res: Response) 
     .where(eq(reviewGatesTable.pursuitId, id))
     .orderBy(asc(reviewGatesTable.gateNumber));
 
+  const parsedCoding = parseCodingOptions(req.query as { format?: unknown; edition?: unknown });
+  if (parsedCoding.error !== undefined) {
+    res.status(400).json({ error: parsedCoding.error });
+    return;
+  }
+  const coding = parsedCoding.coding;
+  const fileName = `${pursuit.code}_Estimate_v${estimate.version}${codingFileSuffix(coding)}.xlsx`;
+
   const buffer = buildEstimateWorkbookBuffer({
     pursuit,
     estimate,
     auditFindings: latestAudit?.findings ?? [],
     gates,
+    coding,
   });
 
   await appendAuditEntry({
@@ -1175,17 +1186,14 @@ router.get("/pursuits/:id/export/workbook", async (req: Request, res: Response) 
     actor: pursuit.estimatorOfRecord,
     action: "WORKBOOK_EXPORTED",
     entityType: "deliverable",
-    detail: `Exported multi-sheet Excel workbook ${pursuit.code}_Estimate_v${estimate.version}.xlsx.`,
+    detail: `Exported multi-sheet Excel workbook ${fileName}${coding.standard === "masterformat" ? ` organised by MasterFormat ${coding.edition}` : ""}.`,
   });
 
   res.setHeader(
     "Content-Type",
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
   );
-  res.setHeader(
-    "Content-Disposition",
-    `attachment; filename="${pursuit.code}_Estimate_v${estimate.version}.xlsx"`
-  );
+  res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
   res.send(buffer);
 });
 
@@ -1221,16 +1229,22 @@ router.get("/pursuits/:id/export/proposal", async (req: Request, res: Response) 
     .orderBy(desc(auditReportsTable.runAt))
     .limit(1);
 
+  const parsedCoding = parseCodingOptions(req.query as { format?: unknown; edition?: unknown });
+  if (parsedCoding.error !== undefined) {
+    res.status(400).json({ error: parsedCoding.error });
+    return;
+  }
   const md = buildBasisOfEstimateMarkdown({
     pursuit,
     estimate,
     auditFindings: latestAudit?.findings ?? [],
+    coding: parsedCoding.coding,
   });
 
   res.setHeader("Content-Type", "text/markdown; charset=utf-8");
   res.setHeader(
     "Content-Disposition",
-    `attachment; filename="${pursuit.code}_Basis_of_Estimate_v${estimate.version}.md"`
+    `attachment; filename="${pursuit.code}_Basis_of_Estimate_v${estimate.version}${codingFileSuffix(parsedCoding.coding)}.md"`
   );
   res.send(md);
 });

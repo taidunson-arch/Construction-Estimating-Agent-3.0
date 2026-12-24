@@ -25,6 +25,12 @@ export interface Sensitivity {
   boliMarkup?: number;
 }
 
+/** Optional coding standard for the runner's outputs. */
+export interface OutputFormat {
+  standard: "csi_division" | "masterformat";
+  edition?: "2018" | "2026";
+}
+
 export interface AdditionalItem {
   csiDivision: string;
   csiCode: string;
@@ -84,6 +90,8 @@ export interface BoliLaborDerivation {
 }
 
 export interface PursuitFile extends Omit<WorkbookPursuitMeta, "id"> {
+  /** Organise the workbook and Basis of Estimate by MasterFormat; also settable with --masterformat [edition]. */
+  outputFormat?: OutputFormat;
   /** When laborMode is "boli_rate_book", path (relative to the pursuit file) to a BoliRateBook JSON. */
   boliRatesFile?: string;
   /** Crew specs keyed by CSI code; required for every line when laborMode is "boli_rate_book". */

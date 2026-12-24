@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Plus, Pencil, Trash2, Cpu, Layers } from "lucide-react";
 import {
@@ -20,6 +20,56 @@ import { useToast } from "@/hooks/use-toast";
 import { Panel, GradeChip, Tag, EmptyState, Field, errMsg } from "@/components/kit";
 import { NativeSelect } from "@/components/native-select";
 import { usd, usdCompact, num, pct, dateShort } from "@/lib/format";
+import { divisionFromLabel, lookupCode, officialDivisionLabel, searchSections, type MfClassification, type MfSection } from "@/lib/masterformat";
+import { cn } from "@/lib/utils";
+
+/** Live MasterFormat check for the code field: a status line for a number, or matching sections for words. */
+function CodeAssist({ code, onPick }: { code: string; onPick: (s: MfSection) => void }) {
+  const [cls, setCls] = useState<MfClassification | null>(null);
+  const [hits, setHits] = useState<MfSection[]>([]);
+  const [busy, setBusy] = useState(false);
+  const ctrl = useRef<AbortController | null>(null);
+  useEffect(() => {
+    ctrl.current?.abort();
+    const q = code.trim();
+    setCls(null); setHits([]);
+    if (q.length < 2) return;
+    const c = new AbortController(); ctrl.current = c;
+    const t = setTimeout(async () => {
+      setBusy(true);
+      try {
+        if (/^\d/.test(q)) {
+          const digits = q.replace(/\D/g, "");
+          if (digits.length >= 6) setCls(await lookupCode(q, "2018", c.signal));
+          else setHits(await searchSections(q, "2018", 8, c.signal));
+        } else {
+          setHits(await searchSections(q, "2018", 8, c.signal));
+        }
+      } catch { /* aborted or offline: the field still works without the assist */ } finally { if (!c.signal.aborted) setBusy(false); }
+    }, 220);
+    return () => { clearTimeout(t); c.abort(); };
+  }, [code]);
+  if (busy && !cls && hits.length === 0) return <div className="mt-1 text-[11.5px] text-muted-foreground">Checking MasterFormat 2018…</div>;
+  if (cls) {
+    const tone = cls.status === "exact" ? "text-grade-a" : cls.status === "division_placeholder" || cls.status === "rolled_up" ? "text-grade-b" : "text-destructive";
+    return <div className={cn("mt-1 text-[11.5px] leading-snug", tone)} data-testid="text-code-assist">{cls.message}</div>;
+  }
+  if (hits.length > 0) {
+    return (
+      <ul className="mt-1 max-h-44 overflow-y-auto rounded-lg border border-card-border bg-card text-xs" data-testid="list-code-assist">
+        {hits.map((s) => (
+          <li key={s.number}>
+            <button type="button" onClick={() => onPick(s)} className="flex w-full items-baseline gap-2 px-2.5 py-1.5 text-left hover:bg-secondary" data-testid={`button-pick-${s.number}`}>
+              <span className="shrink-0 whitespace-nowrap font-mono text-[11px] text-muted-foreground">{s.number}</span>
+              <span className={cn(s.level === 2 ? "font-semibold text-primary" : "")}>{s.title}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  return null;
+}
 
 type Form = { csiDivision: string; csiCode: string; description: string; quantity: string; unit: string; unitCost: string; escalationPct: string; sourceRef: string; confidenceGrade: "A" | "B" | "C"; quoteValidUntil: string; isAiUnconfirmed: boolean };
 const emptyForm: Form = { csiDivision: "03", csiCode: "03 30 00", description: "", quantity: "", unit: "SF", unitCost: "", escalationPct: "0", sourceRef: "", confidenceGrade: "B", quoteValidUntil: "", isAiUnconfirmed: false };
@@ -67,7 +117,10 @@ function ItemDialog({ pursuitId, item, open, onOpenChange }: { pursuitId: number
         </DialogHeader>
         <div className="grid grid-cols-2 gap-3">
           <Field label="CSI division"><Input value={f.csiDivision} onChange={(e) => set("csiDivision", e.target.value)} data-testid="input-item-division" /></Field>
-          <Field label="CSI code"><Input value={f.csiCode} onChange={(e) => set("csiCode", e.target.value)} data-testid="input-item-code" /></Field>
+          <Field label="MasterFormat number" hint="Type a number, or words to search the 2018 list.">
+            <Input value={f.csiCode} onChange={(e) => set("csiCode", e.target.value)} placeholder="03 30 53 or waterproofing" data-testid="input-item-code" />
+            <CodeAssist code={f.csiCode} onPick={(s) => { setF((p) => ({ ...p, csiCode: s.number, csiDivision: officialDivisionLabel(s.division), description: p.description || s.title })); }} />
+          </Field>
           <div className="col-span-2"><Field label="Description"><Input value={f.description} onChange={(e) => set("description", e.target.value)} placeholder="Post-tensioned podium slab" data-testid="input-item-description" /></Field></div>
           <Field label="Quantity"><Input type="number" value={f.quantity} onChange={(e) => set("quantity", e.target.value)} data-testid="input-item-qty" /></Field>
           <Field label="Unit"><Input value={f.unit} onChange={(e) => set("unit", e.target.value)} data-testid="input-item-unit" /></Field>
@@ -155,8 +208,8 @@ export function EstimateTab({ pursuitId, estimate }: { pursuitId: number; estima
         {estimate.divisionRollups.length === 0 ? <div className="p-4"><EmptyState title="No divisions yet" body="Add line items or run the parametric generator." /></div> : (
           <div className="divide-y divide-card-border">
             {estimate.divisionRollups.map((d) => (
-              <button key={d.csiDivision} onClick={() => setDivFilter(divFilter === d.csiDivision ? "" : d.csiDivision)} className={`grid w-full grid-cols-[56px_1fr_110px_60px] items-center gap-3 px-4 py-2 text-left text-xs transition-colors hover:bg-primary/[0.04] ${divFilter === d.csiDivision ? "bg-accent/10" : ""}`} data-testid={`row-division-${d.csiDivision}`}>
-                <span className="font-mono text-[11.5px] text-muted-foreground">Div {d.csiDivision}</span>
+              <button key={d.csiDivision} onClick={() => setDivFilter(divFilter === d.csiDivision ? "" : d.csiDivision)} className={`grid w-full grid-cols-[minmax(150px,220px)_1fr_110px_60px] items-center gap-3 px-4 py-2 text-left text-xs transition-colors hover:bg-primary/[0.04] ${divFilter === d.csiDivision ? "bg-accent/10" : ""}`} data-testid={`row-division-${d.csiDivision}`}>
+                <span className="truncate text-[12px]"><span className="font-mono text-[11.5px] text-muted-foreground">{divisionFromLabel(d.csiDivision).number}</span> <span className="text-foreground/85">{divisionFromLabel(d.csiDivision).title ?? d.csiDivision}</span></span>
                 <div className="h-[7px] rounded-[2px] bg-primary/8"><div className="h-full rounded-[2px] bg-primary/70" style={{ width: `${Math.min(100, d.sharePct)}%` }} /></div>
                 <span className="text-right font-semibold tabular-nums">{usd(d.subtotal)}</span>
                 <span className="text-right tabular-nums text-muted-foreground">{pct(d.sharePct)}</span>

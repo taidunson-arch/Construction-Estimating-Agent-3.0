@@ -32,6 +32,8 @@ tags:
     description: Acceptance criteria, production shadow mode, and SME hillclimbing
   - name: settings
     description: Firm defaults and sign-off matrix configuration
+  - name: masterformat
+    description: MasterFormat number and title reference (editions, lookup, search)
 
 paths:
   /healthz:
@@ -823,8 +825,138 @@ paths:
               schema:
                 $ref: "#/components/schemas/FirmSettings"
 
+  /masterformat/editions:
+    get:
+      operationId: listMasterFormatEditions
+      tags: [masterformat]
+      summary: Registered MasterFormat editions, whether each list is loaded, and their divisions
+      responses:
+        "200":
+          description: Editions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MasterFormatEdition"
+
+  /masterformat/lookup:
+    get:
+      operationId: lookupMasterFormatCode
+      tags: [masterformat]
+      summary: Classify one number against an edition (exact, division placeholder, rolled up, unrecognized, malformed)
+      parameters:
+        - name: code
+          in: query
+          required: true
+          schema: { type: string }
+        - name: edition
+          in: query
+          required: false
+          schema: { type: string, enum: ["2018", "2026"], default: "2018" }
+      responses:
+        "200":
+          description: Classification
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MasterFormatClassification"
+        "400":
+          description: Missing code or unknown edition
+
+  /masterformat/sections:
+    get:
+      operationId: searchMasterFormatSections
+      tags: [masterformat]
+      summary: Number-prefix or title search within an edition
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string }
+        - name: division
+          in: query
+          required: false
+          schema: { type: string }
+        - name: edition
+          in: query
+          required: false
+          schema: { type: string, enum: ["2018", "2026"], default: "2018" }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, default: 10, maximum: 50 }
+      responses:
+        "200":
+          description: Matching sections
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [edition, query, results]
+                properties:
+                  edition: { type: string }
+                  query: { type: string }
+                  results:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/MasterFormatSection"
+
 components:
   schemas:
+
+    MasterFormatSection:
+      type: object
+      required: [number, title, level, division, parent]
+      properties:
+        number: { type: string, example: "03 30 53" }
+        title: { type: string, example: "Miscellaneous Cast-in-Place Concrete" }
+        level: { type: integer, enum: [1, 2, 3, 4] }
+        division: { type: string, example: "03" }
+        parent: { type: [string, "null"] }
+    MasterFormatEdition:
+      type: object
+      required: [id, label, loaded, sourceNote, sectionCount, divisionCount, divisions]
+      properties:
+        id: { type: string, enum: ["2018", "2026"] }
+        label: { type: string }
+        loaded: { type: boolean }
+        sourceNote: { type: string }
+        sectionCount: { type: integer }
+        divisionCount: { type: integer }
+        divisions:
+          type: array
+          items:
+            type: object
+            required: [number, title]
+            properties:
+              number: { type: string }
+              title: { type: string }
+    MasterFormatClassification:
+      type: object
+      required: [edition, input, code, status, section, reportsUnder, division, message, ancestors]
+      properties:
+        edition: { type: string }
+        input: { type: string }
+        code: { type: [string, "null"] }
+        status: { type: string, enum: [exact, division_placeholder, rolled_up, unrecognized, malformed] }
+        section:
+          oneOf: [{ $ref: "#/components/schemas/MasterFormatSection" }, { type: "null" }]
+        reportsUnder:
+          oneOf: [{ $ref: "#/components/schemas/MasterFormatSection" }, { type: "null" }]
+        division:
+          oneOf:
+            - type: object
+              required: [number, title]
+              properties:
+                number: { type: string }
+                title: { type: string }
+            - type: "null"
+        message: { type: string }
+        ancestors:
+          type: array
+          items:
+            $ref: "#/components/schemas/MasterFormatSection"
     HealthStatus:
       type: object
       required: [status]

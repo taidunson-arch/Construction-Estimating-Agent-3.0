@@ -1,4 +1,5 @@
 import { type StoredAuditFinding } from "@workspace/db";
+import { DEFAULT_EDITION, classifyCode, editionInfo, type MasterFormatEditionId } from "@workspace/masterformat";
 import {
   type CalcLineItemInput,
   type CommercialParams,
@@ -97,6 +98,8 @@ export function runIndependentAudit(params: {
   rawItems: CalcLineItemInput[];
   primaryEstimate: ComputedEstimate;
   existingOverrides?: Map<string, StoredAuditFinding>;
+  /** MasterFormat edition the coding-integrity check runs against. Defaults to the loaded 2018 list. */
+  codingEdition?: MasterFormatEditionId;
 }): {
   primaryTotal: number;
   independentAuditorTotal: number;
@@ -113,6 +116,7 @@ export function runIndependentAudit(params: {
     primaryEstimate,
     existingOverrides,
   } = params;
+  const codingEdition = params.codingEdition ?? DEFAULT_EDITION;
 
   const primaryTotal = primaryEstimate.selectedScenario.sellingPrice;
   const independentAuditorTotal = independentRecalculateTotal(rawItems, primaryEstimate.commercial);
@@ -292,6 +296,40 @@ export function runIndependentAudit(params: {
         ? "Federal/HUD funding detected — Davis-Bacon / 29 CFR 1.6 timing and June 24, 2026 vacatur status flagged for counsel review before Gate 3."
         : "No federal funding sources listed; state tax & public-work rules verified via A14 rules table.",
       owner: "A14 Regulatory",
+      overrideReason: null,
+      overriddenBy: null,
+      overriddenAt: null,
+    })
+  );
+
+  // 9. MasterFormat coding integrity: every line's number should exist in the edition's list.
+  //    Division-level "NN 00 00" allowances are acceptable for Class 5/4 parametric work but not
+  //    once the estimate claims Class 3 or better.
+  const ed = editionInfo(codingEdition);
+  const classified = rawItems.map((i) => ({ item: i, c: classifyCode(i.csiCode, codingEdition, i.csiDivision) }));
+  const badCodes = classified.filter((x) => x.c.status === "unrecognized" || x.c.status === "malformed");
+  const placeholders = classified.filter((x) => x.c.status === "division_placeholder");
+  const rolledUp = classified.filter((x) => x.c.status === "rolled_up");
+  const classRequiresSections = ["class_1", "class_2", "class_3"].includes(estimateClass);
+  const codingFails = ed.loaded && (badCodes.length > 0 || (classRequiresSections && placeholders.length > 0));
+  const fmt = (xs: typeof classified) => xs.map((x) => `${x.item.csiCode} (${x.item.description.slice(0, 32)})`).join(", ");
+  findings.push(
+    applyExistingOverride({
+      id: "masterformat-coding",
+      checkName: `MasterFormat Coding Integrity (${ed.label})`,
+      severity: "warning",
+      status: !ed.loaded ? "pass" : codingFails ? "fail" : "pass",
+      message: !ed.loaded
+        ? `${ed.label} list is not loaded; coding not checked.`
+        : [
+            `${classified.length - badCodes.length - placeholders.length - rolledUp.length} of ${classified.length} lines carry an exact ${ed.label} number.`,
+            placeholders.length > 0 ? `${placeholders.length} division-level allowance${placeholders.length === 1 ? "" : "s"} (NN 00 00)${classRequiresSections ? ", not acceptable at Class 3 or better" : ", acceptable at Class 5/4"}: ${fmt(placeholders)}.` : "",
+            rolledUp.length > 0 ? `${rolledUp.length} reported under a listed parent: ${fmt(rolledUp)}.` : "",
+            badCodes.length > 0 ? `${badCodes.length} unrecognized or malformed, recode before Gate 3: ${fmt(badCodes)}.` : "",
+          ]
+            .filter(Boolean)
+            .join(" "),
+      owner: "A10 Auditor",
       overrideReason: null,
       overriddenBy: null,
       overriddenAt: null,

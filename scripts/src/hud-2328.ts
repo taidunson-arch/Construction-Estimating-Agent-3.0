@@ -109,7 +109,7 @@ const MAPPING: Record<string, Array<[number, number, string]>> = {
     [20, 0.8, "Mailboxes, signage, toilet & bath accessories, fire extinguishers"],
     [24, 0.2, "Window coverings / blinds (allowance)"],
   ],
-  "11 31 00": [[23, 1, "Residential appliance packages, common laundry equipment"]],
+  "11 30 13": [[23, 1, "Residential appliance packages, common laundry equipment"]],
   "14 21 00": [[27, 1, "Traction passenger elevators, 2 per building (4), 7 stops incl. garage, machine rooms, long-lead"]],
   "31 23 00": [[35, 1, "Underground garage excavation, export, perimeter shoring & dewatering"]],
   "03 30 53": [[1, 1, "Underground garage mat/slab, foundation walls, columns & shear walls"]],

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, FileSpreadsheet, FileText, AlertTriangle } from "lucide-react";
@@ -18,6 +18,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Tag, Rows, ErrorState, EmptyState, errMsg } from "@/components/kit";
 import { NativeSelect } from "@/components/native-select";
 import { ChatPanel } from "@/components/pursuit/chat-panel";
+import { codingQuery, fetchEditions, loadCodingChoice, saveCodingChoice, type CodingStandardChoice, type MfEditionInfo } from "@/lib/masterformat";
 import { EstimateTab } from "@/components/pursuit/estimate-tab";
 import { CommercialTab } from "@/components/pursuit/commercial-tab";
 import { AuditorTab } from "@/components/pursuit/auditor-tab";
@@ -34,6 +35,9 @@ export default function PursuitPage() {
     return requested && ["commercial", "audit", "gates"].includes(requested) ? requested : "estimate";
   });
   const p = useGetPursuit(id, { query: { enabled: !!id, queryKey: getGetPursuitQueryKey(id) } });
+  const [coding, setCoding] = useState<CodingStandardChoice>(() => loadCodingChoice());
+  const [editions, setEditions] = useState<MfEditionInfo[]>([]);
+  useEffect(() => { fetchEditions().then(setEditions).catch(() => setEditions([])); }, []);
   const est = useGetPursuitEstimate(id, { query: { enabled: !!id, queryKey: getGetPursuitEstimateQueryKey(id) } });
   const upd = useUpdatePursuit();
 
@@ -55,6 +59,10 @@ export default function PursuitPage() {
   const d = p.data;
   const warn = d.profileAClassWarning || ["class_3", "class_2", "class_1"].includes(d.estimateClass);
   const base = import.meta.env.BASE_URL;
+  const codingOptions = [{ value: "csi", label: "Coded by CSI division" }, ...editions.map((e) => ({ value: `masterformat:${e.id}`, label: e.loaded ? `Coded by ${e.label}` : `${e.label} (list not loaded)` }))];
+  const chooseCoding = (v: string) => { const c = v as CodingStandardChoice; setCoding(c); saveCodingChoice(c); };
+  const codingLoaded = coding === "csi" || editions.some((e) => `masterformat:${e.id}` === coding && e.loaded);
+  const exportQs = codingLoaded ? codingQuery(coding) : "";
 
   return (
     <div className="space-y-5">
@@ -79,8 +87,9 @@ export default function PursuitPage() {
             <div className="font-display text-[2.25rem] leading-none tabular-nums text-primary" data-testid="text-pursuit-total">{usdCompact(d.estimatedTotal)}</div>
             <div className="text-[12px] text-muted-foreground">selected scenario selling price</div>
             <div className="flex flex-wrap gap-2">
-              <Button asChild size="sm" variant="outline"><a href={`${base}api/pursuits/${id}/export/workbook`} download data-testid="link-export-workbook"><FileSpreadsheet className="mr-1 h-3.5 w-3.5" />Workbook .xlsx</a></Button>
-              <Button asChild size="sm" variant="outline"><a href={`${base}api/pursuits/${id}/export/proposal`} download data-testid="link-export-proposal"><FileText className="mr-1 h-3.5 w-3.5" />Basis of Estimate .md</a></Button>
+              <Button asChild size="sm" variant="outline"><a href={`${base}api/pursuits/${id}/export/workbook${exportQs}`} download data-testid="link-export-workbook"><FileSpreadsheet className="mr-1 h-3.5 w-3.5" />Workbook .xlsx</a></Button>
+              <Button asChild size="sm" variant="outline"><a href={`${base}api/pursuits/${id}/export/proposal${exportQs}`} download data-testid="link-export-proposal"><FileText className="mr-1 h-3.5 w-3.5" />Basis of Estimate .md</a></Button>
+              <NativeSelect className="h-8 w-auto text-xs" value={coding} onChange={(e) => chooseCoding(e.target.value)} options={codingOptions} aria-label="Coding standard for exports" data-testid="select-coding-standard" />
             </div>
           </div>
         </div>

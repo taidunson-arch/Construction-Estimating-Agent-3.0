@@ -39,26 +39,26 @@ export function GatesTab({ pursuitId, eor, principal }: { pursuitId: number; eor
 
   return (
     <div className="space-y-5">
-      <div className="flex items-start gap-3 border-2 border-primary bg-primary px-4 py-3 text-primary-foreground">
-        <Lock className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-        <p className="text-xs leading-relaxed"><b className="uppercase tracking-wider">Governance:</b> The agent prepares drafts only and cannot release a bid. Every gate requires a named human sign-off recorded against a specific estimate version.</p>
+      <div className="flex items-start gap-3 rounded-xl bg-sidebar px-4 py-3 text-sidebar-foreground">
+        <Lock className="mt-0.5 h-4 w-4 shrink-0 text-sidebar-primary" />
+        <p className="text-[13px] leading-relaxed">The agent prepares drafts only and cannot release a bid. Every gate needs a named human sign-off, recorded against a specific estimate version.</p>
       </div>
       {gates.isLoading ? <Rows n={4} h="h-24" /> : gates.isError ? <ErrorState onRetry={() => gates.refetch()} /> : (gates.data?.length ?? 0) === 0 ? <EmptyState title="No gates configured" /> : (
         <ol className="relative grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {gates.data!.sort((a, b) => a.gateNumber - b.gateNumber).map((g) => (
-            <li key={g.id} className={cn("flex flex-col border bg-card p-4 reveal", g.status === "approved" ? "border-grade-a/50" : g.status === "blocked" ? "border-destructive/50 hatch" : "border-card-border")} data-testid={`gate-${g.gateNumber}`}>
+            <li key={g.id} className={cn("flex flex-col rounded-xl border bg-card p-4 reveal", g.status === "approved" ? "border-grade-a/50" : g.status === "blocked" ? "border-destructive/50 hatch" : "border-card-border")} data-testid={`gate-${g.gateNumber}`}>
               <div className="flex items-center justify-between">
-                <span className="font-display text-4xl font-black text-primary/15">G{g.gateNumber}</span>
+                <span className="whitespace-nowrap font-display text-[1.45rem] leading-none text-primary">Gate {g.gateNumber}</span>
                 <Tag tone={g.status === "approved" ? "good" : g.status === "blocked" ? "bad" : "warn"}>{g.status === "approved" ? <Check className="h-3 w-3" /> : g.status === "blocked" ? <Ban className="h-3 w-3" /> : null}{g.status}</Tag>
               </div>
               <div className="mt-1 text-sm font-semibold text-primary">{g.title}</div>
               <div className="mt-2 flex flex-wrap gap-1">{g.requiredSignoffs.map((s) => <Tag key={s}>{s}</Tag>)}</div>
-              <div className="mt-2 font-mono text-[10px] text-muted-foreground">Estimate v{g.estimateVersion}</div>
+              <div className="mt-2 text-[11.5px] text-muted-foreground">Against estimate version {g.estimateVersion}</div>
               <div className="mt-auto pt-4">
                 {g.status === "approved" ? (
-                  <div className="border-t border-dashed border-card-border pt-2 text-xs">
+                  <div className="border-t border-card-border pt-2 text-xs">
                     <div className="flex items-center gap-1.5 font-semibold"><Stamp className="h-3.5 w-3.5 text-grade-a" />{g.approvedBy}</div>
-                    <div className="font-mono text-[10px] text-muted-foreground">{dateTime(g.approvedAt)}</div>
+                    <div className="text-[11px] text-muted-foreground">{dateTime(g.approvedAt)}</div>
                     {g.notes && <div className="mt-1 text-muted-foreground">{g.notes}</div>}
                   </div>
                 ) : (

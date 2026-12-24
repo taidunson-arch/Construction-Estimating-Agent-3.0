@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Plus, Pencil, Trash2, Cpu, Layers } from "lucide-react";
 import {
@@ -20,6 +20,56 @@ import { useToast } from "@/hooks/use-toast";
 import { Panel, GradeChip, Tag, EmptyState, Field, errMsg } from "@/components/kit";
 import { NativeSelect } from "@/components/native-select";
 import { usd, usdCompact, num, pct, dateShort } from "@/lib/format";
+import { divisionFromLabel, lookupCode, officialDivisionLabel, searchSections, type MfClassification, type MfSection } from "@/lib/masterformat";
+import { cn } from "@/lib/utils";
+
+/** Live MasterFormat check for the code field: a status line for a number, or matching sections for words. */
+function CodeAssist({ code, onPick }: { code: string; onPick: (s: MfSection) => void }) {
+  const [cls, setCls] = useState<MfClassification | null>(null);
+  const [hits, setHits] = useState<MfSection[]>([]);
+  const [busy, setBusy] = useState(false);
+  const ctrl = useRef<AbortController | null>(null);
+  useEffect(() => {
+    ctrl.current?.abort();
+    const q = code.trim();
+    setCls(null); setHits([]);
+    if (q.length < 2) return;
+    const c = new AbortController(); ctrl.current = c;
+    const t = setTimeout(async () => {
+      setBusy(true);
+      try {
+        if (/^\d/.test(q)) {
+          const digits = q.replace(/\D/g, "");
+          if (digits.length >= 6) setCls(await lookupCode(q, "2018", c.signal));
+          else setHits(await searchSections(q, "2018", 8, c.signal));
+        } else {
+          setHits(await searchSections(q, "2018", 8, c.signal));
+        }
+      } catch { /* aborted or offline: the field still works without the assist */ } finally { if (!c.signal.aborted) setBusy(false); }
+    }, 220);
+    return () => { clearTimeout(t); c.abort(); };
+  }, [code]);
+  if (busy && !cls && hits.length === 0) return <div className="mt-1 text-[11.5px] text-muted-foreground">Checking MasterFormat 2018…</div>;
+  if (cls) {
+    const tone = cls.status === "exact" ? "text-grade-a" : cls.status === "division_placeholder" || cls.status === "rolled_up" ? "text-grade-b" : "text-destructive";
+    return <div className={cn("mt-1 text-[11.5px] leading-snug", tone)} data-testid="text-code-assist">{cls.message}</div>;
+  }
+  if (hits.length > 0) {
+    return (
+      <ul className="mt-1 max-h-44 overflow-y-auto rounded-lg border border-card-border bg-card text-xs" data-testid="list-code-assist">
+        {hits.map((s) => (
+          <li key={s.number}>
+            <button type="button" onClick={() => onPick(s)} className="flex w-full items-baseline gap-2 px-2.5 py-1.5 text-left hover:bg-secondary" data-testid={`button-pick-${s.number}`}>
+              <span className="shrink-0 whitespace-nowrap font-mono text-[11px] text-muted-foreground">{s.number}</span>
+              <span className={cn(s.level === 2 ? "font-semibold text-primary" : "")}>{s.title}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  return null;
+}
 
 type Form = { csiDivision: string; csiCode: string; description: string; quantity: string; unit: string; unitCost: string; escalationPct: string; sourceRef: string; confidenceGrade: "A" | "B" | "C"; quoteValidUntil: string; isAiUnconfirmed: boolean };
 const emptyForm: Form = { csiDivision: "03", csiCode: "03 30 00", description: "", quantity: "", unit: "SF", unitCost: "", escalationPct: "0", sourceRef: "", confidenceGrade: "B", quoteValidUntil: "", isAiUnconfirmed: false };
@@ -67,7 +117,10 @@ function ItemDialog({ pursuitId, item, open, onOpenChange }: { pursuitId: number
         </DialogHeader>
         <div className="grid grid-cols-2 gap-3">
           <Field label="CSI division"><Input value={f.csiDivision} onChange={(e) => set("csiDivision", e.target.value)} data-testid="input-item-division" /></Field>
-          <Field label="CSI code"><Input value={f.csiCode} onChange={(e) => set("csiCode", e.target.value)} data-testid="input-item-code" /></Field>
+          <Field label="MasterFormat number" hint="Type a number, or words to search the 2018 list.">
+            <Input value={f.csiCode} onChange={(e) => set("csiCode", e.target.value)} placeholder="03 30 53 or waterproofing" data-testid="input-item-code" />
+            <CodeAssist code={f.csiCode} onPick={(s) => { setF((p) => ({ ...p, csiCode: s.number, csiDivision: officialDivisionLabel(s.division), description: p.description || s.title })); }} />
+          </Field>
           <div className="col-span-2"><Field label="Description"><Input value={f.description} onChange={(e) => set("description", e.target.value)} placeholder="Post-tensioned podium slab" data-testid="input-item-description" /></Field></div>
           <Field label="Quantity"><Input type="number" value={f.quantity} onChange={(e) => set("quantity", e.target.value)} data-testid="input-item-qty" /></Field>
           <Field label="Unit"><Input value={f.unit} onChange={(e) => set("unit", e.target.value)} data-testid="input-item-unit" /></Field>
@@ -119,27 +172,33 @@ export function EstimateTab({ pursuitId, estimate }: { pursuitId: number; estima
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Panel code="E.1" title="AACE indicative range" className="lg:col-span-2">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <div className="font-mono text-2xl font-semibold text-primary" data-testid="text-selected-price">{usd(mid)}</div>
+            <div>
+              <div className="font-display text-[1.9rem] leading-none tabular-nums text-primary" data-testid="text-selected-price">{usd(mid)}</div>
+              <div className="mt-1 text-[12px] text-muted-foreground">selected scenario selling price</div>
+            </div>
             <Tag tone="ink">{r.standard}</Tag>
           </div>
-          <div className="relative mt-5 h-8">
-            <div className="absolute inset-x-0 top-3 h-2 bg-gradient-to-r from-cyan/30 via-primary/50 to-cyan/30" />
-            <div className="absolute top-0 h-8 w-[2px] bg-accent" style={{ left: `${Math.min(100, Math.max(0, ((mid - r.lowAmount) / span) * 100))}%` }} />
+          <div className="relative mt-6 h-9">
+            <div className="absolute inset-x-0 top-4 h-px bg-primary/30" />
+            <div className="absolute top-4 h-1.5 -translate-y-[2.5px] rounded-sm bg-primary/15" style={{ left: 0, right: 0 }} />
+            <div className="absolute top-2 h-5 w-px bg-primary/50" style={{ left: 0 }} />
+            <div className="absolute top-2 h-5 w-px bg-primary/50" style={{ right: 0 }} />
+            <div className="absolute top-0 h-9 w-[2px] bg-accent" style={{ left: `${Math.min(100, Math.max(0, ((mid - r.lowAmount) / span) * 100))}%` }} />
           </div>
-          <div className="mt-1 flex justify-between font-mono text-[11px]">
-            <span><span className="text-muted-foreground">Low {pct(r.lowPct, 0)}</span> <b className="text-primary">{usdCompact(r.lowAmount)}</b></span>
-            <span><b className="text-primary">{usdCompact(r.highAmount)}</b> <span className="text-muted-foreground">High +{pct(r.highPct, 0)}</span></span>
+          <div className="mt-1 flex justify-between text-[12px] tabular-nums">
+            <span><b className="font-semibold text-primary">{usdCompact(r.lowAmount)}</b> <span className="text-muted-foreground">low, {pct(r.lowPct, 0)}</span></span>
+            <span><span className="text-muted-foreground">high, +{pct(r.highPct, 0)}</span> <b className="font-semibold text-primary">{usdCompact(r.highAmount)}</b></span>
           </div>
         </Panel>
         <Panel code="E.2" title="Confidence grades">
-          <div className="flex h-3 w-full overflow-hidden">
+          <div className="flex h-3 w-full gap-0.5 overflow-hidden rounded-sm">
             <div className="bg-grade-a" style={{ width: `${g.gradeAPct}%` }} />
             <div className="bg-grade-b" style={{ width: `${g.gradeBPct}%` }} />
             <div className="bg-grade-c" style={{ width: `${g.gradeCPct}%` }} />
           </div>
           <div className="mt-3 space-y-1.5 text-xs">
             {[["A", "Firm quotes", g.gradeAPct], ["B", "Historical / adjusted", g.gradeBPct], ["C", "Parametric / assumed", g.gradeCPct]].map(([k, l, v]) => (
-              <div key={k as string} className="flex items-center gap-2"><GradeChip grade={k as string} /><span className="flex-1">{l}</span><span className="font-mono font-semibold">{pct(v as number)}</span></div>
+              <div key={k as string} className="flex items-center gap-2"><GradeChip grade={k as string} /><span className="flex-1">{l}</span><span className="font-semibold tabular-nums">{pct(v as number)}</span></div>
             ))}
           </div>
         </Panel>
@@ -149,11 +208,11 @@ export function EstimateTab({ pursuitId, estimate }: { pursuitId: number; estima
         {estimate.divisionRollups.length === 0 ? <div className="p-4"><EmptyState title="No divisions yet" body="Add line items or run the parametric generator." /></div> : (
           <div className="divide-y divide-card-border">
             {estimate.divisionRollups.map((d) => (
-              <button key={d.csiDivision} onClick={() => setDivFilter(divFilter === d.csiDivision ? "" : d.csiDivision)} className={`grid w-full grid-cols-[56px_1fr_110px_60px] items-center gap-3 px-4 py-2 text-left text-xs transition-colors hover:bg-primary/[0.04] ${divFilter === d.csiDivision ? "bg-accent/10" : ""}`} data-testid={`row-division-${d.csiDivision}`}>
-                <span className="font-mono font-semibold text-accent">Div {d.csiDivision}</span>
-                <div className="h-2 bg-primary/10"><div className="h-full bg-primary" style={{ width: `${Math.min(100, d.sharePct)}%` }} /></div>
-                <span className="text-right font-mono font-semibold">{usd(d.subtotal)}</span>
-                <span className="text-right font-mono text-muted-foreground">{pct(d.sharePct)}</span>
+              <button key={d.csiDivision} onClick={() => setDivFilter(divFilter === d.csiDivision ? "" : d.csiDivision)} className={`grid w-full grid-cols-[minmax(150px,220px)_1fr_110px_60px] items-center gap-3 px-4 py-2 text-left text-xs transition-colors hover:bg-primary/[0.04] ${divFilter === d.csiDivision ? "bg-accent/10" : ""}`} data-testid={`row-division-${d.csiDivision}`}>
+                <span className="truncate text-[12px]"><span className="font-mono text-[11.5px] text-muted-foreground">{divisionFromLabel(d.csiDivision).number}</span> <span className="text-foreground/85">{divisionFromLabel(d.csiDivision).title ?? d.csiDivision}</span></span>
+                <div className="h-[7px] rounded-[2px] bg-primary/8"><div className="h-full rounded-[2px] bg-primary/70" style={{ width: `${Math.min(100, d.sharePct)}%` }} /></div>
+                <span className="text-right font-semibold tabular-nums">{usd(d.subtotal)}</span>
+                <span className="text-right tabular-nums text-muted-foreground">{pct(d.sharePct)}</span>
               </button>
             ))}
           </div>
@@ -162,7 +221,7 @@ export function EstimateTab({ pursuitId, estimate }: { pursuitId: number; estima
 
       <Panel
         code="E.4"
-        title={<>Line items {divFilter && <span className="ml-1 font-mono text-accent normal-case">Div {divFilter}</span>}</>}
+        title={<>Line items{divFilter && <span className="ml-2 font-sans text-[13px] font-normal text-muted-foreground">in division {divFilter}</span>}</>}
         bodyClass="p-0"
         actions={
           <>
@@ -176,7 +235,7 @@ export function EstimateTab({ pursuitId, estimate }: { pursuitId: number; estima
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
-              <thead><tr className="border-b border-card-border bg-secondary/40 text-left">{["Code", "Description", "Qty", "Unit $", "Esc", "Extended", "Gr", "Source", ""].map((h) => <th key={h} className="label-caps px-3 py-2 font-normal">{h}</th>)}</tr></thead>
+              <thead><tr className="border-b border-card-border text-left">{["Code", "Description", "Quantity", "Unit cost", "Escalation", "Extended", "Grade", "Source", ""].map((h, i) => <th key={h} className={`label-caps px-3 py-2 ${[2, 3, 4, 5].includes(i) ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
               <tbody>
                 {items.map((i) => (
                   <tr key={i.id} className="group border-b border-card-border/60 hover:bg-primary/[0.03]" data-testid={`row-item-${i.id}`}>
@@ -197,7 +256,7 @@ export function EstimateTab({ pursuitId, estimate }: { pursuitId: number; estima
                   </tr>
                 ))}
               </tbody>
-              <tfoot><tr className="bg-primary text-primary-foreground"><td colSpan={5} className="px-3 py-2 font-mono text-[10px] uppercase tracking-widest">Direct cost subtotal</td><td className="px-3 py-2 text-right font-mono font-semibold">{usd(estimate.directCostSubtotal)}</td><td colSpan={3} /></tr></tfoot>
+              <tfoot><tr className="border-t-2 border-primary"><td colSpan={5} className="px-3 py-2.5 text-[12.5px] font-semibold text-primary">Direct cost subtotal</td><td className="px-3 py-2.5 text-right font-mono font-semibold text-primary">{usd(estimate.directCostSubtotal)}</td><td colSpan={3} /></tr></tfoot>
             </table>
           </div>
         )}

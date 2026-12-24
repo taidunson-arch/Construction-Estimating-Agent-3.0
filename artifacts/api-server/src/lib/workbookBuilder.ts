@@ -2,6 +2,89 @@ import * as XLSX from "xlsx";
 import { type ComputedEstimate } from "./calcEngine";
 import { evaluateRegulatoryDeterminations } from "./regulatoryEngine";
 import { type StoredAuditFinding } from "@workspace/db";
+import {
+  DEFAULT_EDITION,
+  buildMasterFormatRollup,
+  classifyCode,
+  editionInfo,
+  isEditionId,
+  type MasterFormatEditionId,
+  type MasterFormatRollup,
+} from "@workspace/masterformat";
+
+/** Which coding standard the exports are organised by. */
+export type CodingStandard = "csi_division" | "masterformat";
+export interface CodingOptions {
+  standard: CodingStandard;
+  edition: MasterFormatEditionId;
+}
+export const DEFAULT_CODING: CodingOptions = { standard: "csi_division", edition: DEFAULT_EDITION };
+
+/**
+ * Parse `?format=masterformat&edition=2018` style query options. Returns an error string when the
+ * request names a standard or edition that is not available, so routes can answer 400.
+ */
+export function parseCodingOptions(query: { format?: unknown; edition?: unknown }): { coding: CodingOptions; error?: undefined } | { coding?: undefined; error: string } {
+  const format = typeof query.format === "string" ? query.format.toLowerCase() : "";
+  if (!format || format === "csi" || format === "csi_division") return { coding: DEFAULT_CODING };
+  if (format !== "masterformat" && format !== "mf") return { error: `Unknown format "${query.format}". Use csi or masterformat.` };
+  const edition = typeof query.edition === "string" && query.edition ? query.edition : DEFAULT_EDITION;
+  if (!isEditionId(edition)) return { error: `Unknown MasterFormat edition "${edition}". Known editions: 2018, 2026.` };
+  const info = editionInfo(edition);
+  if (!info.loaded) return { error: `${info.label} is registered but its number list is not loaded. ${info.sourceNote}` };
+  return { coding: { standard: "masterformat", edition } };
+}
+
+export function codingFileSuffix(coding: CodingOptions): string {
+  return coding.standard === "masterformat" ? `_MasterFormat${coding.edition}` : "";
+}
+
+function masterFormatSheets(rollup: MasterFormatRollup, estimate: ComputedEstimate): { structure: unknown[][]; check: unknown[][] } {
+  const ed = rollup.edition;
+  const structure: unknown[][] = [
+    [`${ed.label.toUpperCase()} STRUCTURE (DRAFT ONLY)`],
+    ["Edition", ed.label, "Numbers in list", ed.sectionCount],
+    ["Source", ed.sourceNote],
+    ["Reading", "Division rows carry the division subtotal and share of direct cost. Section rows are the Level 2 titles each line reports under. Line rows show the coding status against the edition."],
+    [],
+    ["Number", "Title / Description", "Extended Cost ($)", "Share of Direct (%)", "Items", "Grade", "Coding Status", "Engine Code"],
+  ];
+  for (const d of rollup.divisions) {
+    structure.push([`Division ${d.number}`, d.title, d.subtotal, d.sharePct, d.itemCount, "", "", ""]);
+    for (const s of d.sections) {
+      structure.push([s.number, s.title, s.subtotal, "", s.itemCount, "", s.level === 1 ? "division-level allowance" : "", ""]);
+      for (const l of s.lines) {
+        const c = l.classification;
+        structure.push([c.code ?? c.input, `    ${l.description}`, l.extendedCost, "", "", l.confidenceGrade ?? "", c.status, l.csiCode]);
+      }
+    }
+  }
+  structure.push([]);
+  structure.push(["DIRECT COST SUBTOTAL", "", rollup.directCostSubtotal, 100, estimate.items.length, "", "", ""]);
+  if (rollup.unplaced.length > 0) {
+    structure.push([]);
+    structure.push(["NOT PLACED IN ANY DIVISION"]);
+    for (const l of rollup.unplaced) structure.push([l.csiCode, l.description, l.extendedCost, "", "", l.confidenceGrade ?? "", l.classification.status, l.csiCode]);
+  }
+  structure.push([]);
+  structure.push(["CODING STATUS COUNTS", "exact", rollup.counts.exact, "division_placeholder", rollup.counts.division_placeholder, "rolled_up", rollup.counts.rolled_up, `unrecognized ${rollup.counts.unrecognized}, malformed ${rollup.counts.malformed}`]);
+
+  const check: unknown[][] = [
+    [`CODING CHECK AGAINST ${ed.label.toUpperCase()}`],
+    ["Status meanings", "exact: number is in the list. division_placeholder: NN 00 00 allowance, acceptable at Class 5/4. rolled_up: number not listed, reported under its listed parent. unrecognized: no listed parent below the division. malformed: not a MasterFormat-shaped number."],
+    [],
+    ["ID", "Engine Code", "Normalized", "Status", "Reports Under", "Section Title", "Description", "Extended Cost ($)", "Note"],
+  ];
+  for (const d of rollup.divisions) for (const s of d.sections) for (const l of s.lines) {
+    const c = l.classification;
+    check.push([l.id, l.csiCode, c.code ?? "", c.status, c.reportsUnder?.number ?? "", c.reportsUnder?.title ?? "", l.description, l.extendedCost, c.message]);
+  }
+  for (const l of rollup.unplaced) {
+    const c = l.classification;
+    check.push([l.id, l.csiCode, c.code ?? "", c.status, "", "", l.description, l.extendedCost, c.message]);
+  }
+  return { structure, check };
+}
 
 export interface WorkbookPursuitMeta {
   id: number;
@@ -40,8 +123,11 @@ export function buildEstimateWorkbookBuffer(params: {
     approvedAt: Date | null;
     notes: string | null;
   }>;
+  coding?: CodingOptions;
 }): Buffer {
   const { pursuit, estimate, auditFindings, gates } = params;
+  const coding = params.coding ?? DEFAULT_CODING;
+  const mf = coding.standard === "masterformat" ? buildMasterFormatRollup(estimate.items, coding.edition) : null;
   const wb = XLSX.utils.book_new();
 
   // 1. Summary
@@ -56,6 +142,7 @@ export function buildEstimateWorkbookBuffer(params: {
     ["Gross SF", pursuit.gsf, "Units / Floors", `${pursuit.unitCount} units / ${pursuit.floorCount} floors`],
     ["Estimator of Record", pursuit.estimatorOfRecord, "Principal Approver", pursuit.principalApprover],
     ["Bid Date", pursuit.bidDate ?? "TBD", "Labor Mode", pursuit.laborMode],
+    ["Coding Standard", mf ? mf.edition.label : "CSI division rollup (engine labels)", "", ""],
     [],
     ["COST SUMMARY", "AMOUNT ($)", "$/GSF", "$/UNIT"],
     ["Direct Cost Subtotal", estimate.directCostSubtotal, +(estimate.directCostSubtotal / Math.max(1, pursuit.gsf)).toFixed(2), pursuit.unitCount > 0 ? +(estimate.directCostSubtotal / pursuit.unitCount).toFixed(2) : 0],
@@ -75,9 +162,18 @@ export function buildEstimateWorkbookBuffer(params: {
     [`High (+${estimate.indicativeRange.highPct}%)`, estimate.indicativeRange.highAmount],
     [],
     ["DIVISION ROLLUPS", "SUBTOTAL ($)", "SHARE (%)", "LINE ITEMS"],
-    ...estimate.divisionRollups.map((d) => [d.csiDivision, d.subtotal, d.sharePct, d.itemCount]),
+    ...(mf
+      ? mf.divisions.map((d) => [`Division ${d.number} - ${d.title}`, d.subtotal, d.sharePct, d.itemCount])
+      : estimate.divisionRollups.map((d) => [d.csiDivision, d.subtotal, d.sharePct, d.itemCount])),
   ];
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summaryRows), "Summary");
+
+  // 1b. MasterFormat structure and coding check (only when the export is organised by MasterFormat)
+  if (mf) {
+    const sheets = masterFormatSheets(mf, estimate);
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sheets.structure as unknown[][]), `MasterFormat ${mf.edition.id}`);
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sheets.check as unknown[][]), "Coding Check");
+  }
 
   // 2. Inputs
   const inputsRows = [
@@ -116,11 +212,17 @@ export function buildEstimateWorkbookBuffer(params: {
 
   // 4. Estimate Detail
   const detailRows = [
-    ["ID", "CSI Division", "CSI Code", "Description", "Quantity", "Unit", "Unit Cost ($)", "Escalation (%)", "Extended Cost ($)", "Confidence Grade", "AI Unconfirmed", "Quote Valid Until", "Source Reference"],
+    ["ID", "CSI Division", "CSI Code", ...(mf ? [`${mf.edition.label} Section`, "Coding Status"] : []), "Description", "Quantity", "Unit", "Unit Cost ($)", "Escalation (%)", "Extended Cost ($)", "Confidence Grade", "AI Unconfirmed", "Quote Valid Until", "Source Reference"],
     ...estimate.items.map((i) => [
       i.id,
       i.csiDivision,
       i.csiCode,
+      ...(mf
+        ? (() => {
+            const c = classifyCode(i.csiCode, coding.edition, i.csiDivision);
+            return [c.reportsUnder ? `${c.reportsUnder.number} ${c.reportsUnder.title}` : "", c.status];
+          })()
+        : []),
       i.description,
       i.quantity,
       i.unit,
@@ -213,8 +315,11 @@ export function buildBasisOfEstimateMarkdown(params: {
   pursuit: WorkbookPursuitMeta;
   estimate: ComputedEstimate;
   auditFindings: StoredAuditFinding[];
+  coding?: CodingOptions;
 }): string {
   const { pursuit, estimate, auditFindings } = params;
+  const coding = params.coding ?? DEFAULT_CODING;
+  const mf = coding.standard === "masterformat" ? buildMasterFormatRollup(estimate.items, coding.edition) : null;
   const reg = evaluateRegulatoryDeterminations({
     state: pursuit.locationState as "OR" | "CA" | "WA",
     fundingSources: pursuit.fundingSources,
@@ -229,6 +334,36 @@ export function buildBasisOfEstimateMarkdown(params: {
         `| ${d.csiDivision} | $${d.subtotal.toLocaleString("en-US", { minimumFractionDigits: 2 })} | ${d.sharePct}% | ${d.itemCount} |`
     )
     .join("\n");
+
+  const usd2 = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+  const mfSection = mf
+    ? `## 3. ${mf.edition.label} Summary
+Organised by ${mf.edition.label} (${mf.edition.sectionCount.toLocaleString()} numbers). Division rows carry the division subtotal; section rows are the Level 2 titles each line reports under.
+
+| Number | Title | Subtotal | Share | Items |
+| --- | --- | ---: | ---: | ---: |
+${mf.divisions
+  .map((d) =>
+    [`| **Division ${d.number}** | **${d.title}** | **${usd2(d.subtotal)}** | ${d.sharePct}% | ${d.itemCount} |`]
+      .concat(d.sections.map((s) => `| ${s.number} | ${s.title} | ${usd2(s.subtotal)} | | ${s.itemCount} |`))
+      .join("\n")
+  )
+  .join("\n") || "| No line items yet | | $0.00 | 0% | 0 |"}
+
+**Coding check:** ${mf.counts.exact} exact, ${mf.counts.division_placeholder} division-level allowances, ${mf.counts.rolled_up} reported under a listed parent, ${mf.counts.unrecognized} unrecognized, ${mf.counts.malformed} malformed.${
+        mf.counts.unrecognized + mf.counts.malformed > 0
+          ? ` Review the unrecognized lines before Gate 3: ${mf.divisions
+              .flatMap((d) => d.sections.flatMap((s) => s.lines))
+              .concat(mf.unplaced)
+              .filter((l) => l.classification.status === "unrecognized" || l.classification.status === "malformed")
+              .map((l) => `${l.csiCode} (${l.description.slice(0, 40)})`)
+              .join(", ")}.`
+          : ""
+      }`
+    : `## 3. CSI Division Summary
+| CSI Division | Subtotal | Share | Items |
+| --- | ---: | ---: | ---: |
+${divLines || "| No line items yet | $0.00 | 0% | 0 |"}`;
 
   const scenarioLines = estimate.scenarios
     .map(
@@ -252,6 +387,7 @@ export function buildBasisOfEstimateMarkdown(params: {
 - **Delivery Method:** ${pursuit.deliveryMethod.replace("_", " ").toUpperCase()}
 - **Labor Basis:** ${pursuit.laborMode.replace("_", " ")}
 - **Bid Date:** ${pursuit.bidDate ?? "TBD"}
+- **Coding Standard:** ${mf ? mf.edition.label : "CSI division rollup (engine labels)"}
 
 ## 2. Executive Cost Summary
 - **Direct Cost Subtotal:** $${estimate.directCostSubtotal.toLocaleString("en-US", { minimumFractionDigits: 2 })}
@@ -264,10 +400,7 @@ export function buildBasisOfEstimateMarkdown(params: {
 - **Indicative AACE 56R-08 Range (${estimate.indicativeRange.lowPct}% to +${estimate.indicativeRange.highPct}%):** $${estimate.indicativeRange.lowAmount.toLocaleString()} – $${estimate.indicativeRange.highAmount.toLocaleString()}
 - **Confidence Grade Mix:** Grade A ${estimate.gradeBreakdown.gradeAPct}% | Grade B ${estimate.gradeBreakdown.gradeBPct}% | Grade C ${estimate.gradeBreakdown.gradeCPct}%
 
-## 3. CSI Division Summary
-| CSI Division | Subtotal | Share | Items |
-| --- | ---: | ---: | ---: |
-${divLines || "| No line items yet | $0.00 | 0% | 0 |"}
+${mfSection}
 
 ## 4. Commercial Margin Scenarios (Circular Bond, Insurance & Tax Solved)
 | Margin | Equiv Markup | Bond | GL Insurance | Tax | Profit | Selling Price | $/GSF |

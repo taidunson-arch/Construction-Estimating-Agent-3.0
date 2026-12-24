@@ -78,21 +78,21 @@ export function CommercialTab({ pursuitId, estimate }: { pursuitId: number; esti
 
       <div className="space-y-5">
         <Panel code="C.2" title="Cost basis build-up">
-          <div className="space-y-1.5 font-mono text-xs">
-            {stack.map(([l, v]) => <div key={l} className="flex justify-between border-b border-dashed border-card-border pb-1"><span className="text-muted-foreground">{l}</span><span>{usd(v)}</span></div>)}
-            <div className="flex justify-between pt-1 text-sm font-semibold text-primary"><span>Total cost basis</span><span>{usd(estimate.totalCostBasis)}</span></div>
+          <div className="text-[13px] tabular-nums">
+            {stack.map(([l, v]) => <div key={l} className="flex justify-between border-b border-card-border py-1.5"><span className="text-muted-foreground">{l}</span><span className="font-mono">{usd(v)}</span></div>)}
+            <div className="flex justify-between border-t-2 border-primary pt-2 text-sm font-semibold text-primary"><span>Total cost basis</span><span className="font-mono">{usd(estimate.totalCostBasis)}</span></div>
           </div>
         </Panel>
-        <Panel code="C.3" title="Circular-solved margin scenarios" bodyClass="p-0" actions={<Tag>bond, insurance, tax on selling price</Tag>}>
+        <Panel code="C.3" title="Circular-solved margin scenarios" bodyClass="p-0" actions={<span className="text-[11.5px] text-muted-foreground">bond, insurance and tax solved on the selling price</span>}>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
-              <thead><tr className="border-b border-card-border bg-secondary/40 text-left">{["Margin", "Markup eq.", "Bond", "Insurance", "Tax", "Profit", "Selling price", "$/GSF", "$/Unit", "Iter"].map((h) => <th key={h} className="label-caps px-3 py-2 text-right font-normal first:text-left">{h}</th>)}</tr></thead>
+              <thead><tr className="border-b border-card-border bg-secondary/40 text-left">{["Margin", "Equivalent markup", "Bond", "Insurance", "Tax", "Profit", "Selling price", "Per GSF", "Per unit", "Iterations"].map((h) => <th key={h} className="label-caps px-3 py-2 text-right first:text-left">{h}</th>)}</tr></thead>
               <tbody>
                 {estimate.scenarios.map((s) => {
                   const sel = Math.abs(s.marginPct - estimate.selectedScenario.marginPct) < 0.001;
                   return (
                     <tr key={s.marginPct} className={cn("border-b border-card-border/60 font-mono", sel ? "bg-accent/10" : "hover:bg-primary/[0.03]")} data-testid={`row-scenario-${s.marginPct}`}>
-                      <td className="px-3 py-2 font-semibold">{sel && <span className="mr-1.5 inline-block h-1.5 w-1.5 bg-accent align-middle" />}{pct(s.marginPct)}</td>
+                      <td className="whitespace-nowrap px-3 py-2 font-semibold">{sel && <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-accent align-middle" />}{pct(s.marginPct)}</td>
                       <td className="px-3 py-2 text-right text-muted-foreground">{pct(s.equivalentMarkupPct, 2)}</td>
                       <td className="px-3 py-2 text-right">{usd(s.bondAmount)}</td>
                       <td className="px-3 py-2 text-right">{usd(s.insuranceAmount)}</td>

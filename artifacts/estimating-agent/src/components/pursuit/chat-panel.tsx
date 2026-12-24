@@ -30,11 +30,11 @@ function Attachment({ a }: { a: ChatAttachment }) {
   const isX = a.fileType.includes("xls") || a.url.includes("workbook");
   const href = a.url.startsWith("http") ? a.url : `${import.meta.env.BASE_URL.replace(/\/$/, "")}${a.url.startsWith("/") ? "" : "/"}${a.url}`;
   return (
-    <a href={href} download className="group flex items-center gap-3 border border-primary/30 bg-background/60 px-3 py-2 transition-colors hover:border-accent hover:bg-accent/5" data-testid={`link-attachment-${a.label}`}>
-      <div className="flex h-8 w-8 items-center justify-center bg-primary text-primary-foreground">{isX ? <FileSpreadsheet className="h-4 w-4" /> : <FileText className="h-4 w-4" />}</div>
+    <a href={href} download className="group flex items-center gap-3 rounded-lg border border-primary/30 bg-background/60 px-3 py-2 transition-colors hover:border-accent hover:bg-accent/5" data-testid={`link-attachment-${a.label}`}>
+      <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground">{isX ? <FileSpreadsheet className="h-4 w-4" /> : <FileText className="h-4 w-4" />}</div>
       <div className="min-w-0 flex-1">
         <div className="truncate text-xs font-semibold text-primary">{a.label}</div>
-        <div className="font-mono text-[10px] uppercase text-muted-foreground">{a.fileType}</div>
+        <div className="text-[11px] text-muted-foreground">{a.fileType}</div>
       </div>
       <Download className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-y-0.5 group-hover:text-accent" />
     </a>
@@ -45,14 +45,14 @@ function Bubble({ role, content, skills, attachments, at, streaming, msg, pursui
   const user = role === "user";
   return (
     <div className={cn("reveal flex flex-col gap-1.5", user ? "items-end" : "items-start")}>
-      <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-        <span className={user ? "text-steel" : "text-accent"}>{user ? "Estimator" : "A0 Lead Estimator"}</span>
+      <div className="flex items-center gap-2 text-[11.5px] text-muted-foreground">
+        <span className={cn("font-semibold", user ? "text-steel" : "text-primary")}>{user ? "Estimator" : "A0 lead estimator"}</span>
         {at && <span>{dateTime(at)}</span>}
       </div>
       {!user && skills.length > 0 && (
         <div className="flex flex-wrap gap-1">{skills.map((s) => <Tag key={s} tone="ink">{s}</Tag>)}</div>
       )}
-      <div className={cn("max-w-[92%] whitespace-pre-wrap px-3 py-2 text-[13px] leading-relaxed", user ? "bg-primary text-primary-foreground" : "border border-card-border bg-background/70", streaming && "caret-blink")}>
+      <div className={cn("max-w-[92%] whitespace-pre-wrap rounded-lg px-3 py-2 text-[13px] leading-relaxed", user ? "bg-primary text-primary-foreground" : "border border-card-border bg-background/70", streaming && "caret-blink")}>
         {content || (streaming ? "" : "(empty)")}
       </div>
       {live && <LiveTrace tools={live} />}
@@ -147,20 +147,17 @@ export function ChatPanel({ pursuitId }: { pursuitId: number }) {
   const list = msgs.data ?? [];
 
   return (
-    <div className="flex h-[calc(100dvh-220px)] min-h-[520px] flex-col border border-card-border bg-card">
-      <header className="flex items-center justify-between border-b border-card-border px-4 py-2.5">
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-[10px] font-semibold text-accent">A0</span>
-          <h2 className="text-[13px] font-semibold uppercase tracking-wide text-primary">Claude Lead Estimator</h2>
-        </div>
-        <span className="font-mono text-[10px] text-muted-foreground">{streaming ? "streaming" : "drafts only"}</span>
+    <div className="flex h-[calc(100dvh-220px)] min-h-[520px] flex-col overflow-hidden rounded-2xl border border-card-border bg-card shadow-sm">
+      <header className="flex items-center justify-between border-b border-card-border px-4 py-3">
+        <h2 className="font-display text-[16px] text-primary">Lead estimator</h2>
+        <span className="text-[11.5px] text-muted-foreground">{streaming ? "Working" : "Drafts only"}</span>
       </header>
       <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto px-4 py-4" data-testid="chat-scroll">
         {msgs.isLoading ? <Rows n={4} h="h-14" /> : msgs.isError ? <ErrorState onRetry={() => msgs.refetch()} /> : list.length === 0 && !pendingUser ? (
           <div className="flex h-full flex-col items-center justify-center text-center">
             <Sparkles className="mb-3 h-6 w-6 text-accent" strokeWidth={1.5} />
-            <div className="font-display text-lg font-semibold text-primary">The desk is set.</div>
-            <p className="mt-1 max-w-xs text-xs text-muted-foreground">Ask A0 to diarize scope, run quantities, or draft a basis of estimate. The Resolver loads only the skills each turn needs.</p>
+            <div className="font-display text-lg text-primary">Nothing asked yet</div>
+            <p className="mt-1 max-w-xs text-xs text-muted-foreground">Ask the lead estimator to diarize scope, run quantities, or draft a basis of estimate. It loads only the skills each turn needs.</p>
           </div>
         ) : (
           <>
@@ -169,7 +166,7 @@ export function ChatPanel({ pursuitId }: { pursuitId: number }) {
             {pendingUser && <Bubble role="assistant" content={draft} skills={skills} attachments={atts} streaming={streaming} live={tools} />}
           </>
         )}
-        {error && <div className="border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive" data-testid="text-chat-error">{error}</div>}
+        {error && <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive" data-testid="text-chat-error">{error}</div>}
       </div>
       <div className="border-t border-card-border p-3">
         <div className="mb-2 flex gap-1.5 overflow-x-auto pb-1">
@@ -178,7 +175,7 @@ export function ChatPanel({ pursuitId }: { pursuitId: number }) {
               key={q.hint}
               disabled={streaming}
               onClick={() => { setInput(q.prompt); setHint(q.hint); }}
-              className={cn("shrink-0 border px-2 py-1 font-mono text-[10px] uppercase tracking-wide transition-colors disabled:opacity-40", hint === q.hint ? "border-accent bg-accent text-accent-foreground" : "border-primary/25 text-primary hover:border-primary")}
+              className={cn("shrink-0 rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors disabled:opacity-40", hint === q.hint ? "border-accent bg-accent text-accent-foreground" : "border-primary/25 text-primary hover:border-primary")}
               data-testid={`button-quick-${q.hint}`}
             >
               {q.label}
@@ -187,6 +184,7 @@ export function ChatPanel({ pursuitId }: { pursuitId: number }) {
         </div>
         <div className="flex gap-2">
           <Textarea
+            id="chat-input"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input, hint); } }}

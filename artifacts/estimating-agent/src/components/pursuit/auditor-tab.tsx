@@ -46,12 +46,12 @@ export function AuditorTab({ pursuitId, defaultApprover }: { pursuitId: number; 
 
   return (
     <div className="space-y-5">
-      <div className={`flex flex-wrap items-center justify-between gap-3 border px-4 py-3 ${r.releaseBlocked ? "hatch border-destructive/50" : "border-grade-a/40 bg-grade-a/5"}`} data-testid="status-release">
+      <div className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 ${r.releaseBlocked ? "hatch border-destructive/50" : "border-grade-a/40 bg-grade-a/5"}`} data-testid="status-release">
         <div className="flex items-center gap-3">
           {r.releaseBlocked ? <ShieldAlert className="h-5 w-5 text-destructive" /> : <ShieldCheck className="h-5 w-5 text-grade-a" />}
           <div>
-            <div className={`text-sm font-bold uppercase tracking-wide ${r.releaseBlocked ? "text-destructive" : "text-grade-a"}`}>{r.releaseBlocked ? "Release blocked" : "Audit clear"}</div>
-            <div className="font-mono text-[11px] text-muted-foreground">Last run {dateTime(r.runAt)}</div>
+            <div className={`font-display text-[17px] ${r.releaseBlocked ? "text-destructive" : "text-grade-a"}`}>{r.releaseBlocked ? "Release is blocked" : "Audit is clear"}</div>
+            <div className="text-[12px] text-muted-foreground">Last run {dateTime(r.runAt)}</div>
           </div>
         </div>
         {runBtn}
@@ -73,10 +73,10 @@ export function AuditorTab({ pursuitId, defaultApprover }: { pursuitId: number; 
                 <div>
                   <div className="text-sm font-semibold text-primary">{f.checkName}</div>
                   <div className="text-xs text-muted-foreground">{f.message}</div>
-                  <div className="mt-1 font-mono text-[10px] text-muted-foreground">Owner: {f.owner}</div>
+                  <div className="mt-1 text-[11.5px] text-muted-foreground">Owned by {f.owner}</div>
                   {f.status === "overridden" && (
                     <div className="mt-2 border-l-2 border-grade-b pl-2 text-xs">
-                      <span className="font-semibold">{f.overriddenBy}</span> <span className="font-mono text-[10px] text-muted-foreground">{dateTime(f.overriddenAt)}</span>
+                      <span className="font-semibold">{f.overriddenBy}</span> <span className="text-[11px] text-muted-foreground">{dateTime(f.overriddenAt)}</span>
                       <div className="font-serif-i text-sm">"{f.overrideReason}"</div>
                     </div>
                   )}

@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sitka Apartments rebuild cost</title>
+<meta name="claude:search" content="A one-page construction cost report for rebuilding the Sitka Apartments in Portland's Pearl District at 2026 prices. It shows the cost per unit, how the general contractor's price builds up from trade costs to markups, the HUD-2328 Schedule of Values restatement, the Oregon BOLI prevailing wage basis, sensitivities, and open items. Forest green and ivory estimate summary, Class 5 parametric estimate.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Palette: ledger paper and a forest-green spine, gold reserved for the garage and for what needs a decision */
+  --forest: #1E3D2F;
+  --forest-deep: #152C22;
+  --ivory: #F3EEE1;
+  --paper: #FCFAF4;
+  --ink: #1F241F;
+  --muted: #666D62;
+  --rule: #D8D1BE;
+  --gold: #B3832A;
+  --gold-soft: #EADFC2;
+  --moss: #2E7A52;
+  --moss-soft: #CFE0D4;
+  --warn: #9A4A1C;
+  --display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --body: "Source Sans 3", "Segoe UI", Helvetica, Arial, sans-serif;
+  /* Layout: a sticky green spine on the left carries the figure that matters; the ivory page to its right carries the evidence */
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+a { color: var(--forest); }
+.page { display: grid; grid-template-columns: 320px minmax(0, 1fr); min-height: 100vh; }
+
+/* Spine */
+.spine {
+  background: var(--forest);
+  color: #EEF2EA;
+  padding: 40px 32px 48px;
+  display: flex; flex-direction: column; gap: 36px;
+}
+.spine h1 { font-family: var(--display); font-weight: 500; font-size: 28px; line-height: 1.15; margin: 0 0 6px; text-wrap: balance; letter-spacing: -0.01em; }
+.spine .address { margin: 0; color: #C6D3C8; font-size: 15px; }
+.spine .meta { margin: 14px 0 0; padding: 0; list-style: none; font-size: 14px; color: #C6D3C8; display: grid; gap: 3px; }
+.spine .meta li { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid rgba(255,255,255,.12); padding-top: 4px; }
+.spine .meta li span:last-child { color: #EEF2EA; }
+.hero .per-unit { font-family: var(--display); font-weight: 600; font-size: 56px; line-height: 1; letter-spacing: -0.02em; margin: 0; color: #FFFFFF; font-variant-numeric: lining-nums tabular-nums; }
+.hero .per-unit small { display: block; font-family: var(--body); font-weight: 400; font-size: 15px; letter-spacing: 0; color: #C6D3C8; margin-top: 8px; }
+.hero .also { margin: 18px 0 0; padding: 14px 0 0; border-top: 1px solid var(--gold); display: grid; gap: 6px; font-size: 15px; color: #DDE5DB; }
+.hero .also b { font-weight: 600; color: #FFFFFF; }
+.trail h2 { font-family: var(--body); font-weight: 600; font-size: 13px; letter-spacing: .02em; color: #C6D3C8; margin: 0 0 10px; }
+.trail ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.trail li { position: relative; padding: 0 0 16px 18px; border-left: 1px solid rgba(255,255,255,.25); font-size: 14px; color: #C6D3C8; }
+.trail li:last-child { padding-bottom: 0; }
+.trail li::before { content: ""; position: absolute; left: -5px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--forest); border: 1.5px solid #C6D3C8; }
+.trail li.now::before { background: var(--gold); border-color: var(--gold); }
+.trail li.now { color: #EEF2EA; }
+.trail .figure { font-family: var(--display); font-size: 20px; color: #FFFFFF; display: block; line-height: 1.2; }
+.trail .what { display: block; }
+
+/* Main */
+main { padding: 48px 56px 64px; max-width: 980px; }
+section { margin-bottom: 56px; }
+section > h2 { font-family: var(--display); font-weight: 500; font-size: 30px; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; text-wrap: balance; }
+section > .lede { margin: 0 0 22px; max-width: 68ch; color: var(--muted); font-size: 17px; }
+.lede b { color: var(--ink); font-weight: 600; }
+.num { text-align: right; white-space: nowrap; }
+.unit { color: var(--muted); }
+.muted { color: var(--muted); }
+
+/* Bar lists */
+.bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.bars li { display: grid; align-items: center; gap: 12px; font-size: 15px; }
+.bars li i { display: inline-block; height: 14px; border-radius: 0 3px 3px 0; position: relative; }
+.bars li i:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.ladder .ladder-row { grid-template-columns: minmax(180px, 1.1fr) minmax(0, 2fr) 120px 100px; }
+.ladder .ladder-bar { display: block; height: 14px; background: transparent; }
+.ladder .ladder-row.base i { background: var(--forest); }
+.ladder .ladder-row.reserve i { background: var(--moss); }
+.ladder .ladder-row.markup i { background: var(--moss-soft); border: 1px solid var(--moss); height: 14px; }
+.ladder .ladder-label { color: var(--ink); }
+.ladder-total { display: grid; grid-template-columns: minmax(180px, 1.1fr) minmax(0, 2fr) 120px 100px; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1.5px solid var(--ink); font-weight: 600; font-size: 15px; }
+.ladder-head { display: grid; grid-template-columns: minmax(180px, 1.1fr) minmax(0, 2fr) 120px 100px; gap: 12px; font-size: 13px; color: var(--muted); padding-bottom: 6px; border-bottom: 1px solid var(--rule); margin-bottom: 10px; }
+.key { display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px; color: var(--muted); margin: 0 0 16px; padding: 0; list-style: none; }
+.key li { display: flex; align-items: center; gap: 8px; }
+.key i { width: 18px; height: 10px; display: inline-block; border-radius: 0 2px 2px 0; }
+.key .k-forest { background: var(--forest); } .key .k-moss { background: var(--moss); } .key .k-markup { background: var(--moss-soft); border: 1px solid var(--moss); } .key .k-gold { background: var(--gold); }
+.key .k-lo { background: var(--moss); } .key .k-hi { background: var(--gold); }
+
+.divs li, .hud li { grid-template-columns: 56px minmax(140px, 1fr) minmax(0, 2.2fr) 110px 60px; }
+.hud li { grid-template-columns: 36px minmax(0, 1fr) 110px; }
+.div-code, .hud-line { color: var(--muted); font-size: 13px; }
+.div-bar { display: flex; height: 14px; gap: 2px; }
+.div-bar .b { background: var(--moss); }
+.div-bar .g { background: var(--gold); }
+.boli li { grid-template-columns: minmax(160px, 1fr) minmax(0, 2.2fr) 70px; }
+.boli .b { background: var(--moss); }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th { text-align: left; font-weight: 600; color: var(--muted); font-size: 13px; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--rule); }
+th.num { text-align: right; }
+td { padding: 7px 10px 7px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+tr.total td { font-weight: 600; border-bottom: 1.5px solid var(--ink); }
+tr.total:last-child td { border-top: 1.5px solid var(--ink); }
+.table-wrap { overflow-x: auto; }
+.chip { display: inline-block; font-size: 12px; line-height: 1.3; padding: 2px 8px; border-radius: 10px; background: var(--gold-soft); color: var(--ink); margin-left: 6px; white-space: nowrap; }
+.chip.warn { background: #F1DCCB; color: var(--warn); }
+
+/* Two-up */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.two h3, .notes h3 { font-family: var(--body); font-weight: 600; font-size: 16px; margin: 0 0 10px; }
+
+/* Tornado */
+.torn li { grid-template-columns: minmax(200px, 1.4fr) minmax(0, 2fr) 90px 90px; }
+.torn-track { position: relative; height: 14px; display: block; }
+.torn-track::before { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: var(--ink); }
+.bars.torn .torn-track i { position: absolute; top: 0; height: 14px; }
+.bars.torn .torn-track .lo { right: 50%; background: var(--moss); border-radius: 3px 0 0 3px; }
+.bars.torn .torn-track .hi { left: 50%; background: var(--gold); border-radius: 0 3px 3px 0; }
+.lo-t { color: var(--forest); } .hi-t { color: var(--gold); text-align: left; }
+
+/* Notes */
+.notes { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.notes ul, .notes ol { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 15px; }
+.grade { display: flex; height: 14px; gap: 2px; margin: 8px 0 6px; }
+.grade i { display: block; height: 100%; }
+.grade .gb { background: var(--moss); width: 37.08%; }
+.grade .gc { background: var(--moss-soft); border: 1px solid var(--moss); width: 62.92%; }
+.grade-key { font-size: 14px; color: var(--muted); margin: 0; }
+
+footer { border-top: 1px solid var(--rule); padding-top: 18px; font-size: 14px; color: var(--muted); max-width: 72ch; }
+footer p { margin: 0 0 8px; }
+
+/* Tooltip */
+#tip { position: fixed; pointer-events: none; background: var(--forest-deep); color: #F3EEE1; font-size: 13px; line-height: 1.4; padding: 8px 10px; border-radius: 4px; max-width: 320px; opacity: 0; transform: translateY(4px); transition: opacity .12s; z-index: 10; }
+#tip.on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { #tip { transition: none; } }
+
+@media (max-width: 1040px) {
+  .page { grid-template-columns: 1fr; }
+  .spine { padding: 32px 24px; }
+  .spine .hero .per-unit { font-size: 48px; }
+  main { padding: 36px 24px 48px; }
+  .two, .notes { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .ladder .ladder-row, .ladder-head, .ladder-total { grid-template-columns: minmax(0, 1fr) 100px; }
+  .ladder .ladder-bar, .ladder-head span:nth-child(2), .ladder-total span:nth-child(2), .ladder .unit, .ladder-head span:nth-child(4), .ladder-total span:nth-child(4) { display: none; }
+  .divs li { grid-template-columns: 48px minmax(0, 1fr) 100px; }
+  .divs .div-bar, .divs .unit { display: none; }
+  .hud li { grid-template-columns: 32px minmax(0, 1fr) 100px; }
+  .boli li { grid-template-columns: minmax(0, 1fr) 60px; }
+  .boli .div-bar { display: none; }
+  .torn li { grid-template-columns: minmax(0, 1fr) 80px 80px; }
+  .torn .torn-track { display: none; }
+  section > h2 { font-size: 26px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+<aside class="spine">
+  <header>
+    <h1>Sitka Apartments, rebuilt at 2026 prices</h1>
+    <p class="address">1115 NW Northrup St, Pearl District, Portland. 209 affordable units over ground-floor commercial, with a 123-stall underground garage.</p>
+    <ul class="meta">
+      <li><span>Built</span><span>2005, Ankrom Moisan</span></li>
+      <li><span>Owner</span><span>BRIDGE Housing</span></li>
+      <li><span>Estimate class</span><span>AACE Class 5, indicative</span></li>
+      <li><span>Labor basis</span><span>BOLI, Sept 3, 2026 book</span></li>
+      <li><span>Priced</span><span>December 22, 2026</span></li>
+      <li><span>Estimator of Record</span><span>Tai Dunson</span></li>
+    </ul>
+  </header>
+  <div class="hero">
+    <p class="per-unit">$379,622<small>construction hard cost per unit</small></p>
+    <div class="also">
+      <span><b>$79.34M</b> general contractor's selling price</span>
+      <span><b>$407</b> per gross square foot above grade</span>
+      <span><b>$59.5M to $111.1M</b> Class 5 range, minus 25% to plus 40%</span>
+    </div>
+  </div>
+  <div class="trail">
+    <h2>How the figure moved</h2>
+    <ol>
+      <li><span class="figure">$332,305</span><span class="what">Revision 1. Parametric base on 195,000 GSF above grade, flat prevailing-wage multiplier.</span></li>
+      <li><span class="figure">$378,064</span><span class="what">Revision 2. Owner confirmed the underground garage and four traction elevators.</span></li>
+      <li class="now"><span class="figure">$379,622</span><span class="what">Revision 3. Labor re-rated line by line to the published BOLI rate book for Multnomah County.</span></li>
+    </ol>
+  </div>
+</aside>
+
+<main>
+<section id="build">
+  <h2>How the price builds</h2>
+  <p class="lede">Direct trade cost of <b>$61.60M</b>, escalated six months to buyout, carries <b>$9.86M</b> of contractor-held reserves and the markups the circular solver settles against the price. Land, soft costs, and owner contingency sit outside this figure.</p>
+  <ul class="key"><li><i class="k-forest"></i>Direct cost</li><li><i class="k-moss"></i>Contractor reserves</li><li><i class="k-markup"></i>Markups solved on price</li></ul>
+  <div class="ladder-head"><span>Component</span><span>Share of price</span><span class="num">Amount</span><span class="num">Per unit</span></div>
+  <ul class="bars ladder">
+<li class="ladder-row base"><span class="ladder-label">Direct trade cost, escalated to buyout</span><span class="ladder-bar"><i style="width:77.64%" data-tip="Direct trade cost, escalated to buyout: $61,599,567 (77.6% of price)"></i></span><span class="num">$61,599,567</span><span class="num unit">$294,735</span></li>
+<li class="ladder-row markup"><span class="ladder-label">GC overhead, 2% of direct cost</span><span class="ladder-bar"><i style="width:1.55%" data-tip="GC overhead, 2% of direct cost: $1,231,991 (1.6% of price)"></i></span><span class="num">$1,231,991</span><span class="num unit">$5,895</span></li>
+<li class="ladder-row reserve"><span class="ladder-label">Design contingency, 7.5%</span><span class="ladder-bar"><i style="width:5.82%" data-tip="Design contingency, 7.5%: $4,619,968 (5.8% of price)"></i></span><span class="num">$4,619,968</span><span class="num unit">$22,105</span></li>
+<li class="ladder-row reserve"><span class="ladder-label">Construction contingency, 5%</span><span class="ladder-bar"><i style="width:3.88%" data-tip="Construction contingency, 5%: $3,079,978 (3.9% of price)"></i></span><span class="num">$3,079,978</span><span class="num unit">$14,737</span></li>
+<li class="ladder-row reserve"><span class="ladder-label">Escalation contingency, 3.5%</span><span class="ladder-bar"><i style="width:2.72%" data-tip="Escalation contingency, 3.5%: $2,155,985 (2.7% of price)"></i></span><span class="num">$2,155,985</span><span class="num unit">$10,316</span></li>
+<li class="ladder-row markup"><span class="ladder-label">Performance and payment bond, tiered</span><span class="ladder-bar"><i style="width:0.62%" data-tip="Performance and payment bond, tiered: $488,736 (0.6% of price)"></i></span><span class="num">$488,736</span><span class="num unit">$2,338</span></li>
+<li class="ladder-row markup"><span class="ladder-label">General liability insurance, 1.2% of price</span><span class="ladder-bar"><i style="width:1.20%" data-tip="General liability insurance, 1.2% of price: $952,092 (1.2% of price)"></i></span><span class="num">$952,092</span><span class="num unit">$4,555</span></li>
+<li class="ladder-row markup"><span class="ladder-label">Oregon Corporate Activity Tax, 0.57%</span><span class="ladder-bar"><i style="width:0.57%" data-tip="Oregon Corporate Activity Tax, 0.57%: $452,244 (0.6% of price)"></i></span><span class="num">$452,244</span><span class="num unit">$2,164</span></li>
+<li class="ladder-row markup"><span class="ladder-label">GC profit, 6% margin on price</span><span class="ladder-bar"><i style="width:6.00%" data-tip="GC profit, 6% margin on price: $4,760,461 (6.0% of price)"></i></span><span class="num">$4,760,461</span><span class="num unit">$22,777</span></li>
+
+  </ul>
+  <div class="ladder-total"><span>General contractor's selling price</span><span></span><span class="num">$79,341,022</span><span class="num">$379,622</span></div>
+</section>
+
+<section id="trades">
+  <h2>Where the money goes</h2>
+  <p class="lede">Nineteen CSI divisions, with the garage's share of each shown in gold. The garage carries <b>$6.63M</b> of direct cost, or <b>$31,732</b> per unit, and $7.76M once reserves are added, about $63,000 per stall.</p>
+  <ul class="key"><li><i class="k-moss"></i>Building and site</li><li><i class="k-gold"></i>Underground garage</li></ul>
+  <ul class="bars divs">
+<li><span class="div-code">06</span><span class="div-name">Wood &amp; Plastics</span><span class="div-bar"><i class="b" style="width:100.00%" data-tip="Wood &amp; Plastics: $7,397,929, $38/GSF"></i></span><span class="num">$7,397,929</span><span class="num unit">$38</span></li>
+<li><span class="div-code">09</span><span class="div-name">Finishes</span><span class="div-bar"><i class="b" style="width:94.11%" data-tip="Finishes: $6,962,478, $36/GSF; garage share $153,389"></i><i class="g" style="width:2.07%" data-tip="Finishes: $6,962,478, $36/GSF; garage share $153,389"></i></span><span class="num">$6,962,478</span><span class="num unit">$36</span></li>
+<li><span class="div-code">23</span><span class="div-name">HVAC</span><span class="div-bar"><i class="b" style="width:90.73%" data-tip="HVAC: $6,712,071, $34/GSF; garage share $291,095"></i><i class="g" style="width:3.93%" data-tip="HVAC: $6,712,071, $34/GSF; garage share $291,095"></i></span><span class="num">$6,712,071</span><span class="num unit">$34</span></li>
+<li><span class="div-code">26</span><span class="div-name">Electrical</span><span class="div-bar"><i class="b" style="width:85.15%" data-tip="Electrical: $6,299,314, $32/GSF; garage share $489,653"></i><i class="g" style="width:6.62%" data-tip="Electrical: $6,299,314, $32/GSF; garage share $489,653"></i></span><span class="num">$6,299,314</span><span class="num unit">$32</span></li>
+<li><span class="div-code">03</span><span class="div-name">Concrete</span><span class="div-bar"><i class="b" style="width:68.90%" data-tip="Concrete: $5,096,944, $26/GSF; garage share $2,483,124"></i><i class="g" style="width:33.57%" data-tip="Concrete: $5,096,944, $26/GSF; garage share $2,483,124"></i></span><span class="num">$5,096,944</span><span class="num unit">$26</span></li>
+<li><span class="div-code">22</span><span class="div-name">Plumbing</span><span class="div-bar"><i class="b" style="width:61.23%" data-tip="Plumbing: $4,529,630, $23/GSF; garage share $145,305"></i><i class="g" style="width:1.96%" data-tip="Plumbing: $4,529,630, $23/GSF; garage share $145,305"></i></span><span class="num">$4,529,630</span><span class="num unit">$23</span></li>
+<li><span class="div-code">05</span><span class="div-name">Metals</span><span class="div-bar"><i class="b" style="width:48.82%" data-tip="Metals: $3,611,509, $19/GSF"></i></span><span class="num">$3,611,509</span><span class="num unit">$19</span></li>
+<li><span class="div-code">01</span><span class="div-name">General Requirements</span><span class="div-bar"><i class="b" style="width:42.37%" data-tip="General Requirements: $3,134,500, $16/GSF"></i></span><span class="num">$3,134,500</span><span class="num unit">$16</span></li>
+<li><span class="div-code">07</span><span class="div-name">Thermal &amp; Moisture</span><span class="div-bar"><i class="b" style="width:38.70%" data-tip="Thermal &amp; Moisture: $2,862,925, $15/GSF; garage share $746,600"></i><i class="g" style="width:10.09%" data-tip="Thermal &amp; Moisture: $2,862,925, $15/GSF; garage share $746,600"></i></span><span class="num">$2,862,925</span><span class="num unit">$15</span></li>
+<li><span class="div-code">08</span><span class="div-name">Openings</span><span class="div-bar"><i class="b" style="width:36.39%" data-tip="Openings: $2,691,769, $14/GSF"></i></span><span class="num">$2,691,769</span><span class="num unit">$14</span></li>
+<li><span class="div-code">14</span><span class="div-name">Conveying Equipment</span><span class="div-bar"><i class="b" style="width:31.23%" data-tip="Conveying Equipment: $2,310,200, $12/GSF"></i></span><span class="num">$2,310,200</span><span class="num unit">$12</span></li>
+<li><span class="div-code">31</span><span class="div-name">Earthwork</span><span class="div-bar"><i class="b" style="width:27.70%" data-tip="Earthwork: $2,049,180, $11/GSF; garage share $2,049,180"></i><i class="g" style="width:27.70%" data-tip="Earthwork: $2,049,180, $11/GSF; garage share $2,049,180"></i></span><span class="num">$2,049,180</span><span class="num unit">$11</span></li>
+<li><span class="div-code">21</span><span class="div-name">Fire Suppression</span><span class="div-bar"><i class="b" style="width:24.68%" data-tip="Fire Suppression: $1,826,018, $9/GSF; garage share $188,614"></i><i class="g" style="width:2.55%" data-tip="Fire Suppression: $1,826,018, $9/GSF; garage share $188,614"></i></span><span class="num">$1,826,018</span><span class="num unit">$9</span></li>
+<li><span class="div-code">32</span><span class="div-name">Exterior Improvements</span><span class="div-bar"><i class="b" style="width:22.69%" data-tip="Exterior Improvements: $1,678,540, $9/GSF"></i></span><span class="num">$1,678,540</span><span class="num unit">$9</span></li>
+<li><span class="div-code">02</span><span class="div-name">Existing Conditions</span><span class="div-bar"><i class="b" style="width:18.75%" data-tip="Existing Conditions: $1,386,862, $7/GSF"></i></span><span class="num">$1,386,862</span><span class="num unit">$7</span></li>
+<li><span class="div-code">33</span><span class="div-name">Utilities</span><span class="div-bar"><i class="b" style="width:16.94%" data-tip="Utilities: $1,253,324, $6/GSF"></i></span><span class="num">$1,253,324</span><span class="num unit">$6</span></li>
+<li><span class="div-code">27</span><span class="div-name">Communications</span><span class="div-bar"><i class="b" style="width:10.78%" data-tip="Communications: $797,209, $4/GSF"></i></span><span class="num">$797,209</span><span class="num unit">$4</span></li>
+<li><span class="div-code">11</span><span class="div-name">Equipment</span><span class="div-bar"><i class="b" style="width:8.81%" data-tip="Equipment: $651,659, $3/GSF"></i></span><span class="num">$651,659</span><span class="num unit">$3</span></li>
+<li><span class="div-code">10</span><span class="div-name">Specialties</span><span class="div-bar"><i class="b" style="width:4.70%" data-tip="Specialties: $347,506, $2/GSF; garage share $85,056"></i><i class="g" style="width:1.15%" data-tip="Specialties: $347,506, $2/GSF; garage share $85,056"></i></span><span class="num">$347,506</span><span class="num unit">$2</span></li>
+
+  </ul>
+  <p class="muted" style="font-size:14px;margin:12px 0 0">Amounts are escalated direct cost before reserves and markups. The last column is dollars per gross square foot above grade.</p>
+</section>
+
+<section id="hud">
+  <h2>HUD-2328 Schedule of Values</h2>
+  <p class="lede">The same estimate restated on Form HUD-2328 for an FHA 221(d)(4) reading. Estimate reserves are spread pro rata into the trade lines and disclosed. Overhead and profit follow the MAP Guide 2% and 6% conventions on line 44, with no identity of interest and so no BSPRA.</p>
+  <div class="two">
+    <div>
+      <h3>Trade lines 1 through 40, largest first</h3>
+      <ul class="bars hud">
+<li><span class="hud-line">31</span><span class="hud-trade">Electrical</span><span class="num">$8,231,967</span></li>
+<li><span class="hud-line">28</span><span class="hud-trade">Plumbing and Hot Water</span><span class="num">$7,372,551</span></li>
+<li><span class="hud-line">4</span><span class="hud-trade">Rough Carpentry</span><span class="num">$6,436,198</span></li>
+<li><span class="hud-line">1</span><span class="hud-trade">Concrete</span><span class="num">$5,912,455</span></li>
+<li><span class="hud-line">29</span><span class="hud-trade">Heat and Ventilation</span><span class="num">$4,434,253</span></li>
+<li><span class="hud-line">3</span><span class="hud-trade">Metals</span><span class="num">$4,189,351</span></li>
+<li><span class="hud-line">35</span><span class="hud-trade">Earth Work</span><span class="num">$3,985,809</span></li>
+<li><span class="hud-line">14</span><span class="hud-trade">Drywall</span><span class="num">$3,949,272</span></li>
+<li><span class="hud-line">30</span><span class="hud-trade">Air Conditioning</span><span class="num">$3,351,749</span></li>
+<li><span class="hud-line">27</span><span class="hud-trade">Elevators</span><span class="num">$2,679,833</span></li>
+<li><span class="hud-line">6</span><span class="hud-trade">Waterproofing</span><span class="num">$1,602,538</span></li>
+<li><span class="hud-line">36</span><span class="hud-trade">Site Utilities</span><span class="num">$1,453,855</span></li>
+<li><span class="hud-line">11</span><span class="hud-trade">Windows</span><span class="num">$1,405,104</span></li>
+<li><span class="hud-line">19</span><span class="hud-trade">Painting and Decorating</span><span class="num">$1,362,712</span></li>
+<li><span class="hud-line">22</span><span class="hud-trade">Cabinets</span><span class="num">$1,287,240</span></li>
+<li><span class="hud-line">10</span><span class="hud-trade">Doors</span><span class="num">$1,248,981</span></li>
+<li><span class="hud-line">18</span><span class="hud-trade">Resilient Flooring</span><span class="num">$1,184,782</span></li>
+<li><span class="hud-line">37</span><span class="hud-trade">Roads and Walks</span><span class="num">$973,553</span></li>
+<li><span class="hud-line">7</span><span class="hud-trade">Insulation</span><span class="num">$859,228</span></li>
+<li><span class="hud-line">5</span><span class="hud-trade">Finish Carpentry</span><span class="num">$858,160</span></li>
+<li><span class="hud-line">25</span><span class="hud-trade">Carpets</span><span class="num">$789,854</span></li>
+<li><span class="hud-line">23</span><span class="hud-trade">Appliances</span><span class="num">$755,924</span></li>
+<li><span class="hud-line">15</span><span class="hud-trade">Tile Work</span><span class="num">$631,884</span></li>
+<li><span class="hud-line">8</span><span class="hud-trade">Roofing</span><span class="num">$613,734</span></li>
+<li><span class="hud-line">38</span><span class="hud-trade">Site Improvements</span><span class="num">$486,777</span></li>
+<li><span class="hud-line">39</span><span class="hud-trade">Lawns and Planting</span><span class="num">$486,777</span></li>
+<li><span class="hud-line">12</span><span class="hud-trade">Glass</span><span class="num">$468,368</span></li>
+<li><span class="hud-line">20</span><span class="hud-trade">Specialties</span><span class="num">$342,218</span></li>
+<li><span class="hud-line">9</span><span class="hud-trade">Sheet Metal</span><span class="num">$245,494</span></li>
+<li><span class="hud-line">16</span><span class="hud-trade">Acoustical</span><span class="num">$157,971</span></li>
+<li><span class="hud-line">24</span><span class="hud-trade">Blinds and Shades, Artwork</span><span class="num">$60,888</span></li>
+
+      </ul>
+    </div>
+    <div>
+      <h3>Summary lines</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Line</th><th>Item</th><th class="num">Amount</th><th class="num">Per unit</th></tr></thead>
+        <tbody>
+<tr><td class="hud-line">32</td><td>Subtotal (Structures)</td><td class="num">$60,432,707</td><td class="num unit">$289,152</td></tr>
+<tr><td class="hud-line">41</td><td>Total Land Improvements</td><td class="num">$7,386,770</td><td class="num unit">$35,343</td></tr>
+<tr class="total"><td class="hud-line">42</td><td>Total Struct. &amp; Land Imprvts.</td><td class="num">$67,819,477</td><td class="num unit">$324,495</td></tr>
+<tr><td class="hud-line">43</td><td>General Requirements <span class="chip warn">6.76% of line 42, over the 6% MAP Guide benchmark</span></td><td class="num">$4,585,654</td><td class="num unit">$21,941</td></tr>
+<tr class="total"><td class="hud-line">44</td><td>Subtotal (Lines 42 and 43)</td><td class="num">$72,405,131</td><td class="num unit">$346,436</td></tr>
+<tr><td class="hud-line">45</td><td>Builder&#x27;s Overhead</td><td class="num">$1,448,103</td><td class="num unit">$6,929</td></tr>
+<tr><td class="hud-line">46</td><td>Builder&#x27;s Profit</td><td class="num">$4,344,308</td><td class="num unit">$20,786</td></tr>
+<tr><td class="hud-line">49</td><td>Other Fees</td><td class="num">$451,076</td><td class="num unit">$2,158</td></tr>
+<tr><td class="hud-line">50</td><td>Bond Premium</td><td class="num">$487,507</td><td class="num unit">$2,333</td></tr>
+<tr class="total"><td class="hud-line">53</td><td>Total for All Improvements Less Line 52</td><td class="num">$79,136,124</td><td class="num unit">$378,642</td></tr>
+
+        </tbody>
+      </table>
+      </div>
+      <p class="muted" style="font-size:14px;margin:12px 0 0">Line 53 lands $204,898 under the engine's price because HUD takes overhead and profit as a share of cost while the engine solves a margin on price. Stripped of reserves, line 53 is $68,222,591.</p>
+    </div>
+  </div>
+</section>
+
+<section id="boli">
+  <h2>Labor on the BOLI rate book</h2>
+  <p class="lede">Every line's labor was rebuilt from the Oregon BOLI Prevailing Wage Rate Book effective September 3, 2026, as amended October 5, for Multnomah County. Open-shop labor would price the job at <b>$70.55M</b>, so prevailing wage carries about <b>$8.8M</b>, or $42,000 per unit. The flat 1.16 multiplier the engine used before landed within half a percent of this result.</p>
+  <div class="two">
+    <div>
+      <h3>Labor premium over open shop, by line</h3>
+      <ul class="bars boli">
+<li><span class="div-name">Utilities</span><span class="div-bar"><i class="b" style="width:90.96%" data-tip="Utilities: labor 45% of cost; crew 40% Laborer Group 1; 40% Power Equipment Operator Group 1; 20% Plumber/Pipefitter/Steamfitter, p.21); BOLI loaded $85.69/hr, billing $111.4/hr vs open shop $74/hr"></i></span><span class="num">+22.7%</span></li>
+<li><span class="div-name">Roofing, envelope</span><span class="div-bar"><i class="b" style="width:88.68%" data-tip="Roofing, envelope: labor 50% of cost; crew 40% Roofer; 35% Carpenter Group 1; 10% Asbestos Worker/Insulator; 15% Sheet Metal Worker; BOLI loaded $88.82/hr, billing $115.47/hr vs open shop $80/hr"></i></span><span class="num">+22.2%</span></li>
+<li><span class="div-name">Plumbing</span><span class="div-bar"><i class="b" style="width:81.60%" data-tip="Plumbing: labor 45% of cost; crew 100% Plumber/Pipefitter/Steamfitter, p.21); BOLI loaded $109.56/hr, billing $142.43/hr vs open shop $98/hr"></i></span><span class="num">+20.4%</span></li>
+<li><span class="div-name">Garage drainage</span><span class="div-bar"><i class="b" style="width:81.60%" data-tip="Garage drainage: labor 45% of cost; crew 100% Plumber/Pipefitter/Steamfitter, p.21); BOLI loaded $109.56/hr, billing $142.43/hr vs open shop $98/hr"></i></span><span class="num">+20.4%</span></li>
+<li><span class="div-name">Garage striping</span><span class="div-bar"><i class="b" style="width:81.60%" data-tip="Garage striping: labor 40% of cost; crew 50% Highway/Parking Striper; 50% Laborer Group 1; BOLI loaded $88.28/hr, billing $114.76/hr vs open shop $76/hr"></i></span><span class="num">+20.4%</span></li>
+<li><span class="div-name">HVAC</span><span class="div-bar"><i class="b" style="width:79.92%" data-tip="HVAC: labor 45% of cost; crew 55% Sheet Metal Worker; 30% Plumber/Pipefitter/Steamfitter, p.21); 15% Electrician, p.12; 30-mile free zone); BOLI loaded $106.64/hr, billing $138.63/hr vs open shop $96/hr"></i></span><span class="num">+20.0%</span></li>
+<li><span class="div-name">Garage ventilation</span><span class="div-bar"><i class="b" style="width:77.80%" data-tip="Garage ventilation: labor 45% of cost; crew 70% Sheet Metal Worker; 30% Electrician, p.12; 30-mile free zone); BOLI loaded $105.76/hr, billing $137.49/hr vs open shop $96/hr"></i></span><span class="num">+19.4%</span></li>
+<li><span class="div-name">Electrical</span><span class="div-bar"><i class="b" style="width:77.52%" data-tip="Electrical: labor 50% of cost; crew 100% Electrician, p.12; 30-mile free zone); BOLI loaded $108.87/hr, billing $141.53/hr vs open shop $102/hr"></i></span><span class="num">+19.4%</span></li>
+<li><span class="div-name">Traction elevators</span><span class="div-bar"><i class="b" style="width:75.36%" data-tip="Traction elevators: labor 45% of cost; crew 100% Elevator Constructor Mechanic, p.14); BOLI loaded $125.49/hr, billing $163.14/hr vs open shop $115/hr"></i></span><span class="num">+18.8%</span></li>
+<li><span class="div-name">Garage electrical</span><span class="div-bar"><i class="b" style="width:72.92%" data-tip="Garage electrical: labor 50% of cost; crew 90% Electrician, p.12; 30-mile free zone); 10% Limited Energy Electrician, p.18); BOLI loaded $107.06/hr, billing $139.18/hr vs open shop $102/hr"></i></span><span class="num">+18.2%</span></li>
+<li><span class="div-name">General requirements</span><span class="div-bar"><i class="b" style="width:67.20%" data-tip="General requirements: labor 60% of cost; crew 45% Laborer Group 1; 30% Carpenter Group 1; 15% Power Equipment Operator Group 1; 10% Truck Driver Group 1; BOLI loaded $76.8/hr, billing $99.84/hr vs open shop $78/hr"></i></span><span class="num">+16.8%</span></li>
+<li><span class="div-name">Wood framing</span><span class="div-bar"><i class="b" style="width:62.80%" data-tip="Wood framing: labor 50% of cost; crew 85% Carpenter Group 1; 15% Laborer Group 1; BOLI loaded $82.88/hr, billing $107.74/hr vs open shop $82/hr"></i></span><span class="num">+15.7%</span></li>
+<li><span class="div-name">Site clearing</span><span class="div-bar"><i class="b" style="width:62.64%" data-tip="Site clearing: labor 45% of cost; crew 45% Laborer Group 1; 40% Power Equipment Operator Group 1; 15% Truck Driver Group 1; BOLI loaded $76.74/hr, billing $99.76/hr vs open shop $74/hr"></i></span><span class="num">+15.7%</span></li>
+<li><span class="div-name">Finishes</span><span class="div-bar"><i class="b" style="width:62.60%" data-tip="Finishes: labor 55% of cost; crew 35% Drywall Installer; 15% Drywall Taper; 20% Painter, Commercial; 15% Soft Floor Layer; 10% Hard Tile Setter; 5% Tile, Terrazzo Finisher; BOLI loaded $75.09/hr, billing $97.62/hr vs open shop $76/hr"></i></span><span class="num">+15.7%</span></li>
+<li><span class="div-name">Garage excavation</span><span class="div-bar"><i class="b" style="width:60.08%" data-tip="Garage excavation: labor 40% of cost; crew 50% Power Equipment Operator Group 1; 30% Laborer Group 1; 20% Truck Driver Group 1; BOLI loaded $78.29/hr, billing $101.78/hr vs open shop $74/hr"></i></span><span class="num">+15.0%</span></li>
+<li><span class="div-name">Concrete, podium</span><span class="div-bar"><i class="b" style="width:59.16%" data-tip="Concrete, podium: labor 50% of cost; crew 40% Carpenter Group 1; 20% Cement Mason Group 1; 20% Ironworker; 20% Laborer Group 1; BOLI loaded $83.72/hr, billing $108.84/hr vs open shop $84/hr"></i></span><span class="num">+14.8%</span></li>
+<li><span class="div-name">Garage concrete</span><span class="div-bar"><i class="b" style="width:59.16%" data-tip="Garage concrete: labor 50% of cost; crew 40% Carpenter Group 1; 20% Cement Mason Group 1; 20% Ironworker; 20% Laborer Group 1; BOLI loaded $83.72/hr, billing $108.84/hr vs open shop $84/hr"></i></span><span class="num">+14.8%</span></li>
+<li><span class="div-name">Structural steel</span><span class="div-bar"><i class="b" style="width:57.88%" data-tip="Structural steel: labor 40% of cost; crew 80% Ironworker; 20% Power Equipment Operator Group 1; BOLI loaded $96.36/hr, billing $125.27/hr vs open shop $92/hr"></i></span><span class="num">+14.5%</span></li>
+<li><span class="div-name">Specialties</span><span class="div-bar"><i class="b" style="width:54.76%" data-tip="Specialties: labor 30% of cost; crew 100% Carpenter Group 1; BOLI loaded $85.13/hr, billing $110.67/hr vs open shop $76/hr"></i></span><span class="num">+13.7%</span></li>
+<li><span class="div-name">Garage waterproofing</span><span class="div-bar"><i class="b" style="width:52.32%" data-tip="Garage waterproofing: labor 50% of cost; crew 50% Laborer Group 1; 50% Carpenter Group 1; BOLI loaded $77.64/hr, billing $100.93/hr vs open shop $80/hr"></i></span><span class="num">+13.1%</span></li>
+<li><span class="div-name">Site, streetscape</span><span class="div-bar"><i class="b" style="width:52.24%" data-tip="Site, streetscape: labor 45% of cost; crew 35% Laborer Group 1; 25% Cement Mason Group 1; 20% Landscape Laborer; 20% Power Equipment Operator Group 1; BOLI loaded $73.44/hr, billing $95.47/hr vs open shop $74/hr"></i></span><span class="num">+13.1%</span></li>
+<li><span class="div-name">Fire sprinklers</span><span class="div-bar"><i class="b" style="width:49.60%" data-tip="Fire sprinklers: labor 45% of cost; crew 100% Sprinkler Fitter, p.27); BOLI loaded $92.23/hr, billing $119.9/hr vs open shop $94/hr"></i></span><span class="num">+12.4%</span></li>
+<li><span class="div-name">Garage sprinklers</span><span class="div-bar"><i class="b" style="width:49.60%" data-tip="Garage sprinklers: labor 45% of cost; crew 100% Sprinkler Fitter, p.27); BOLI loaded $92.23/hr, billing $119.9/hr vs open shop $94/hr"></i></span><span class="num">+12.4%</span></li>
+<li><span class="div-name">Windows, doors</span><span class="div-bar"><i class="b" style="width:45.28%" data-tip="Windows, doors: labor 35% of cost; crew 50% Glazier; 50% Carpenter Group 1; BOLI loaded $86.54/hr, billing $112.5/hr vs open shop $85/hr"></i></span><span class="num">+11.3%</span></li>
+<li><span class="div-name">Low voltage</span><span class="div-bar"><i class="b" style="width:31.32%" data-tip="Low voltage: labor 50% of cost; crew 100% Limited Energy Electrician, p.18); BOLI loaded $90.75/hr, billing $117.98/hr vs open shop $102/hr"></i></span><span class="num">+7.8%</span></li>
+<li><span class="div-name">Garage painting</span><span class="div-bar"><i class="b" style="width:13.44%" data-tip="Garage painting: labor 60% of cost; crew 100% Painter, Commercial; BOLI loaded $61.73/hr, billing $80.25/hr vs open shop $76/hr"></i></span><span class="num">+3.4%</span></li>
+<li><span class="div-name">Appliances</span><span class="div-bar"><i class="b" style="width:13.12%" data-tip="Appliances: labor 10% of cost; crew 50% Carpenter Group 1; 50% Laborer Group 1; BOLI loaded $77.64/hr, billing $100.93/hr vs open shop $76/hr"></i></span><span class="num">+3.3%</span></li>
+
+      </ul>
+      <p class="muted" style="font-size:14px;margin:12px 0 0">Premium on the full unit cost after a 1.30 subcontractor labor markup puts BOLI wages on the same billing basis as the engine's rate columns. Hover a bar for the crew mix.</p>
+    </div>
+    <div>
+      <h3>Journey-level rates used, dollars per hour</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Classification</th><th>Area</th><th class="num">Base</th><th class="num">Fringe</th><th class="num">Loaded</th></tr></thead>
+        <tbody>
+<tr><td>Carpenter Group 1</td><td class="muted">Zone A</td><td class="num">$56.69</td><td class="num">$17.81</td><td class="num">$85.13</td></tr>
+<tr><td>Laborer Group 1</td><td class="muted">Zone A</td><td class="num">$42.74</td><td class="num">$19.40</td><td class="num">$70.15</td></tr>
+<tr><td>Cement Mason Group 1</td><td class="muted">no zone adder &lt;60 mi</td><td class="num">$48.13</td><td class="num">$23.39</td><td class="num">$80.06</td></tr>
+<tr><td>Ironworker <span class="chip">amended Oct 5</span></td><td class="muted">Zone 1</td><td class="num">$51.05</td><td class="num">$35.98</td><td class="num">$98.13</td></tr>
+<tr><td>Power Equipment Operator Group 1</td><td class="muted">Zone 1 metro</td><td class="num">$61.99</td><td class="num">$17.55</td><td class="num">$89.30</td></tr>
+<tr><td>Roofer <span class="chip">amended Oct 5</span></td><td class="muted">Area 1</td><td class="num">$47.01</td><td class="num">$23.85</td><td class="num">$82.97</td></tr>
+<tr><td>Sheet Metal Worker</td><td class="muted">Area 1</td><td class="num">$59.24</td><td class="num">$35.27</td><td class="num">$104.43</td></tr>
+<tr><td>Drywall Installer</td><td class="muted">no zone adder &lt;61 mi</td><td class="num">$56.49</td><td class="num">$18.01</td><td class="num">$84.53</td></tr>
+<tr><td>Painter, Commercial</td><td class="muted">statewide</td><td class="num">$38.12</td><td class="num">$17.22</td><td class="num">$61.73</td></tr>
+<tr><td>Plumber/Pipefitter/Steamfitter</td><td class="muted">Area 3 (Multnomah)</td><td class="num">$62.87</td><td class="num">$37.10</td><td class="num">$109.56</td></tr>
+<tr><td>Electrician (Inside)</td><td class="muted">Area 5 (Multnomah)</td><td class="num">$65.50</td><td class="num">$34.04</td><td class="num">$108.87</td></tr>
+<tr><td>Sprinkler Fitter</td><td class="muted">Area 1 (Multnomah)</td><td class="num">$54.74</td><td class="num">$28.87</td><td class="num">$92.23</td></tr>
+<tr><td>Elevator Constructor Mechanic</td><td class="muted">Area 2 (Multnomah)</td><td class="num">$70.76</td><td class="num">$44.65</td><td class="num">$125.49</td></tr>
+
+        </tbody>
+      </table>
+      </div>
+      <p class="muted" style="font-size:14px;margin:12px 0 0">Loaded rate is base plus payroll burden by trade plus fringe. Portland sits inside every trade's free zone, so no zone adders apply. Apprentice rates are not used.</p>
+    </div>
+  </div>
+</section>
+
+<section id="sens">
+  <h2>What moves the number</h2>
+  <p class="lede">Each case re-runs the whole estimate with one input changed, measured against the $79.34M base.</p>
+  <ul class="key"><li><i class="k-lo"></i>Lowers the price</li><li><i class="k-hi"></i>Raises the price</li></ul>
+  <ul class="bars torn">
+<li><span class="torn-label">Labor basis: open shop instead of BOLI</span><span class="torn-track"><i class="lo" style="width:48.82%" data-tip="Labor basis: open shop instead of BOLI: −$8.79M"></i><i class="hi" style="width:0.00%" data-tip="Labor basis: open shop instead of BOLI: no upside case"></i></span><span class="num lo-t">−$8.79M</span><span class="num hi-t"></span></li>
+<li><span class="torn-label">Building area 175,000 to 215,000 GSF above grade</span><span class="torn-track"><i class="lo" style="width:30.62%" data-tip="Building area 175,000 to 215,000 GSF above grade: −$5.51M"></i><i class="hi" style="width:30.62%" data-tip="Building area 175,000 to 215,000 GSF above grade: +$5.51M"></i></span><span class="num lo-t">−$5.51M</span><span class="num hi-t">+$5.51M</span></li>
+<li><span class="torn-label">Market-rate GC commercials, 4.5% overhead and 10% margin</span><span class="torn-track"><i class="lo" style="width:0.00%" data-tip="Market-rate GC commercials, 4.5% overhead and 10% margin: no downside case"></i><i class="hi" style="width:29.88%" data-tip="Market-rate GC commercials, 4.5% overhead and 10% margin: +$5.38M"></i></span><span class="num lo-t"></span><span class="num hi-t">+$5.38M</span></li>
+<li><span class="torn-label">Sub labor markup on BOLI rates, 1.20 to 1.40</span><span class="torn-track"><i class="lo" style="width:18.58%" data-tip="Sub labor markup on BOLI rates, 1.20 to 1.40: −$3.35M"></i><i class="hi" style="width:18.58%" data-tip="Sub labor markup on BOLI rates, 1.20 to 1.40: +$3.34M"></i></span><span class="num lo-t">−$3.35M</span><span class="num hi-t">+$3.34M</span></li>
+<li><span class="torn-label">Design contingency relief at Class 4</span><span class="torn-track"><i class="lo" style="width:9.34%" data-tip="Design contingency relief at Class 4: −$1.68M"></i><i class="hi" style="width:0.00%" data-tip="Design contingency relief at Class 4: no upside case"></i></span><span class="num lo-t">−$1.68M</span><span class="num hi-t"></span></li>
+<li><span class="torn-label">Engine flat 1.16 multiplier, revision 2 basis</span><span class="torn-track"><i class="lo" style="width:1.81%" data-tip="Engine flat 1.16 multiplier, revision 2 basis: −$0.33M"></i><i class="hi" style="width:0.00%" data-tip="Engine flat 1.16 multiplier, revision 2 basis: no upside case"></i></span><span class="num lo-t">−$0.33M</span><span class="num hi-t"></span></li>
+
+  </ul>
+</section>
+
+<section id="basis">
+  <h2>Basis, flags, and open items</h2>
+  <div class="notes">
+    <div>
+      <h3>Confidence</h3>
+      <div class="grade"><i class="gb" data-tip="Grade B: benchmarked template lines, 37.1% of value"></i><i class="gc" data-tip="Grade C: inferred quantities and allowances, 62.9% of value"></i></div>
+      <p class="grade-key">37% of value is Grade B, benchmarked. 63% is Grade C, inferred, close to the agent's 65% challenge threshold. No Grade A quotes. The A10 independent recalculation matched the engine to the cent on every run.</p>
+      <h3 style="margin-top:22px">Flags for review</h3>
+      <ul>
+        <li>General Requirements run 6.76% of line 42 against the 6% MAP Guide benchmark. Full-block logistics and general liability inside line 43 drive it.</li>
+        <li>The October 5 amendment raised ironworker and roofer rates and is applied. Its header limits it to satellite locations, so BOLI's PWR coordinator should confirm it governs.</li>
+        <li>Under FHA insurance the higher of BOLI or the federal wage determination applies by classification. The federal determination was not pulled.</li>
+        <li>Line 40, unusual site conditions, carries nothing. Rail-yard fill and shallow groundwater in the Pearl could add soil handling beyond the dewatering allowance.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Open requests for information</h3>
+      <ol>
+        <li>Gross building area and unit mix from the Ankrom Moisan record drawings.</li>
+        <li>Structural system, garage footprint and depth, shoring type, and the geotechnical report.</li>
+        <li>The capital stack, to settle BOLI, Davis-Bacon, or exempt labor.</li>
+        <li>Whether the 7,600 SF commercial is delivered as shell or finished.</li>
+        <li>The 2005 construction contract value for an index back-test.</li>
+        <li>Traction elevator capacity, speed, and machine-room location.</li>
+      </ol>
+      <h3 style="margin-top:22px">Excluded</h3>
+      <ul>
+        <li>Land, all soft costs, financing, developer fee, furniture and equipment, owner contingency, and system development charges.</li>
+        <li>Demolition, contaminated-soil disposal, parking beyond 123 stalls, commercial tenant improvements, solar and battery systems.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Produced by the Cascadia Precon Estimating Agent's deterministic engines: A3 parametric generator, A9 commercial solver, A14 regulatory rules, A10 independent audit. Rates from the Oregon Bureau of Labor and Industries rate book and its October 5, 2026 amendment, downloaded December 22, 2026. Program facts from BRIDGE Housing, Archinect, and Portland listing records; building area is inferred and carried as Grade C.</p>
+  <p>Draft pending Estimator of Record review of the Grade C quantity basis. Workbooks, the Basis of Estimate, the HUD-2328 memo, and the BOLI rate-book memo sit in the repository under estimates/sitka-apartments-2026.</p>
+</footer>
+</main>
+</div>
+<div id="tip" role="tooltip" aria-hidden="true"></div>
+<script>
+(function () {
+  var tip = document.getElementById('tip');
+  var marks = document.querySelectorAll('[data-tip]');
+  for (var i = 0; i < marks.length; i++) { marks[i].setAttribute('tabindex', '0'); marks[i].setAttribute('aria-label', marks[i].getAttribute('data-tip')); }
+  function show(el, x, y) {
+    tip.textContent = el.getAttribute('data-tip');
+    tip.classList.add('on'); tip.setAttribute('aria-hidden', 'false');
+    var w = tip.offsetWidth, h = tip.offsetHeight;
+    var left = Math.min(Math.max(8, x + 12), window.innerWidth - w - 8);
+    var top = y - h - 12; if (top < 8) top = y + 16;
+    tip.style.left = left + 'px'; tip.style.top = top + 'px';
+  }
+  function hide() { tip.classList.remove('on'); tip.setAttribute('aria-hidden', 'true'); }
+  document.addEventListener('mousemove', function (e) {
+    var el = e.target.closest && e.target.closest('[data-tip]');
+    if (el) show(el, e.clientX, e.clientY); else hide();
+  });
+  document.addEventListener('focusin', function (e) {
+    var el = e.target.closest && e.target.closest('[data-tip]');
+    if (el) { var r = el.getBoundingClientRect(); show(el, r.left, r.top); }
+  });
+  document.addEventListener('focusout', hide);
+})();
+</script>
+</body>
+</html>

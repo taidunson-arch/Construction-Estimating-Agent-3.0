@@ -15,6 +15,7 @@ export interface AllocationInput {
   /** @minimum 0 */
   revision: number;
   action: AllocationInputAction;
+  applyPricing?: boolean;
   /** @maxLength 100 */
   actor: string;
   /** @maxLength 500 */

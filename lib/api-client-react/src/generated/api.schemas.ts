@@ -5,6 +5,40 @@
  * Construction Estimating Agent API specification
  * OpenAPI spec version: 0.1.0
  */
+export type SectionPricingMethod = typeof SectionPricingMethod[keyof typeof SectionPricingMethod];
+
+
+export const SectionPricingMethod = {
+  build: 'build',
+  quote: 'quote',
+} as const;
+
+export interface SectionPricing {
+  method: SectionPricingMethod;
+  /** @maxLength 16 */
+  quantity: string;
+  /** @maxLength 16 */
+  unit: string;
+  /** @maxLength 16 */
+  material: string;
+  /** @maxLength 16 */
+  hours: string;
+  /** @maxLength 16 */
+  labor: string;
+  /** @maxLength 16 */
+  equipmentHours: string;
+  /** @maxLength 16 */
+  equipmentRate: string;
+  /** @maxLength 16 */
+  quote: string;
+  /** @maxLength 100 */
+  vendor: string;
+  /** @maxLength 10 */
+  expiry: string;
+  /** @maxLength 16 */
+  escalation: string;
+}
+
 export type AllocationPartGrade = typeof AllocationPartGrade[keyof typeof AllocationPartGrade];
 
 
@@ -25,6 +59,7 @@ export interface AllocationPart {
   grade: AllocationPartGrade;
   /** @maxLength 300 */
   evidence: string;
+  pricing?: SectionPricing;
 }
 
 export type AllocationInputAction = typeof AllocationInputAction[keyof typeof AllocationInputAction];
@@ -42,6 +77,7 @@ export interface AllocationInput {
   /** @minimum 0 */
   revision: number;
   action: AllocationInputAction;
+  applyPricing?: boolean;
   /** @maxLength 100 */
   actor: string;
   /** @maxLength 500 */
@@ -68,6 +104,7 @@ export interface AllocationSource {
   sourceKey: string;
   code: string;
   title: string;
+  applied?: AllocationPart;
   budget: number;
   sections: AllocationSourceSectionsItem[];
 }

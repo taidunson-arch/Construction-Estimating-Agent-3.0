@@ -1,3 +1,4 @@
+import { priceSection } from "@workspace/masterformat/pricing";
 import { createHash } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
 import {
@@ -39,52 +40,91 @@ export async function allocationState(
     at: e.createdAt.toISOString(),
     revision: e.id,
   }));
-  const sources = ["class_4", "class_5"].includes(p.estimateClass)
-    ? rows.flatMap((row) => {
-        const budget = computeLineExtendedCost(
+  const applied = new Map<
+    number,
+    { snapshot: Line; part: AllocationInput["parts"][number] }
+  >();
+  for (const event of history) {
+    const outputs: Line[] = event.result?.applied ?? [];
+    for (const snapshot of outputs) {
+      if (applied.has(snapshot.id)) continue;
+      const part = (event.change as AllocationInput).parts.find(
+        (a) => a.code === snapshot.csiCode,
+      );
+      if (part) applied.set(snapshot.id, { snapshot, part });
+    }
+  }
+  const sources = rows.flatMap((row) => {
+    const budget = computeLineExtendedCost(
+      row.quantity,
+      row.unitCost,
+      row.escalationPct,
+    );
+    const prior = applied.get(row.id);
+    if (prior) {
+      const { snapshot, part } = prior;
+      // A normal line-item edit supersedes the previous build-up.
+      if (JSON.stringify(snapshot) !== JSON.stringify(row)) return [];
+      const sourceKey = createHash("sha256")
+        .update(JSON.stringify([p.estimateClass, row]))
+        .digest("hex");
+      return [
+        {
+          parentId: row.id,
+          sourceKey,
+          budget,
+          code: row.csiCode,
+          title: `${row.csiCode} · ${row.description}`,
+          sections: [
+            { code: row.csiCode, scope: row.description, points: 10000 },
+          ],
+          applied: {
+            ...part,
+            points: 10000,
+            grade: part.pricing ? part.grade : "C",
+          },
+        },
+      ];
+    }
+    if (!["class_4", "class_5"].includes(p.estimateClass)) return [];
+    const children = allocateAllowances(
+      [{ ...row, extendedCost: budget }],
+      (code) => classifyCode(code, "2018").status === "exact",
+    );
+    if (!children[0]?.allocation) return [];
+    const sections = children.map((c) => ({
+      code: c.csiCode,
+      scope: c.description,
+      points: c.allocation!.sharePct * 100,
+    }));
+    const sourceKey = createHash("sha256")
+      .update(
+        JSON.stringify([
+          p.id,
+          p.estimateClass,
+          row.id,
+          row.description,
+          row.sourceRef,
           row.quantity,
+          row.unit,
           row.unitCost,
           row.escalationPct,
-        );
-        const children = allocateAllowances(
-          [{ ...row, extendedCost: budget }],
-          (code) => classifyCode(code, "2018").status === "exact",
-        );
-        if (!children[0]?.allocation) return [];
-        const sections = children.map((c) => ({
-          code: c.csiCode,
-          scope: c.description,
-          points: c.allocation!.sharePct * 100,
-        }));
-        const sourceKey = createHash("sha256")
-          .update(
-            JSON.stringify([
-              p.id,
-              p.estimateClass,
-              row.id,
-              row.description,
-              row.sourceRef,
-              row.quantity,
-              row.unit,
-              row.unitCost,
-              row.escalationPct,
-              row.confidenceGrade,
-              sections,
-            ]),
-          )
-          .digest("hex");
-        return [
-          {
-            parentId: row.id,
-            sourceKey,
-            budget,
-            code: row.csiCode,
-            title: row.csiDivision,
-            sections,
-          },
-        ];
-      })
-    : [];
+          row.confidenceGrade,
+          sections,
+        ]),
+      )
+      .digest("hex");
+    return [
+      {
+        parentId: row.id,
+        sourceKey,
+        budget,
+        code: row.csiCode,
+        title: row.csiDivision,
+        sections,
+      },
+    ];
+  });
   return GetAllocationsResponse.parse({
     history,
     sources,
@@ -118,6 +158,22 @@ export function revisionError(state: AllocationState, c: AllocationInput) {
     return bad("Keep all source sections in order and allocate exactly 100%.");
   if (c.parts.some((p) => p.grade !== "C" && !p.evidence.trim()))
     return bad("Grades A and B require a supporting reference.");
+  const priced = c.parts.some((part) => !!part.pricing);
+  if (source.applied && !priced)
+    return bad(
+      "Use measured pricing or a quote to revise a converted section.",
+    );
+  if (!!c.applyPricing !== (priced && c.action === "approve"))
+    return bad("Explicit approval is required to apply pricing.");
+  for (const part of c.parts) {
+    if (!part.pricing) continue;
+    if (!part.evidence.trim())
+      return bad(
+        "Provide a takeoff or quotation reference for every priced section.",
+      );
+    const result = priceSection(part.pricing);
+    if (result.error) return bad(result.error);
+  }
   if (c.action === "approve") {
     if (!state.approvers.includes(c.actor))
       return bad("Only a named pursuit approver may sign off.");
@@ -141,11 +197,16 @@ export function withApprovals(
       const source = state.sources.find(
         (s) => s.parentId === item.id && s.budget === item.extendedCost,
       );
-      if (!source) return item;
+      if (!source || source.applied) return item;
       const event = state.history.find(
         (e) => e.change.parentId === item.id && e.change.action === "approve",
       );
-      if (!event || event.change.sourceKey !== source.sourceKey) return item;
+      if (
+        !event ||
+        event.change.applyPricing ||
+        event.change.sourceKey !== source.sourceKey
+      )
+        return item;
       return {
         ...item,
         sectionApproval: {

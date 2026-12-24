@@ -1,3 +1,5 @@
+import { priceSection } from "@workspace/masterformat/pricing";
+import { PricingFields } from "./section-pricing";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -21,14 +23,26 @@ const dollars = new Intl.NumberFormat("en-US", {
 });
 const usd = (v: number) => dollars.format(v);
 const defaults = (source: AllocationSource): AllocationPart[] =>
-  source.sections.map((s) => ({
-    code: s.code,
-    points: s.points,
-    grade: "C",
-    evidence: "",
-  }));
+  source.applied
+    ? [source.applied]
+    : source.sections.map((s) => ({
+        code: s.code,
+        points: s.points,
+        grade: "C",
+        evidence: "",
+      }));
 const editRows = (parts: AllocationPart[]) =>
   parts.map((p) => ({ ...p, value: String(p.points / 100) }));
+function PricingRecord({ part }: { part: AllocationPart }) {
+  if (!part.pricing) return null;
+  const r = priceSection(part.pricing);
+  return (
+    <span className="block text-muted-foreground">
+      {r.detail} · {r.quantity} {r.unit} × {usd(r.unitCost!)} +{" "}
+      {r.escalationPct}% = {usd(r.amount!)}
+    </span>
+  );
+}
 function HistoryList({ events }: { events: AllocationEvent[] }) {
   return (
     <section className="rounded-xl border bg-card p-4 text-sm">
@@ -44,7 +58,12 @@ function HistoryList({ events }: { events: AllocationEvent[] }) {
       {events.map((e) => (
         <details key={e.revision} className="mt-3 border-t pt-3">
           <summary className="cursor-pointer break-words">
-            #{e.revision} · {e.change.action === "draft" ? "Draft" : "Approved"}{" "}
+            #{e.revision} ·{" "}
+            {e.change.action === "draft"
+              ? "Draft"
+              : e.change.applyPricing
+                ? "Pricing applied"
+                : "Approved"}{" "}
             · {e.change.actor} · {new Date(e.at).toLocaleString()}
           </summary>
           <p className="my-2 break-words">
@@ -54,6 +73,7 @@ function HistoryList({ events }: { events: AllocationEvent[] }) {
             <p key={p.code} className="break-words text-xs leading-6">
               {p.code} · {p.points / 100}% · Grade {p.grade}{" "}
               {p.evidence && `· ${p.evidence}`}
+              <PricingRecord part={p} />
             </p>
           ))}
         </details>
@@ -66,6 +86,7 @@ export function AllocationsTab({ id }: { id: number }) {
   const query = useGetAllocations(id, {
     query: { queryKey: key, refetchInterval: 30000, staleTime: 0 },
   });
+  const { toast } = useToast();
   const [selected, select] = useState<number>();
   const [dirty, setDirty] = useState(false);
   if (!query.data)
@@ -84,8 +105,8 @@ export function AllocationsTab({ id }: { id: number }) {
           MasterFormat allocations
         </h2>
         <p className="mt-1 text-muted-foreground">
-          Redistribute an allowance without changing its price. Only approved
-          edits appear in MasterFormat exports.
+          Adjust reporting shares or replace them with measured quantities and
+          subcontractor quotes. Save a draft before approving changes.
         </p>
       </div>
       {query.isError && (
@@ -124,6 +145,15 @@ export function AllocationsTab({ id }: { id: number }) {
             source={source}
             data={data}
             setDirty={setDirty}
+            onApplied={(parentId) => {
+              setDirty(false);
+              select(parentId);
+              toast({
+                title: "Section pricing applied",
+                description:
+                  "Estimate and A10 refreshed. Pricing and release need review.",
+              });
+            }}
           />
         </>
       ) : (
@@ -141,11 +171,13 @@ function Editor({
   id,
   data,
   setDirty,
+  onApplied,
 }: {
   source: AllocationSource;
   id: number;
   data: AllocationState;
   setDirty: (v: boolean) => void;
+  onApplied: (parentId: number) => void;
 }) {
   const qc = useQueryClient(),
     save = useReviseAllocation(),
@@ -191,7 +223,8 @@ function Editor({
     confirm(undefined);
     save.reset();
   };
-  const parts = rows.map(({ code, value, grade, evidence }) => ({
+  const parts = rows.map(({ code, value, grade, evidence, pricing }) => ({
+    pricing,
     code,
     points: Math.round(Number(value) * 100),
     grade,
@@ -201,11 +234,18 @@ function Editor({
     (r) => /^\d{1,3}(\.\d{0,2})?$/.test(r.value) && Number(r.value) <= 100,
   );
   const total = parts.reduce((n, p) => n + p.points, 0);
-  const missing = parts.some((p) => p.grade !== "C" && !p.evidence.trim());
+  const measured = parts.some((p) => p.pricing);
+  const prices = parts.map((p) => (p.pricing ? priceSection(p.pricing) : null));
+  const invalidPricing = prices.some((r) => r?.error);
+  const missing = parts.some(
+    (p) => (p.pricing || p.grade !== "C") && !p.evidence.trim(),
+  );
   const ready =
     valid &&
     total === 10000 &&
     !missing &&
+    !invalidPricing &&
+    (!source.applied || measured) &&
     !!actor.trim() &&
     !!reason.trim() &&
     !save.isPending &&
@@ -220,12 +260,18 @@ function Editor({
     prior = bound;
     return amount / 100;
   });
+  const proposed =
+    amounts.reduce(
+      (sum, n, i) => sum + Math.round((prices[i]?.amount ?? n) * 100),
+      0,
+    ) / 100;
   const submit = (action: "draft" | "approve") =>
     save.mutate(
       {
         id,
         data: {
           action,
+          applyPricing: action === "approve" && measured,
           parts,
           reason,
           actor,
@@ -239,6 +285,11 @@ function Editor({
           await qc.cancelQueries({ queryKey: getGetAllocationsQueryKey(id) });
           qc.setQueryData(getGetAllocationsQueryKey(id), state);
           reset();
+          if (action === "approve" && measured) {
+            onApplied(source.parentId);
+            void qc.invalidateQueries();
+            return;
+          }
           toast({
             title:
               action === "draft"
@@ -260,7 +311,10 @@ function Editor({
       <div className="overflow-hidden rounded-xl border bg-card">
         <div className="flex flex-wrap justify-between gap-3 bg-primary px-5 py-4 text-primary-foreground">
           <div>
-            <p className="text-xs opacity-80">Fixed budget · {source.code}</p>
+            <p className="text-xs opacity-80">
+              {measured || source.applied ? "Current cost" : "Fixed budget"} ·{" "}
+              {source.code}
+            </p>
             <p className="mt-1 font-display text-2xl tabular-nums">
               {usd(source.budget)}
             </p>
@@ -270,8 +324,10 @@ function Editor({
               {edit
                 ? "Unsaved edits"
                 : current
-                  ? `${review ? "Draft" : "Approved"} #${rev}`
-                  : "Provisional shares"}
+                  ? `${review ? "Draft" : current.change.applyPricing ? "Pricing applied" : "Approved"} #${rev}`
+                  : source.applied
+                    ? "Current section"
+                    : "Provisional shares"}
             </p>
             <p className="mt-1 flex items-center justify-end gap-2 font-medium">
               {!valid ? (
@@ -287,6 +343,25 @@ function Editor({
             </p>
           </div>
         </div>
+        {measured && (
+          <div
+            className="border-b bg-accent/10 px-5 py-3 text-sm"
+            aria-live="polite"
+          >
+            <p className="font-semibold">
+              {invalidPricing || !valid || total !== 10000
+                ? "Complete the rates and balance the original shares to preview pricing."
+                : `Proposed direct cost ${usd(proposed)} · Change ${usd(proposed - source.budget)}`}
+            </p>
+            <p className="mt-1 text-xs leading-5">
+              {source.applied
+                ? "Approval replaces this estimate line."
+                : "Approval replaces the original allowance with individual section lines. Unpriced shares become Grade C lump sums at their allocated amounts."}{" "}
+              Enter base prices and line escalation once. Approval reruns A10
+              and reopens pricing and release review.
+            </p>
+          </div>
+        )}
         {stale ? (
           <div role="alert" className="p-4">
             The allowance or revision changed.{" "}
@@ -318,6 +393,7 @@ function Editor({
                           <Input
                             className="w-[86px] pr-6 text-right tabular-nums"
                             inputMode="decimal"
+                            disabled={!!source.applied}
                             value={r.value}
                             maxLength={6}
                             aria-label={`${r.code} share percentage`}
@@ -330,7 +406,8 @@ function Editor({
                         <NativeSelect
                           className="w-16"
                           aria-label={`${r.code} confidence grade`}
-                          value={r.grade}
+                          disabled={measured && !r.pricing}
+                          value={measured && !r.pricing ? "C" : r.grade}
                           options={["A", "B", "C"].map((value) => ({
                             value,
                             label: value,
@@ -342,11 +419,20 @@ function Editor({
                           }
                         />
                         <span className="min-w-[108px] text-right font-medium tabular-nums">
-                          {valid ? usd(amounts[i]!) : "—"}
+                          {valid && !prices[i]?.error
+                            ? usd(prices[i]?.amount ?? amounts[i]!)
+                            : "—"}
                         </span>
                       </div>
                     </div>
-                    {(r.grade !== "C" || r.evidence) && (
+                    <PricingFields
+                      code={r.code}
+                      pricing={r.pricing}
+                      converted={!!source.applied}
+                      baseline={valid ? amounts[i]! : 0}
+                      update={(pricing) => update({ pricing })}
+                    />
+                    {(r.pricing || r.grade !== "C" || r.evidence) && (
                       <Input
                         className="mt-2"
                         value={r.evidence}
@@ -363,15 +449,18 @@ function Editor({
             <div className="space-y-3 border-t bg-muted/30 p-4">
               <p className="text-xs text-muted-foreground">
                 A · Verified pricing &nbsp; B · Supported estimate &nbsp; C ·
-                Assumption. Grades A and B require evidence. Source pricing and
-                A10 grades stay unchanged.
+                Assumption. Provide evidence for measured pricing, quotes and
+                grades A or B. Percentage-only changes affect reporting only.
               </p>
               <div className="flex flex-wrap items-center gap-4 text-xs font-medium">
                 <button
                   className="flex items-center gap-1"
                   onClick={() => change(editRows(defaults(source)))}
                 >
-                  <RotateCcw size={13} /> Restore default shares
+                  <RotateCcw size={13} />{" "}
+                  {source.applied
+                    ? "Restore current line"
+                    : "Restore default shares"}
                 </button>
                 {edit && (
                   <button className="underline" onClick={reset}>
@@ -389,7 +478,7 @@ function Editor({
                 </p>
               ) : missing ? (
                 <p role="alert">
-                  Add an evidence reference to each A or B section.
+                  Add a reference to priced sections and grades A or B.
                 </p>
               ) : null}
               {review && (
@@ -408,7 +497,9 @@ function Editor({
                       note("");
                     }}
                   />{" "}
-                  I reviewed this draft and am signing off for reporting.
+                  {measured
+                    ? "I reviewed the cost change and approve replacing the source in the estimate."
+                    : "I reviewed this draft and am signing off for reporting."}
                 </label>
               )}
               <div className="flex flex-wrap gap-3">
@@ -462,7 +553,9 @@ function Editor({
                 {save.isPending
                   ? "Saving…"
                   : signing
-                    ? "Approve for exports"
+                    ? measured
+                      ? "Apply pricing to estimate"
+                      : "Approve for exports"
                     : "Save draft"}
               </Button>
             </div>
@@ -472,9 +565,11 @@ function Editor({
       <div className="flex flex-wrap justify-between gap-2 text-xs">
         <span>
           MasterFormat 2018 ·{" "}
-          {active
-            ? `Approved #${active.revision} by ${active.change.actor}`
-            : "Provisional defaults in exports"}
+          {source.applied
+            ? "Current estimate line"
+            : active
+              ? `Approved #${active.revision} by ${active.change.actor}`
+              : "Provisional defaults in exports"}
         </span>
         <div className="flex gap-4 font-medium underline">
           <a href={`${base}workbook?format=masterformat&edition=2018`} download>

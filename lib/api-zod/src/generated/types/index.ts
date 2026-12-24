@@ -111,6 +111,8 @@ export * from './reviewGateStatus';
 export * from './searchMasterFormatSections200';
 export * from './searchMasterFormatSectionsEdition';
 export * from './searchMasterFormatSectionsParams';
+export * from './sectionPricing';
+export * from './sectionPricingMethod';
 export * from './shadowRun';
 export * from './shadowRunInput';
 export * from './shadowRunInputSmeRubricGrade';

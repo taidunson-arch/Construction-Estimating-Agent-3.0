@@ -16,6 +16,35 @@ export const GetAllocationsParams = zod.object({
   "id": zod.coerce.number().int().min(getAllocationsPathIdMin)
 })
 
+export const getAllocationsResponseSourcesItemAppliedCodeMax = 16;
+
+export const getAllocationsResponseSourcesItemAppliedPointsMin = 0;
+export const getAllocationsResponseSourcesItemAppliedPointsMax = 10000;
+
+export const getAllocationsResponseSourcesItemAppliedEvidenceMax = 300;
+
+export const getAllocationsResponseSourcesItemAppliedPricingQuantityMax = 16;
+
+export const getAllocationsResponseSourcesItemAppliedPricingUnitMax = 16;
+
+export const getAllocationsResponseSourcesItemAppliedPricingMaterialMax = 16;
+
+export const getAllocationsResponseSourcesItemAppliedPricingHoursMax = 16;
+
+export const getAllocationsResponseSourcesItemAppliedPricingLaborMax = 16;
+
+export const getAllocationsResponseSourcesItemAppliedPricingEquipmentHoursMax = 16;
+
+export const getAllocationsResponseSourcesItemAppliedPricingEquipmentRateMax = 16;
+
+export const getAllocationsResponseSourcesItemAppliedPricingQuoteMax = 16;
+
+export const getAllocationsResponseSourcesItemAppliedPricingVendorMax = 100;
+
+export const getAllocationsResponseSourcesItemAppliedPricingExpiryMax = 10;
+
+export const getAllocationsResponseSourcesItemAppliedPricingEscalationMax = 16;
+
 export const getAllocationsResponseHistoryItemChangeSourceKeyMax = 100;
 
 export const getAllocationsResponseHistoryItemChangeRevisionMin = 0;
@@ -31,6 +60,28 @@ export const getAllocationsResponseHistoryItemChangePartsItemPointsMax = 10000;
 
 export const getAllocationsResponseHistoryItemChangePartsItemEvidenceMax = 300;
 
+export const getAllocationsResponseHistoryItemChangePartsItemPricingQuantityMax = 16;
+
+export const getAllocationsResponseHistoryItemChangePartsItemPricingUnitMax = 16;
+
+export const getAllocationsResponseHistoryItemChangePartsItemPricingMaterialMax = 16;
+
+export const getAllocationsResponseHistoryItemChangePartsItemPricingHoursMax = 16;
+
+export const getAllocationsResponseHistoryItemChangePartsItemPricingLaborMax = 16;
+
+export const getAllocationsResponseHistoryItemChangePartsItemPricingEquipmentHoursMax = 16;
+
+export const getAllocationsResponseHistoryItemChangePartsItemPricingEquipmentRateMax = 16;
+
+export const getAllocationsResponseHistoryItemChangePartsItemPricingQuoteMax = 16;
+
+export const getAllocationsResponseHistoryItemChangePartsItemPricingVendorMax = 100;
+
+export const getAllocationsResponseHistoryItemChangePartsItemPricingExpiryMax = 10;
+
+export const getAllocationsResponseHistoryItemChangePartsItemPricingEscalationMax = 16;
+
 export const getAllocationsResponseHistoryItemChangePartsMax = 30;
 
 
@@ -41,6 +92,26 @@ export const GetAllocationsResponse = zod.object({
   "sourceKey": zod.string(),
   "code": zod.string(),
   "title": zod.string(),
+  "applied": zod.object({
+  "code": zod.string().max(getAllocationsResponseSourcesItemAppliedCodeMax),
+  "points": zod.int().min(getAllocationsResponseSourcesItemAppliedPointsMin).max(getAllocationsResponseSourcesItemAppliedPointsMax),
+  "grade": zod.enum(['A', 'B', 'C']),
+  "evidence": zod.string().max(getAllocationsResponseSourcesItemAppliedEvidenceMax),
+  "pricing": zod.object({
+  "method": zod.enum(['build', 'quote']),
+  "quantity": zod.string().max(getAllocationsResponseSourcesItemAppliedPricingQuantityMax),
+  "unit": zod.string().max(getAllocationsResponseSourcesItemAppliedPricingUnitMax),
+  "material": zod.string().max(getAllocationsResponseSourcesItemAppliedPricingMaterialMax),
+  "hours": zod.string().max(getAllocationsResponseSourcesItemAppliedPricingHoursMax),
+  "labor": zod.string().max(getAllocationsResponseSourcesItemAppliedPricingLaborMax),
+  "equipmentHours": zod.string().max(getAllocationsResponseSourcesItemAppliedPricingEquipmentHoursMax),
+  "equipmentRate": zod.string().max(getAllocationsResponseSourcesItemAppliedPricingEquipmentRateMax),
+  "quote": zod.string().max(getAllocationsResponseSourcesItemAppliedPricingQuoteMax),
+  "vendor": zod.string().max(getAllocationsResponseSourcesItemAppliedPricingVendorMax),
+  "expiry": zod.string().max(getAllocationsResponseSourcesItemAppliedPricingExpiryMax),
+  "escalation": zod.string().max(getAllocationsResponseSourcesItemAppliedPricingEscalationMax)
+}).optional()
+}).optional(),
   "budget": zod.number(),
   "sections": zod.array(zod.object({
   "code": zod.string(),
@@ -57,13 +128,28 @@ export const GetAllocationsResponse = zod.object({
   "sourceKey": zod.string().max(getAllocationsResponseHistoryItemChangeSourceKeyMax),
   "revision": zod.int().min(getAllocationsResponseHistoryItemChangeRevisionMin),
   "action": zod.enum(['draft', 'approve']),
+  "applyPricing": zod.boolean().optional(),
   "actor": zod.string().max(getAllocationsResponseHistoryItemChangeActorMax),
   "reason": zod.string().max(getAllocationsResponseHistoryItemChangeReasonMax),
   "parts": zod.array(zod.object({
   "code": zod.string().max(getAllocationsResponseHistoryItemChangePartsItemCodeMax),
   "points": zod.int().min(getAllocationsResponseHistoryItemChangePartsItemPointsMin).max(getAllocationsResponseHistoryItemChangePartsItemPointsMax),
   "grade": zod.enum(['A', 'B', 'C']),
-  "evidence": zod.string().max(getAllocationsResponseHistoryItemChangePartsItemEvidenceMax)
+  "evidence": zod.string().max(getAllocationsResponseHistoryItemChangePartsItemEvidenceMax),
+  "pricing": zod.object({
+  "method": zod.enum(['build', 'quote']),
+  "quantity": zod.string().max(getAllocationsResponseHistoryItemChangePartsItemPricingQuantityMax),
+  "unit": zod.string().max(getAllocationsResponseHistoryItemChangePartsItemPricingUnitMax),
+  "material": zod.string().max(getAllocationsResponseHistoryItemChangePartsItemPricingMaterialMax),
+  "hours": zod.string().max(getAllocationsResponseHistoryItemChangePartsItemPricingHoursMax),
+  "labor": zod.string().max(getAllocationsResponseHistoryItemChangePartsItemPricingLaborMax),
+  "equipmentHours": zod.string().max(getAllocationsResponseHistoryItemChangePartsItemPricingEquipmentHoursMax),
+  "equipmentRate": zod.string().max(getAllocationsResponseHistoryItemChangePartsItemPricingEquipmentRateMax),
+  "quote": zod.string().max(getAllocationsResponseHistoryItemChangePartsItemPricingQuoteMax),
+  "vendor": zod.string().max(getAllocationsResponseHistoryItemChangePartsItemPricingVendorMax),
+  "expiry": zod.string().max(getAllocationsResponseHistoryItemChangePartsItemPricingExpiryMax),
+  "escalation": zod.string().max(getAllocationsResponseHistoryItemChangePartsItemPricingEscalationMax)
+}).optional()
 })).max(getAllocationsResponseHistoryItemChangePartsMax)
 })
 })),
@@ -94,6 +180,28 @@ export const reviseAllocationBodyPartsItemPointsMax = 10000;
 
 export const reviseAllocationBodyPartsItemEvidenceMax = 300;
 
+export const reviseAllocationBodyPartsItemPricingQuantityMax = 16;
+
+export const reviseAllocationBodyPartsItemPricingUnitMax = 16;
+
+export const reviseAllocationBodyPartsItemPricingMaterialMax = 16;
+
+export const reviseAllocationBodyPartsItemPricingHoursMax = 16;
+
+export const reviseAllocationBodyPartsItemPricingLaborMax = 16;
+
+export const reviseAllocationBodyPartsItemPricingEquipmentHoursMax = 16;
+
+export const reviseAllocationBodyPartsItemPricingEquipmentRateMax = 16;
+
+export const reviseAllocationBodyPartsItemPricingQuoteMax = 16;
+
+export const reviseAllocationBodyPartsItemPricingVendorMax = 100;
+
+export const reviseAllocationBodyPartsItemPricingExpiryMax = 10;
+
+export const reviseAllocationBodyPartsItemPricingEscalationMax = 16;
+
 export const reviseAllocationBodyPartsMax = 30;
 
 
@@ -103,15 +211,59 @@ export const ReviseAllocationBody = zod.object({
   "sourceKey": zod.string().max(reviseAllocationBodySourceKeyMax),
   "revision": zod.int().min(reviseAllocationBodyRevisionMin),
   "action": zod.enum(['draft', 'approve']),
+  "applyPricing": zod.boolean().optional(),
   "actor": zod.string().max(reviseAllocationBodyActorMax),
   "reason": zod.string().max(reviseAllocationBodyReasonMax),
   "parts": zod.array(zod.object({
   "code": zod.string().max(reviseAllocationBodyPartsItemCodeMax),
   "points": zod.int().min(reviseAllocationBodyPartsItemPointsMin).max(reviseAllocationBodyPartsItemPointsMax),
   "grade": zod.enum(['A', 'B', 'C']),
-  "evidence": zod.string().max(reviseAllocationBodyPartsItemEvidenceMax)
+  "evidence": zod.string().max(reviseAllocationBodyPartsItemEvidenceMax),
+  "pricing": zod.object({
+  "method": zod.enum(['build', 'quote']),
+  "quantity": zod.string().max(reviseAllocationBodyPartsItemPricingQuantityMax),
+  "unit": zod.string().max(reviseAllocationBodyPartsItemPricingUnitMax),
+  "material": zod.string().max(reviseAllocationBodyPartsItemPricingMaterialMax),
+  "hours": zod.string().max(reviseAllocationBodyPartsItemPricingHoursMax),
+  "labor": zod.string().max(reviseAllocationBodyPartsItemPricingLaborMax),
+  "equipmentHours": zod.string().max(reviseAllocationBodyPartsItemPricingEquipmentHoursMax),
+  "equipmentRate": zod.string().max(reviseAllocationBodyPartsItemPricingEquipmentRateMax),
+  "quote": zod.string().max(reviseAllocationBodyPartsItemPricingQuoteMax),
+  "vendor": zod.string().max(reviseAllocationBodyPartsItemPricingVendorMax),
+  "expiry": zod.string().max(reviseAllocationBodyPartsItemPricingExpiryMax),
+  "escalation": zod.string().max(reviseAllocationBodyPartsItemPricingEscalationMax)
+}).optional()
 })).max(reviseAllocationBodyPartsMax)
 })
+
+export const reviseAllocationResponseSourcesItemAppliedCodeMax = 16;
+
+export const reviseAllocationResponseSourcesItemAppliedPointsMin = 0;
+export const reviseAllocationResponseSourcesItemAppliedPointsMax = 10000;
+
+export const reviseAllocationResponseSourcesItemAppliedEvidenceMax = 300;
+
+export const reviseAllocationResponseSourcesItemAppliedPricingQuantityMax = 16;
+
+export const reviseAllocationResponseSourcesItemAppliedPricingUnitMax = 16;
+
+export const reviseAllocationResponseSourcesItemAppliedPricingMaterialMax = 16;
+
+export const reviseAllocationResponseSourcesItemAppliedPricingHoursMax = 16;
+
+export const reviseAllocationResponseSourcesItemAppliedPricingLaborMax = 16;
+
+export const reviseAllocationResponseSourcesItemAppliedPricingEquipmentHoursMax = 16;
+
+export const reviseAllocationResponseSourcesItemAppliedPricingEquipmentRateMax = 16;
+
+export const reviseAllocationResponseSourcesItemAppliedPricingQuoteMax = 16;
+
+export const reviseAllocationResponseSourcesItemAppliedPricingVendorMax = 100;
+
+export const reviseAllocationResponseSourcesItemAppliedPricingExpiryMax = 10;
+
+export const reviseAllocationResponseSourcesItemAppliedPricingEscalationMax = 16;
 
 export const reviseAllocationResponseHistoryItemChangeSourceKeyMax = 100;
 
@@ -128,6 +280,28 @@ export const reviseAllocationResponseHistoryItemChangePartsItemPointsMax = 10000
 
 export const reviseAllocationResponseHistoryItemChangePartsItemEvidenceMax = 300;
 
+export const reviseAllocationResponseHistoryItemChangePartsItemPricingQuantityMax = 16;
+
+export const reviseAllocationResponseHistoryItemChangePartsItemPricingUnitMax = 16;
+
+export const reviseAllocationResponseHistoryItemChangePartsItemPricingMaterialMax = 16;
+
+export const reviseAllocationResponseHistoryItemChangePartsItemPricingHoursMax = 16;
+
+export const reviseAllocationResponseHistoryItemChangePartsItemPricingLaborMax = 16;
+
+export const reviseAllocationResponseHistoryItemChangePartsItemPricingEquipmentHoursMax = 16;
+
+export const reviseAllocationResponseHistoryItemChangePartsItemPricingEquipmentRateMax = 16;
+
+export const reviseAllocationResponseHistoryItemChangePartsItemPricingQuoteMax = 16;
+
+export const reviseAllocationResponseHistoryItemChangePartsItemPricingVendorMax = 100;
+
+export const reviseAllocationResponseHistoryItemChangePartsItemPricingExpiryMax = 10;
+
+export const reviseAllocationResponseHistoryItemChangePartsItemPricingEscalationMax = 16;
+
 export const reviseAllocationResponseHistoryItemChangePartsMax = 30;
 
 
@@ -138,6 +312,26 @@ export const ReviseAllocationResponse = zod.object({
   "sourceKey": zod.string(),
   "code": zod.string(),
   "title": zod.string(),
+  "applied": zod.object({
+  "code": zod.string().max(reviseAllocationResponseSourcesItemAppliedCodeMax),
+  "points": zod.int().min(reviseAllocationResponseSourcesItemAppliedPointsMin).max(reviseAllocationResponseSourcesItemAppliedPointsMax),
+  "grade": zod.enum(['A', 'B', 'C']),
+  "evidence": zod.string().max(reviseAllocationResponseSourcesItemAppliedEvidenceMax),
+  "pricing": zod.object({
+  "method": zod.enum(['build', 'quote']),
+  "quantity": zod.string().max(reviseAllocationResponseSourcesItemAppliedPricingQuantityMax),
+  "unit": zod.string().max(reviseAllocationResponseSourcesItemAppliedPricingUnitMax),
+  "material": zod.string().max(reviseAllocationResponseSourcesItemAppliedPricingMaterialMax),
+  "hours": zod.string().max(reviseAllocationResponseSourcesItemAppliedPricingHoursMax),
+  "labor": zod.string().max(reviseAllocationResponseSourcesItemAppliedPricingLaborMax),
+  "equipmentHours": zod.string().max(reviseAllocationResponseSourcesItemAppliedPricingEquipmentHoursMax),
+  "equipmentRate": zod.string().max(reviseAllocationResponseSourcesItemAppliedPricingEquipmentRateMax),
+  "quote": zod.string().max(reviseAllocationResponseSourcesItemAppliedPricingQuoteMax),
+  "vendor": zod.string().max(reviseAllocationResponseSourcesItemAppliedPricingVendorMax),
+  "expiry": zod.string().max(reviseAllocationResponseSourcesItemAppliedPricingExpiryMax),
+  "escalation": zod.string().max(reviseAllocationResponseSourcesItemAppliedPricingEscalationMax)
+}).optional()
+}).optional(),
   "budget": zod.number(),
   "sections": zod.array(zod.object({
   "code": zod.string(),
@@ -154,13 +348,28 @@ export const ReviseAllocationResponse = zod.object({
   "sourceKey": zod.string().max(reviseAllocationResponseHistoryItemChangeSourceKeyMax),
   "revision": zod.int().min(reviseAllocationResponseHistoryItemChangeRevisionMin),
   "action": zod.enum(['draft', 'approve']),
+  "applyPricing": zod.boolean().optional(),
   "actor": zod.string().max(reviseAllocationResponseHistoryItemChangeActorMax),
   "reason": zod.string().max(reviseAllocationResponseHistoryItemChangeReasonMax),
   "parts": zod.array(zod.object({
   "code": zod.string().max(reviseAllocationResponseHistoryItemChangePartsItemCodeMax),
   "points": zod.int().min(reviseAllocationResponseHistoryItemChangePartsItemPointsMin).max(reviseAllocationResponseHistoryItemChangePartsItemPointsMax),
   "grade": zod.enum(['A', 'B', 'C']),
-  "evidence": zod.string().max(reviseAllocationResponseHistoryItemChangePartsItemEvidenceMax)
+  "evidence": zod.string().max(reviseAllocationResponseHistoryItemChangePartsItemEvidenceMax),
+  "pricing": zod.object({
+  "method": zod.enum(['build', 'quote']),
+  "quantity": zod.string().max(reviseAllocationResponseHistoryItemChangePartsItemPricingQuantityMax),
+  "unit": zod.string().max(reviseAllocationResponseHistoryItemChangePartsItemPricingUnitMax),
+  "material": zod.string().max(reviseAllocationResponseHistoryItemChangePartsItemPricingMaterialMax),
+  "hours": zod.string().max(reviseAllocationResponseHistoryItemChangePartsItemPricingHoursMax),
+  "labor": zod.string().max(reviseAllocationResponseHistoryItemChangePartsItemPricingLaborMax),
+  "equipmentHours": zod.string().max(reviseAllocationResponseHistoryItemChangePartsItemPricingEquipmentHoursMax),
+  "equipmentRate": zod.string().max(reviseAllocationResponseHistoryItemChangePartsItemPricingEquipmentRateMax),
+  "quote": zod.string().max(reviseAllocationResponseHistoryItemChangePartsItemPricingQuoteMax),
+  "vendor": zod.string().max(reviseAllocationResponseHistoryItemChangePartsItemPricingVendorMax),
+  "expiry": zod.string().max(reviseAllocationResponseHistoryItemChangePartsItemPricingExpiryMax),
+  "escalation": zod.string().max(reviseAllocationResponseHistoryItemChangePartsItemPricingEscalationMax)
+}).optional()
 })).max(reviseAllocationResponseHistoryItemChangePartsMax)
 })
 })),

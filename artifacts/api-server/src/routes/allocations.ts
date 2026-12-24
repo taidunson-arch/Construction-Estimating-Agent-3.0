@@ -1,3 +1,4 @@
+import { applyPricing } from "../lib/quantityPricing";
 import { Router, type IRouter } from "express";
 import { asc, eq } from "drizzle-orm";
 import { db, pursuitsTable, estimateLineItemsTable } from "@workspace/db";
@@ -41,12 +42,10 @@ router.post(path, async (req, res): Promise<void> => {
   const params = GetAllocationsParams.safeParse(req.params),
     parsed = ReviseAllocationBody.safeParse(req.body);
   if (!params.success || !parsed.success) {
-    res
-      .status(400)
-      .json({
-        error:
-          "Invalid revision. Use shares from 0 to 100% with up to two decimals.",
-      });
+    res.status(400).json({
+      error:
+        "Invalid revision. Use shares from 0 to 100% with up to two decimals.",
+    });
     return;
   }
   const { id } = params.data,
@@ -69,21 +68,40 @@ router.post(path, async (req, res): Promise<void> => {
     const state = await allocationState(p, rows, tx);
     const error = revisionError(state, change);
     if (error) return error;
-    const budget = state.sources.find(
-      (s) => s.parentId === change.parentId,
-    )!.budget;
+    if (
+      change.parts.some((part) => part.pricing) &&
+      (p.status !== "active" || p.stage >= 7)
+    )
+      return {
+        status: 409,
+        error: "Only active, unsubmitted pursuits can be repriced.",
+      };
+    const source = state.sources.find((s) => s.parentId === change.parentId)!;
+    const budget = source.budget;
+    const result = change.applyPricing
+      ? await applyPricing(tx, p, rows, source, change)
+      : undefined;
     await appendAuditEntry(
       {
         pursuitId: id,
         actor: change.actor,
         action: `allocation_${change.action}`,
         entityType: allocationEntity,
-        detail: JSON.stringify({ budget, change }),
+        detail: JSON.stringify({ budget, change, result }),
       },
       tx,
     );
+    const refreshed = result
+      ? await tx
+          .select()
+          .from(estimateLineItemsTable)
+          .where(eq(estimateLineItemsTable.pursuitId, id))
+          .orderBy(asc(estimateLineItemsTable.csiCode))
+      : rows;
     return {
-      state: ReviseAllocationResponse.parse(await allocationState(p, rows, tx)),
+      state: ReviseAllocationResponse.parse(
+        await allocationState(p, refreshed, tx),
+      ),
     };
   });
   if ("error" in result) {

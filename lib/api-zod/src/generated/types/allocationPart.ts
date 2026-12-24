@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { AllocationPartGrade } from './allocationPartGrade';
+import type { SectionPricing } from './sectionPricing';
 
 export interface AllocationPart {
   /** @maxLength 16 */
@@ -18,4 +19,5 @@ export interface AllocationPart {
   grade: AllocationPartGrade;
   /** @maxLength 300 */
   evidence: string;
+  pricing?: SectionPricing;
 }

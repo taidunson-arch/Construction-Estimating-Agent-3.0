@@ -5,6 +5,7 @@
  * Construction Estimating Agent API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { AllocationPart } from './allocationPart';
 import type { AllocationSourceSectionsItem } from './allocationSourceSectionsItem';
 
 export interface AllocationSource {
@@ -12,6 +13,7 @@ export interface AllocationSource {
   sourceKey: string;
   code: string;
   title: string;
+  applied?: AllocationPart;
   budget: number;
   sections: AllocationSourceSectionsItem[];
 }

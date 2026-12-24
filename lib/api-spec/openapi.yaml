@@ -932,6 +932,22 @@ paths:
 
 components:
   schemas:
+    SectionPricing:
+      type: object
+      required: [method, quantity, unit, material, hours, labor, equipmentHours, equipmentRate, quote, vendor, expiry, escalation]
+      properties:
+        method: {type: string, enum: [build, quote]}
+        quantity: {type: string, maxLength: 16}
+        unit: {type: string, maxLength: 16}
+        material: {type: string, maxLength: 16}
+        hours: {type: string, maxLength: 16}
+        labor: {type: string, maxLength: 16}
+        equipmentHours: {type: string, maxLength: 16}
+        equipmentRate: {type: string, maxLength: 16}
+        quote: {type: string, maxLength: 16}
+        vendor: {type: string, maxLength: 100}
+        expiry: {type: string, maxLength: 10}
+        escalation: {type: string, maxLength: 16}
     AllocationPart:
       type: object
       required: [code, points, grade, evidence]
@@ -940,6 +956,7 @@ components:
         points: {type: integer, minimum: 0, maximum: 10000}
         grade: {type: string, enum: [A, B, C]}
         evidence: {type: string, maxLength: 300}
+        pricing: {$ref: '#/components/schemas/SectionPricing'}
     AllocationInput:
       type: object
       required: [parentId, sourceKey, revision, action, actor, reason, parts]
@@ -948,6 +965,7 @@ components:
         sourceKey: {type: string, maxLength: 100}
         revision: {type: integer, minimum: 0}
         action: {type: string, enum: [draft, approve]}
+        applyPricing: {type: boolean}
         actor: {type: string, maxLength: 100}
         reason: {type: string, maxLength: 500}
         parts: {type: array, maxItems: 30, items: {$ref: '#/components/schemas/AllocationPart'}}
@@ -967,6 +985,7 @@ components:
         sourceKey: {type: string}
         code: {type: string}
         title: {type: string}
+        applied: {$ref: '#/components/schemas/AllocationPart'}
         budget: {type: number}
         sections:
           type: array

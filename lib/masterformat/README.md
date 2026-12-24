@@ -29,3 +29,14 @@ and check the subscription terms before sharing this repository beyond the firm.
 - `classifyCode(code, edition, csiDivision?)` → `exact`, `division_placeholder`, `rolled_up`, `unrecognized` or `malformed`, with the section the line reports under.
 - `buildMasterFormatRollup(items, edition)` → Division → Level 2 section → lines, with subtotals, shares and status counts.
 - `listEditions()`, `listDivisions(edition)`, `divisionTitle`, `divisionLabel`.
+
+### Class 4/5 MEP reporting
+
+`buildMasterFormatRollup(items, edition, estimateClass)` splits the standard A3 composite
+plumbing, HVAC and electrical benchmark lines into provisional Grade C cost shares only
+in MasterFormat reporting. The percentages in `src/mep.ts` are illustrative assumptions,
+not CSI recommendations, crew shares or quoted prices. Fire alarm is charged to 28 46 00
+instead of Division 26 in this view. The MEP Allocations worksheet ties each amount back
+to the source line; never add those amounts to the estimate again. Estimate Detail, A10,
+BOLI and HUD still use the original pricing lines. Custom scopes, Grade A quotes and
+Class 3 or better are not split. Replace benchmarks with actual sourced lines when available.

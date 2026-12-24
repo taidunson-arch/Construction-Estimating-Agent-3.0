@@ -127,7 +127,7 @@ function main() {
   let mfRollup: ReturnType<typeof buildMasterFormatRollup> | null = null;
   let mfPaths: string[] = [];
   if (coding) {
-    mfRollup = buildMasterFormatRollup(estimate.items, coding.edition);
+    mfRollup = buildMasterFormatRollup(estimate.items, coding.edition, p.estimateClass);
     const mfWb = buildEstimateWorkbookBuffer({ pursuit: pursuitMeta, estimate, auditFindings: audit.findings, gates, coding });
     const mfWbPath = join(outDir, `${p.code}-MasterFormat-${coding.edition}-Workbook.xlsx`);
     writeFileSync(mfWbPath, mfWb);
@@ -154,7 +154,7 @@ function main() {
             subtotal: d.subtotal,
             sharePct: d.sharePct,
             itemCount: d.itemCount,
-            sections: d.sections.map((s) => ({ number: s.number, title: s.title, subtotal: s.subtotal, itemCount: s.itemCount, lines: s.lines.map((l) => ({ id: l.id, csiCode: l.csiCode, status: l.classification.status, reportsUnder: l.classification.reportsUnder?.number ?? null, extendedCost: l.extendedCost })) })),
+            sections: d.sections.map((s) => ({ number: s.number, title: s.title, subtotal: s.subtotal, itemCount: s.itemCount, lines: s.lines.map((l) => ({ id: l.id, allocation: l.allocation, csiCode: l.csiCode, status: l.classification.status, reportsUnder: l.classification.reportsUnder?.number ?? null, extendedCost: l.extendedCost })) })),
           })),
         }
       : null,
@@ -216,7 +216,7 @@ function main() {
       for (const s of d.sections) console.log(`    ${s.number}  ${s.title.padEnd(46)} ${usd(s.subtotal).padStart(14)}  ${s.itemCount} line${s.itemCount === 1 ? "" : "s"}`);
     }
     const c = mfRollup.counts;
-    console.log(`  Coding: ${c.exact} exact, ${c.division_placeholder} division-level allowances, ${c.rolled_up} rolled up, ${c.unrecognized} unrecognized, ${c.malformed} malformed`);
+    console.log(`  Reporting codes (including provisional MEP splits): ${c.exact} exact, ${c.division_placeholder} division-level allowances, ${c.rolled_up} rolled up, ${c.unrecognized} unrecognized, ${c.malformed} malformed`);
   }
   console.log(`\nWrote ${wbPath}\nWrote ${jsonPath}${mfPaths.map((x) => `\nWrote ${x}`).join("")}`);
 }

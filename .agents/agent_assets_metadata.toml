@@ -35,3 +35,17 @@ mtime_ms = 1798153340541
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:91f1a0f8-3ae5-406e-a659-63b6c627be65/cf99292d-0c13-4670-baab-9d321d8e589f/33afd5dd-07a5-43c5-aa13-3fc34340ef92"
 storage_version_token = "1798153366809891"
 content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "Slex_qUHmRH8ATlSH4skr"
+uri = "file://generated-artifacts/mep/SITKA-2026-RB-BOLI-MasterFormat-2018-Workbook.xlsx"
+type = "table"
+title = "Sitka Apartments — MasterFormat 2018 with MEP allocations"
+description = "Review the MEP Allocations tab for all 12 provisional sections, their shares and their original pricing lines."
+logical_id = "05632a1a-c39a-4682-9229-eb66948509e1"
+content_hash = "sha256:a7f7d84ae72f7408800c4f6f7b2f8ff4a5425b895b943f8209cbca0edacff87b"
+size = 127366
+mtime_ms = 1798155244969
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:91f1a0f8-3ae5-406e-a659-63b6c627be65/05632a1a-c39a-4682-9229-eb66948509e1/a2d7dd87-fc1b-43dc-9303-ac4af4a7e085"
+storage_version_token = "1798155268046080"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"

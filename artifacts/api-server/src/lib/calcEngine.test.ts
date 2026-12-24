@@ -61,3 +61,28 @@ test("Tiered bond iterative solver converges within $1 and matches A10 separate 
   assert.equal(audit.recalculationVariance, 0);
   assert.equal(audit.releaseBlocked, false);
 });
+
+import { buildMasterFormatRollup } from '@workspace/masterformat';
+
+test('MEP reporting preserves parent cents and does not recode quoted or custom work', () => {
+  const parents = generateParametricLineItems({projectType:'mixed_use', locationState:'OR', gsf:195000, unitCount:209, floorCount:6, laborMode:'both', escalationMonths:6})
+    .filter(i => ['22 00 00','23 00 00','26 00 00'].includes(i.csiCode))
+    .map((item,id)=>({...item,id,extendedCost:1000.01+id}));
+  assert.equal(parents.length,3);
+  for (const cls of ['class_4','class_5']) {
+    const report=buildMasterFormatRollup(parents,'2018',cls);
+    assert.equal(report.counts.exact,12);
+    const lines=report.divisions.flatMap(d=>d.sections.flatMap(s=>s.lines));
+    assert.equal(lines.filter(l=>l.csiCode==='28 46 00').length,1);
+    for(const parent of parents){
+      const group=lines.filter(l=>l.allocation?.parentId===parent.id);
+      assert.equal(group.reduce((s,l)=>s+Math.round(l.extendedCost*100),0),Math.round(parent.extendedCost*100));
+      assert.equal(group.reduce((s,l)=>s+l.allocation!.sharePct,0),100);
+      assert.ok(group.every(l=>l.confidenceGrade==='C'));
+    }
+  }
+  assert.equal(buildMasterFormatRollup(parents,'2018','class_3').counts.division_placeholder,3);
+  assert.equal(buildMasterFormatRollup(parents).counts.division_placeholder,3);
+  const custom = [{...parents[0]!,confidenceGrade:'A'}, {...parents[1]!,description:'Custom ventilation'}, {...parents[2]!,sourceRef:'Budget quote'}];
+  assert.equal(buildMasterFormatRollup(custom,'2018','class_5').counts.division_placeholder,3);
+});

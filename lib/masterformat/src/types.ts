@@ -60,6 +60,7 @@ export interface CodeClassification {
 }
 
 export interface RollupLineInput {
+  allocation?: { parentId: number | string; parentCode: string; parentCost: number; sharePct: number };
   id: number | string;
   csiCode: string;
   csiDivision?: string;

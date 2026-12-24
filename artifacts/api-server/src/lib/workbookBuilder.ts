@@ -39,8 +39,16 @@ export function codingFileSuffix(coding: CodingOptions): string {
   return coding.standard === "masterformat" ? `_MasterFormat${coding.edition}` : "";
 }
 
-function masterFormatSheets(rollup: MasterFormatRollup, estimate: ComputedEstimate): { structure: unknown[][]; check: unknown[][] } {
+const allocationNote = "Provisional Grade C cost shares, not measured quantities or quotes. These shares replace parent totals only in reporting. Do not add them to Estimate Detail. A10 checks original lines. Fire alarm moves from 26 to 28 when allocated.";
+function allocations(mf: MasterFormatRollup) {
+  return mf.divisions.flatMap(d => d.sections.flatMap(s => s.lines.flatMap(line =>
+    line.allocation ? [{...line.allocation, code:line.csiCode, scope:line.description, amount:line.extendedCost}] : []
+  ))).sort((a,b)=>a.parentCode.localeCompare(b.parentCode) || a.code.localeCompare(b.code));
+}
+
+function masterFormatSheets(rollup: MasterFormatRollup): { structure: unknown[][]; check: unknown[][] } {
   const ed = rollup.edition;
+  const split = allocations(rollup);
   const structure: unknown[][] = [
     [`${ed.label.toUpperCase()} STRUCTURE (DRAFT ONLY)`],
     ["Edition", ed.label, "Numbers in list", ed.sectionCount],
@@ -49,18 +57,19 @@ function masterFormatSheets(rollup: MasterFormatRollup, estimate: ComputedEstima
     [],
     ["Number", "Title / Description", "Extended Cost ($)", "Share of Direct (%)", "Items", "Grade", "Coding Status", "Engine Code"],
   ];
+  if (split.length) structure[4] = ["MEP allocations", allocationNote];
   for (const d of rollup.divisions) {
     structure.push([`Division ${d.number}`, d.title, d.subtotal, d.sharePct, d.itemCount, "", "", ""]);
     for (const s of d.sections) {
       structure.push([s.number, s.title, s.subtotal, "", s.itemCount, "", s.level === 1 ? "division-level allowance" : "", ""]);
       for (const l of s.lines) {
         const c = l.classification;
-        structure.push([c.code ?? c.input, `    ${l.description}`, l.extendedCost, "", "", l.confidenceGrade ?? "", c.status, l.csiCode]);
+        structure.push([c.code ?? c.input, `    ${l.description}${l.allocation ? ` (provisional ${l.allocation.sharePct}%)` : ""}`, l.extendedCost, "", "", l.confidenceGrade ?? "", c.status, l.allocation?.parentCode ?? l.csiCode]);
       }
     }
   }
   structure.push([]);
-  structure.push(["DIRECT COST SUBTOTAL", "", rollup.directCostSubtotal, 100, estimate.items.length, "", "", ""]);
+  structure.push(["DIRECT COST SUBTOTAL", "", rollup.directCostSubtotal, 100, Object.values(rollup.counts).reduce((a,b)=>a+b,0), "", "", ""]);
   if (rollup.unplaced.length > 0) {
     structure.push([]);
     structure.push(["NOT PLACED IN ANY DIVISION"]);
@@ -73,16 +82,17 @@ function masterFormatSheets(rollup: MasterFormatRollup, estimate: ComputedEstima
     [`CODING CHECK AGAINST ${ed.label.toUpperCase()}`],
     ["Status meanings", "exact: number is in the list. division_placeholder: NN 00 00 allowance, acceptable at Class 5/4. rolled_up: number not listed, reported under its listed parent. unrecognized: no listed parent below the division. malformed: not a MasterFormat-shaped number."],
     [],
-    ["ID", "Engine Code", "Normalized", "Status", "Reports Under", "Section Title", "Description", "Extended Cost ($)", "Note"],
+    ["ID", "Engine Code", "Report code", "Status", "Reports Under", "Section Title", "Description", "Extended Cost ($)", "Note"],
   ];
   for (const d of rollup.divisions) for (const s of d.sections) for (const l of s.lines) {
     const c = l.classification;
-    check.push([l.id, l.csiCode, c.code ?? "", c.status, c.reportsUnder?.number ?? "", c.reportsUnder?.title ?? "", l.description, l.extendedCost, c.message]);
+    check.push([l.id, l.allocation?.parentCode ?? l.csiCode, c.code ?? "", c.status, c.reportsUnder?.number ?? "", c.reportsUnder?.title ?? "", l.description, l.extendedCost, l.allocation ? `Provisional ${l.allocation.sharePct}% of source line ${l.allocation.parentId} (Grade C)` : c.message]);
   }
   for (const l of rollup.unplaced) {
     const c = l.classification;
-    check.push([l.id, l.csiCode, c.code ?? "", c.status, "", "", l.description, l.extendedCost, c.message]);
+    check.push([l.id, l.allocation?.parentCode ?? l.csiCode, c.code ?? "", c.status, "", "", l.description, l.extendedCost, l.allocation ? `Provisional ${l.allocation.sharePct}% of source line ${l.allocation.parentId} (Grade C)` : c.message]);
   }
+  if (split.length) check[2] = ["Reporting codes", allocationNote];
   return { structure, check };
 }
 
@@ -127,7 +137,7 @@ export function buildEstimateWorkbookBuffer(params: {
 }): Buffer {
   const { pursuit, estimate, auditFindings, gates } = params;
   const coding = params.coding ?? DEFAULT_CODING;
-  const mf = coding.standard === "masterformat" ? buildMasterFormatRollup(estimate.items, coding.edition) : null;
+  const mf = coding.standard === "masterformat" ? buildMasterFormatRollup(estimate.items, coding.edition, pursuit.estimateClass) : null;
   const wb = XLSX.utils.book_new();
 
   // 1. Summary
@@ -170,9 +180,25 @@ export function buildEstimateWorkbookBuffer(params: {
 
   // 1b. MasterFormat structure and coding check (only when the export is organised by MasterFormat)
   if (mf) {
-    const sheets = masterFormatSheets(mf, estimate);
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sheets.structure as unknown[][]), `MasterFormat ${mf.edition.id}`);
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sheets.check as unknown[][]), "Coding Check");
+    const sheets = masterFormatSheets(mf);
+    const addSheet = (name:string, rows:unknown[][], widths:number[]) => {
+      const sheet = XLSX.utils.aoa_to_sheet(rows);
+      sheet["!cols"] = widths.map(wch => ({wch}));
+      XLSX.utils.book_append_sheet(wb,sheet,name);
+    };
+    addSheet(`MasterFormat ${mf.edition.id}`,sheets.structure,[24,78,21,23,12,14,24,22]);
+    addSheet("Coding Check",sheets.check,[18,16,16,24,18,52,68,22,68]);
+    const split = allocations(mf);
+    if (split.length) {
+      const rows:unknown[][] = [["MEP ALLOCATIONS · DRAFT"],[allocationNote],
+        ["Parent ID","Engine code","Parent cost ($)","Reporting code","Provisional scope","Share (%)","Allocated ($)","Grade"]];
+      for (const parent of estimate.items) {
+        const children = split.filter(a=>a.parentId===parent.id);
+        if (!children.length) continue;
+        children.forEach((a,i)=>rows.push([a.parentId,a.parentCode,i===0?a.parentCost:null,a.code,a.scope,a.sharePct,a.amount,"C"]));
+      }
+      addSheet("MEP Allocations",rows,[20,16,21,19,54,15,19,10]);
+    }
   }
 
   // 2. Inputs
@@ -319,7 +345,7 @@ export function buildBasisOfEstimateMarkdown(params: {
 }): string {
   const { pursuit, estimate, auditFindings } = params;
   const coding = params.coding ?? DEFAULT_CODING;
-  const mf = coding.standard === "masterformat" ? buildMasterFormatRollup(estimate.items, coding.edition) : null;
+  const mf = coding.standard === "masterformat" ? buildMasterFormatRollup(estimate.items, coding.edition, pursuit.estimateClass) : null;
   const reg = evaluateRegulatoryDeterminations({
     state: pursuit.locationState as "OR" | "CA" | "WA",
     fundingSources: pursuit.fundingSources,
@@ -350,7 +376,14 @@ ${mf.divisions
   )
   .join("\n") || "| No line items yet | | $0.00 | 0% | 0 |"}
 
-**Coding check:** ${mf.counts.exact} exact, ${mf.counts.division_placeholder} division-level allowances, ${mf.counts.rolled_up} reported under a listed parent, ${mf.counts.unrecognized} unrecognized, ${mf.counts.malformed} malformed.${
+${allocations(mf).length ? `### Provisional MEP allocations
+${allocationNote}
+
+| Source line | Engine code | Section | Scope | Share | Allocated cost |
+| --- | --- | --- | --- | ---: | ---: |
+${allocations(mf).map(a=>`| ${a.parentId} | ${a.parentCode} | ${a.code} | ${a.scope} | ${a.sharePct}% | ${usd2(a.amount)} |`).join("\n")}
+` : ""}
+**Reporting code check:** ${mf.counts.exact} exact, ${mf.counts.division_placeholder} division-level allowances, ${mf.counts.rolled_up} reported under a listed parent, ${mf.counts.unrecognized} unrecognized, ${mf.counts.malformed} malformed.${
         mf.counts.unrecognized + mf.counts.malformed > 0
           ? ` Review the unrecognized lines before Gate 3: ${mf.divisions
               .flatMap((d) => d.sections.flatMap((s) => s.lines))

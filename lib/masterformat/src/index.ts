@@ -5,7 +5,7 @@
  * functions over a static list: no AI, no network. Editions are registered in EDITIONS; each is
  * a generated data module. The 2018 list is loaded; 2026 is registered and awaits import.
  */
-import { allocateMep } from "./mep";
+import { allocateAllowances } from "./allocations";
 import { edition as mf2018 } from "./data/masterformat-2018";
 import { edition as mf2026 } from "./data/masterformat-2026";
 import type {
@@ -226,7 +226,7 @@ const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 export function buildMasterFormatRollup(source: RollupLineInput[], id: MasterFormatEditionId = DEFAULT_EDITION, estimateClass?: string): MasterFormatRollup {
   const ed = load(id);
   const items = estimateClass === "class_4" || estimateClass === "class_5"
-    ? allocateMep(source, code => ed.sections.has(code)) : source;
+    ? allocateAllowances(source, code => ed.sections.has(code)) : source;
   const counts: Record<CodingStatus, number> = { exact: 0, division_placeholder: 0, rolled_up: 0, unrecognized: 0, malformed: 0 };
   const divisions = new Map<string, RollupDivisionNode>();
   const unplaced: RollupLine[] = [];

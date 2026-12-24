@@ -39,7 +39,7 @@ export function codingFileSuffix(coding: CodingOptions): string {
   return coding.standard === "masterformat" ? `_MasterFormat${coding.edition}` : "";
 }
 
-const allocationNote = "Provisional Grade C cost shares, not measured quantities or quotes. These shares replace parent totals only in reporting. Do not add them to Estimate Detail. A10 checks original lines. Fire alarm moves from 26 to 28 when allocated.";
+const allocationNote = "Provisional Grade C cost shares, not measured quantities or quotes. These shares replace parent totals only in reporting. Do not add them to Estimate Detail. A10 checks original lines. Cross-division shares retain their original engine code.";
 function allocations(mf: MasterFormatRollup) {
   return mf.divisions.flatMap(d => d.sections.flatMap(s => s.lines.flatMap(line =>
     line.allocation ? [{...line.allocation, code:line.csiCode, scope:line.description, amount:line.extendedCost}] : []
@@ -57,7 +57,7 @@ function masterFormatSheets(rollup: MasterFormatRollup): { structure: unknown[][
     [],
     ["Number", "Title / Description", "Extended Cost ($)", "Share of Direct (%)", "Items", "Grade", "Coding Status", "Engine Code"],
   ];
-  if (split.length) structure[4] = ["MEP allocations", allocationNote];
+  if (split.length) structure[4] = ["Section allocations", allocationNote];
   for (const d of rollup.divisions) {
     structure.push([`Division ${d.number}`, d.title, d.subtotal, d.sharePct, d.itemCount, "", "", ""]);
     for (const s of d.sections) {
@@ -189,15 +189,20 @@ export function buildEstimateWorkbookBuffer(params: {
     addSheet(`MasterFormat ${mf.edition.id}`,sheets.structure,[24,78,21,23,12,14,24,22]);
     addSheet("Coding Check",sheets.check,[18,16,16,24,18,52,68,22,68]);
     const split = allocations(mf);
-    if (split.length) {
-      const rows:unknown[][] = [["MEP ALLOCATIONS · DRAFT"],[allocationNote],
+    for (const [name, divisions] of [
+      ["MEP Allocations", ["22", "23", "26"]],
+      ["Other Allocations", ["10", "27", "32", "33"]],
+    ] as const) {
+      const group = split.filter(a => divisions.some(div => a.parentCode.startsWith(div)));
+      if (!group.length) continue;
+      const rows:unknown[][] = [[`${name.toUpperCase()} · DRAFT · DIVISIONS ${divisions.join(", ")}`],[allocationNote],
         ["Parent ID","Engine code","Parent cost ($)","Reporting code","Provisional scope","Share (%)","Allocated ($)","Grade"]];
       for (const parent of estimate.items) {
-        const children = split.filter(a=>a.parentId===parent.id);
+        const children = group.filter(a=>a.parentId===parent.id);
         if (!children.length) continue;
         children.forEach((a,i)=>rows.push([a.parentId,a.parentCode,i===0?a.parentCost:null,a.code,a.scope,a.sharePct,a.amount,"C"]));
       }
-      addSheet("MEP Allocations",rows,[20,16,21,19,54,15,19,10]);
+      addSheet(name,rows,[20,16,21,19,54,15,19,10]);
     }
   }
 
@@ -376,7 +381,7 @@ ${mf.divisions
   )
   .join("\n") || "| No line items yet | | $0.00 | 0% | 0 |"}
 
-${allocations(mf).length ? `### Provisional MEP allocations
+${allocations(mf).length ? `### Provisional section allocations
 ${allocationNote}
 
 | Source line | Engine code | Section | Scope | Share | Allocated cost |

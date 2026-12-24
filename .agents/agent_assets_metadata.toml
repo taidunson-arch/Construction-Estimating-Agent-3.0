@@ -49,3 +49,17 @@ mtime_ms = 1798155244969
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:91f1a0f8-3ae5-406e-a659-63b6c627be65/05632a1a-c39a-4682-9229-eb66948509e1/a2d7dd87-fc1b-43dc-9303-ac4af4a7e085"
 storage_version_token = "1798155268046080"
 content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "ST_U9F2JbQacHDO2s7hnY"
+uri = "file://generated-artifacts/sections/SITKA-2026-RB-BOLI-MasterFormat-2018-Workbook.xlsx"
+type = "table"
+title = "Sitka Apartments — MasterFormat 2018 workbook"
+description = "Other Allocations shows the 22 new sections. MEP Allocations retains the previous 12. Coding Check lists all 54 reporting lines."
+logical_id = "5e607413-4a32-436b-a2f1-b1a09a1f09e3"
+content_hash = "sha256:f20bf59afa4941fc35d4ccb68275a64ab703857a43c462b907392f1a3bfae767"
+size = 153573
+mtime_ms = 1798155390525
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:91f1a0f8-3ae5-406e-a659-63b6c627be65/5e607413-4a32-436b-a2f1-b1a09a1f09e3/fda2768d-eeed-4bad-8970-3412f39f4421"
+storage_version_token = "1798155422040105"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"

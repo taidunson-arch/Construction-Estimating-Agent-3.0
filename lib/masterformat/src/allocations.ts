@@ -1,6 +1,6 @@
 import type { RollupLineInput } from "./types";
 
-// Provisional cost weights for the three A3 composite scopes. Not crew or wage shares.
+// Provisional cost weights for recognized composite scopes. Not crew or wage shares.
 const templates: Record<
   string,
   { description: string; source: string; parts: [string, number, string][] }
@@ -38,9 +38,64 @@ const templates: Record<
       ["28 46 00", 8, "Fire alarm carried in electrical budget"],
     ],
   },
+  // Preserve the Sitka HUD 80/20 specialties and 50/25/25 site-work groupings.
+  "10 00 00": {
+    description:
+      "Mailboxes, signage, toilet accessories, fire extinguishers & cabinets, corridor/unit specialties",
+    source:
+      "Section 11 New Multifamily checklist — commonly omitted; per-unit allowance (PNW 2026)",
+    parts: [
+      ["10 55 13", 15, "Central mailboxes"],
+      ["10 14 00", 10, "Building and unit signage"],
+      ["10 28 00", 30, "Toilet and bath accessories"],
+      ["10 44 13", 5, "Fire extinguisher cabinets"],
+      ["10 44 16", 5, "Portable fire extinguishers"],
+      ["10 26 00", 15, "Corridor and unit protection (assumed)"],
+      ["12 21 00", 20, "Window blinds (HUD mapping allowance)"],
+    ],
+  },
+  "27 00 00": {
+    description:
+      "Structured cabling, access control, intercom/entry, CCTV, Wi-Fi backbone (not in Div 26 template)",
+    source:
+      "Section 11 All-Projects checklist — low-voltage carve-out from Div 26 benchmark",
+    parts: [
+      ["27 10 00", 35, "Structured cabling excluding Wi-Fi backbone"],
+      ["27 13 00", 15, "Wi-Fi backbone cabling"],
+      ["27 51 23", 10, "Entry intercom"],
+      ["28 10 00", 25, "Access control"],
+      ["28 20 00", 15, "CCTV surveillance"],
+    ],
+  },
+  "32 00 00": {
+    description:
+      "Full-block frontage & streetscape (Portland PBOT standards, 4 frontages ~800 LF), interior courtyard hardscape, planting & irrigation",
+    source:
+      "Section 11 New Multifamily checklist — site-work gap in A3 template; Pearl District 200x200 block, Grade C allowance",
+    parts: [
+      ["32 16 00", 50, "Frontage sidewalks, curbs and streetscape"],
+      ["32 14 00", 25, "Courtyard hardscape (assumed unit paving)"],
+      ["32 93 00", 17, "Planting and street trees"],
+      ["32 84 00", 8, "Planting irrigation"],
+    ],
+  },
+  "33 00 00": {
+    description:
+      "New water/fire/sanitary/storm services & stormwater management (Portland SWMM), dry utility conduits & transformer vault",
+    source:
+      "Section 11 All-Projects checklist — utility service upgrades commonly missed; LS allowance",
+    parts: [
+      ["33 14 17", 25, "Domestic and fire water service laterals"],
+      ["33 31 00", 15, "Sanitary service piping"],
+      ["33 42 00", 15, "Storm service conveyance"],
+      ["33 46 00", 20, "Stormwater management"],
+      ["33 71 19", 15, "Dry utility conduits"],
+      ["33 05 63", 10, "Transformer vault (assumed concrete)"],
+    ],
+  },
 };
 
-export function allocateMep(
+export function allocateAllowances(
   items: RollupLineInput[],
   listed: (code: string) => boolean,
 ): RollupLineInput[] {
@@ -60,7 +115,7 @@ export function allocateMep(
       !Number.isSafeInteger(cents * 100) ||
       plan.parts.reduce((n, [, pct]) => n + pct, 0) !== 100
     )
-      throw new Error(`Invalid MEP allocation for ${line.id}`);
+      throw new Error(`Invalid MasterFormat allocation for ${line.id}`);
     // Round cumulative boundaries, not individual shares, to conserve every cent.
     let pct = 0,
       prior = 0;

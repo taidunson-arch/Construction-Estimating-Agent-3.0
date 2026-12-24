@@ -30,13 +30,22 @@ and check the subscription terms before sharing this repository beyond the firm.
 - `buildMasterFormatRollup(items, edition)` → Division → Level 2 section → lines, with subtotals, shares and status counts.
 - `listEditions()`, `listDivisions(edition)`, `divisionTitle`, `divisionLabel`.
 
-### Class 4/5 MEP reporting
+### Class 4/5 section reporting
 
 `buildMasterFormatRollup(items, edition, estimateClass)` splits the standard A3 composite
 plumbing, HVAC and electrical benchmark lines into provisional Grade C cost shares only
-in MasterFormat reporting. The percentages in `src/mep.ts` are illustrative assumptions,
+in MasterFormat reporting. The percentages in `src/allocations.ts` are illustrative assumptions,
 not CSI recommendations, crew shares or quoted prices. Fire alarm is charged to 28 46 00
 instead of Division 26 in this view. The MEP Allocations worksheet ties each amount back
 to the source line; never add those amounts to the estimate again. Estimate Detail, A10,
 BOLI and HUD still use the original pricing lines. Custom scopes, Grade A quotes and
 Class 3 or better are not split. Replace benchmarks with actual sourced lines when available.
+
+
+The Other Allocations worksheet covers the matching Sitka allowances for specialties (10),
+communications (27), exterior improvements (32) and utilities (33). The Sitka HUD mapping
+assigns 20% of specialties to blinds (12 21 00) and divides exterior work into frontage
+(50%), courtyard (25%) and planting/irrigation (25%). Other section splits are provisional
+planning assumptions. Access control and CCTV report under 28 but remain part of the 27
+pricing line. Match requires both the original description and source, with or without the
+BOLI re-rating suffix. An unavailable child code leaves the entire parent intact.

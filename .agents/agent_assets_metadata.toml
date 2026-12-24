@@ -21,3 +21,17 @@ mtime_ms = 1797484499627
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:91f1a0f8-3ae5-406e-a659-63b6c627be65/b7b340d4-7c30-4770-be58-a8a77d8aa7dd/e80a0a38-9a88-4450-9185-94331ae99c6a"
 storage_version_token = "1797484513275533"
 content_type = "application/pdf"
+
+[[outputs]]
+id = "kdYOVsDrV5vrDh7pLctwS"
+uri = "file://generated-artifacts/mf-test/SITKA-2026-RB-BOLI-MasterFormat-2018-Workbook.xlsx"
+type = "table"
+title = "Sitka Apartments — MasterFormat 2018 test workbook"
+description = "Fresh BOLI estimate with the division and section rollup, Coding Check, and A10 audit results."
+logical_id = "cf99292d-0c13-4670-baab-9d321d8e589f"
+content_hash = "sha256:533c2ec652b01fab4d0ed546e2a05583ecc3ccdb25890c92d2bb0e5351c2d374"
+size = 111450
+mtime_ms = 1798153340541
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:91f1a0f8-3ae5-406e-a659-63b6c627be65/cf99292d-0c13-4670-baab-9d321d8e589f/33afd5dd-07a5-43c5-aa13-3fc34340ef92"
+storage_version_token = "1798153366809891"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"

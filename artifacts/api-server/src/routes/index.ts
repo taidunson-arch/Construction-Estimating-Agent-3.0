@@ -1,3 +1,4 @@
+import calibrationRouter from "./calibration";
 import takeoffRouter from "./takeoff";
 import bidRouter from "./bidLeveling";
 import historicalRouter from "./historicalAdvice";
@@ -13,6 +14,7 @@ import masterformatRouter from "./masterformat";
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(calibrationRouter);
 router.use(takeoffRouter);
 router.use(bidRouter);
 router.use(historicalRouter);

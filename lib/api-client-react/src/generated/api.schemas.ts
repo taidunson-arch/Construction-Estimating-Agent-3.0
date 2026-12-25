@@ -331,6 +331,22 @@ export interface RateItem {
   /** @maxLength 80 */
   projectType?: string;
   /**
+     * @minimum 0.000001
+     * @maximum 1000000000
+     */
+  quantity?: number;
+  /**
+     * @minimum 0.000001
+     * @maximum 100000000
+     */
+  laborHours?: number;
+  /** @maxLength 80 */
+  laborBasis?: string;
+  /** @maxLength 80 */
+  delivery?: string;
+  /** @maxLength 80 */
+  maturity?: string;
+  /**
      * @minimum 1
      * @maximum 1000000000
      */
@@ -398,6 +414,60 @@ export interface HistoryBatch {
 export interface HistoryReceipt {
   saved: number;
   duplicates: number;
+}
+
+export type CalibrationDecisionAction = typeof CalibrationDecisionAction[keyof typeof CalibrationDecisionAction];
+
+
+export const CalibrationDecisionAction = {
+  review: 'review',
+  approve: 'approve',
+  reject: 'reject',
+  rollback: 'rollback',
+} as const;
+
+export interface CalibrationDecision {
+  /**
+     * @minLength 1
+     * @maxLength 1500
+     */
+  target: string;
+  action: CalibrationDecisionAction;
+  /** @minimum 0 */
+  previous: number;
+  /** @maxLength 20000 */
+  evidence: string;
+  /**
+     * @minLength 2
+     * @maxLength 100
+     */
+  actor: string;
+  /**
+     * @minLength 5
+     * @maxLength 750
+     */
+  reason: string;
+  /** @maxLength 60 */
+  cause?: string;
+  /**
+     * @minItems 8
+     * @maxItems 8
+     * @items.minimum -50
+     * @items.maximum 100
+     */
+  factors?: number[];
+  /**
+     * @minimum -1000000000
+     * @maximum 1000000000
+     */
+  excluded?: number;
+}
+
+export interface CalibrationEvent {
+  revision: number;
+  recorded: string;
+  decision: CalibrationDecision;
+  factor: number;
 }
 
 export type AllocationPartGrade = typeof AllocationPartGrade[keyof typeof AllocationPartGrade];

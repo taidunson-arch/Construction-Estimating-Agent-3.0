@@ -1,3 +1,4 @@
+import Calibration from "@/pages/calibration";
 import HistoryPage from "@/pages/history";
 import CostLibrary from "@/pages/cost-library";
 import { type ReactNode } from 'react';
@@ -30,6 +31,7 @@ function Router() {
           <Route path="/guide/:chapter?" component={Guide} />
           <Route path="/skills" component={SkillsPage} />
           <Route path="/cost-library/history" component={HistoryPage} />
+          <Route path="/calibration/:view?" component={Calibration} />
           <Route path="/cost-library" component={CostLibrary} />
           <Route path="/memory" component={MemoryPageView} />
           <Route path="/regulatory" component={RegulatoryPage} />

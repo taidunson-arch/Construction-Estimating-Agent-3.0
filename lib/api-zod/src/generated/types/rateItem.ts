@@ -16,6 +16,22 @@ export interface RateItem {
   /** @maxLength 80 */
   projectType?: string;
   /**
+     * @minimum 0.000001
+     * @maximum 1000000000
+     */
+  quantity?: number;
+  /**
+     * @minimum 0.000001
+     * @maximum 100000000
+     */
+  laborHours?: number;
+  /** @maxLength 80 */
+  laborBasis?: string;
+  /** @maxLength 80 */
+  delivery?: string;
+  /** @maxLength 80 */
+  maturity?: string;
+  /**
      * @minimum 1
      * @maximum 1000000000
      */

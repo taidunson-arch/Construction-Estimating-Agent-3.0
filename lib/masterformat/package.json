@@ -8,6 +8,7 @@
     "./leveling": "./src/leveling.ts",
     "./takeoff": "./src/takeoff.ts",
     "./history": "./src/history.ts",
+    "./calibration": "./src/calibration.ts",
     "./pricing": "./src/pricing.ts"
   }
 }

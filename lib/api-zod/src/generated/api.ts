@@ -500,6 +500,18 @@ export const importCostHistoryBodyItemsItemProjectMax = 120;
 
 export const importCostHistoryBodyItemsItemProjectTypeMax = 80;
 
+export const importCostHistoryBodyItemsItemQuantityMin = 0.000001;
+export const importCostHistoryBodyItemsItemQuantityMax = 1000000000;
+
+export const importCostHistoryBodyItemsItemLaborHoursMin = 0.000001;
+export const importCostHistoryBodyItemsItemLaborHoursMax = 100000000;
+
+export const importCostHistoryBodyItemsItemLaborBasisMax = 80;
+
+export const importCostHistoryBodyItemsItemDeliveryMax = 80;
+
+export const importCostHistoryBodyItemsItemMaturityMax = 80;
+
 export const importCostHistoryBodyItemsItemGsfMin = 1;
 export const importCostHistoryBodyItemsItemGsfMax = 1000000000;
 
@@ -538,6 +550,11 @@ export const ImportCostHistoryBody = zod.object({
   "kind": zod.enum(['material', 'productivity', 'labor', 'reference', 'equipment', 'quote', 'award', 'location', 'escalation', 'estimate', 'bid', 'actual']),
   "project": zod.string().max(importCostHistoryBodyItemsItemProjectMax).optional(),
   "projectType": zod.string().max(importCostHistoryBodyItemsItemProjectTypeMax).optional(),
+  "quantity": zod.number().min(importCostHistoryBodyItemsItemQuantityMin).max(importCostHistoryBodyItemsItemQuantityMax).optional(),
+  "laborHours": zod.number().min(importCostHistoryBodyItemsItemLaborHoursMin).max(importCostHistoryBodyItemsItemLaborHoursMax).optional(),
+  "laborBasis": zod.string().max(importCostHistoryBodyItemsItemLaborBasisMax).optional(),
+  "delivery": zod.string().max(importCostHistoryBodyItemsItemDeliveryMax).optional(),
+  "maturity": zod.string().max(importCostHistoryBodyItemsItemMaturityMax).optional(),
   "gsf": zod.number().min(importCostHistoryBodyItemsItemGsfMin).max(importCostHistoryBodyItemsItemGsfMax).optional(),
   "document": zod.string().max(importCostHistoryBodyItemsItemDocumentMax).optional(),
   "name": zod.string().max(importCostHistoryBodyItemsItemNameMax),
@@ -564,6 +581,18 @@ export const listCostRatesResponseItemMarketMax = 80;
 export const listCostRatesResponseItemProjectMax = 120;
 
 export const listCostRatesResponseItemProjectTypeMax = 80;
+
+export const listCostRatesResponseItemQuantityMin = 0.000001;
+export const listCostRatesResponseItemQuantityMax = 1000000000;
+
+export const listCostRatesResponseItemLaborHoursMin = 0.000001;
+export const listCostRatesResponseItemLaborHoursMax = 100000000;
+
+export const listCostRatesResponseItemLaborBasisMax = 80;
+
+export const listCostRatesResponseItemDeliveryMax = 80;
+
+export const listCostRatesResponseItemMaturityMax = 80;
 
 export const listCostRatesResponseItemGsfMin = 1;
 export const listCostRatesResponseItemGsfMax = 1000000000;
@@ -604,6 +633,11 @@ export const ListCostRatesResponseItem = zod.object({
   "kind": zod.enum(['material', 'productivity', 'labor', 'reference', 'equipment', 'quote', 'award', 'location', 'escalation', 'estimate', 'bid', 'actual']),
   "project": zod.string().max(listCostRatesResponseItemProjectMax).optional(),
   "projectType": zod.string().max(listCostRatesResponseItemProjectTypeMax).optional(),
+  "quantity": zod.number().min(listCostRatesResponseItemQuantityMin).max(listCostRatesResponseItemQuantityMax).optional(),
+  "laborHours": zod.number().min(listCostRatesResponseItemLaborHoursMin).max(listCostRatesResponseItemLaborHoursMax).optional(),
+  "laborBasis": zod.string().max(listCostRatesResponseItemLaborBasisMax).optional(),
+  "delivery": zod.string().max(listCostRatesResponseItemDeliveryMax).optional(),
+  "maturity": zod.string().max(listCostRatesResponseItemMaturityMax).optional(),
   "gsf": zod.number().min(listCostRatesResponseItemGsfMin).max(listCostRatesResponseItemGsfMax).optional(),
   "document": zod.string().max(listCostRatesResponseItemDocumentMax).optional(),
   "name": zod.string().max(listCostRatesResponseItemNameMax),
@@ -632,6 +666,18 @@ export const saveCostRateBodyItemMarketMax = 80;
 export const saveCostRateBodyItemProjectMax = 120;
 
 export const saveCostRateBodyItemProjectTypeMax = 80;
+
+export const saveCostRateBodyItemQuantityMin = 0.000001;
+export const saveCostRateBodyItemQuantityMax = 1000000000;
+
+export const saveCostRateBodyItemLaborHoursMin = 0.000001;
+export const saveCostRateBodyItemLaborHoursMax = 100000000;
+
+export const saveCostRateBodyItemLaborBasisMax = 80;
+
+export const saveCostRateBodyItemDeliveryMax = 80;
+
+export const saveCostRateBodyItemMaturityMax = 80;
 
 export const saveCostRateBodyItemGsfMin = 1;
 export const saveCostRateBodyItemGsfMax = 1000000000;
@@ -671,6 +717,11 @@ export const SaveCostRateBody = zod.object({
   "kind": zod.enum(['material', 'productivity', 'labor', 'reference', 'equipment', 'quote', 'award', 'location', 'escalation', 'estimate', 'bid', 'actual']),
   "project": zod.string().max(saveCostRateBodyItemProjectMax).optional(),
   "projectType": zod.string().max(saveCostRateBodyItemProjectTypeMax).optional(),
+  "quantity": zod.number().min(saveCostRateBodyItemQuantityMin).max(saveCostRateBodyItemQuantityMax).optional(),
+  "laborHours": zod.number().min(saveCostRateBodyItemLaborHoursMin).max(saveCostRateBodyItemLaborHoursMax).optional(),
+  "laborBasis": zod.string().max(saveCostRateBodyItemLaborBasisMax).optional(),
+  "delivery": zod.string().max(saveCostRateBodyItemDeliveryMax).optional(),
+  "maturity": zod.string().max(saveCostRateBodyItemMaturityMax).optional(),
   "gsf": zod.number().min(saveCostRateBodyItemGsfMin).max(saveCostRateBodyItemGsfMax).optional(),
   "document": zod.string().max(saveCostRateBodyItemDocumentMax).optional(),
   "name": zod.string().max(saveCostRateBodyItemNameMax),
@@ -691,6 +742,18 @@ export const saveCostRateResponseItemMarketMax = 80;
 export const saveCostRateResponseItemProjectMax = 120;
 
 export const saveCostRateResponseItemProjectTypeMax = 80;
+
+export const saveCostRateResponseItemQuantityMin = 0.000001;
+export const saveCostRateResponseItemQuantityMax = 1000000000;
+
+export const saveCostRateResponseItemLaborHoursMin = 0.000001;
+export const saveCostRateResponseItemLaborHoursMax = 100000000;
+
+export const saveCostRateResponseItemLaborBasisMax = 80;
+
+export const saveCostRateResponseItemDeliveryMax = 80;
+
+export const saveCostRateResponseItemMaturityMax = 80;
 
 export const saveCostRateResponseItemGsfMin = 1;
 export const saveCostRateResponseItemGsfMax = 1000000000;
@@ -731,6 +794,11 @@ export const SaveCostRateResponse = zod.object({
   "kind": zod.enum(['material', 'productivity', 'labor', 'reference', 'equipment', 'quote', 'award', 'location', 'escalation', 'estimate', 'bid', 'actual']),
   "project": zod.string().max(saveCostRateResponseItemProjectMax).optional(),
   "projectType": zod.string().max(saveCostRateResponseItemProjectTypeMax).optional(),
+  "quantity": zod.number().min(saveCostRateResponseItemQuantityMin).max(saveCostRateResponseItemQuantityMax).optional(),
+  "laborHours": zod.number().min(saveCostRateResponseItemLaborHoursMin).max(saveCostRateResponseItemLaborHoursMax).optional(),
+  "laborBasis": zod.string().max(saveCostRateResponseItemLaborBasisMax).optional(),
+  "delivery": zod.string().max(saveCostRateResponseItemDeliveryMax).optional(),
+  "maturity": zod.string().max(saveCostRateResponseItemMaturityMax).optional(),
   "gsf": zod.number().min(saveCostRateResponseItemGsfMin).max(saveCostRateResponseItemGsfMax).optional(),
   "document": zod.string().max(saveCostRateResponseItemDocumentMax).optional(),
   "name": zod.string().max(saveCostRateResponseItemNameMax),
@@ -2898,6 +2966,133 @@ export const SearchMasterFormatSectionsResponse = zod.object({
   "division": zod.string(),
   "parent": zod.string().nullable()
 }))
+})
+
+
+export const listCalibrationEventsResponseDecisionTargetMin = 1;
+export const listCalibrationEventsResponseDecisionTargetMax = 1500;
+
+export const listCalibrationEventsResponseDecisionPreviousMin = 0;
+
+export const listCalibrationEventsResponseDecisionEvidenceMax = 20000;
+
+export const listCalibrationEventsResponseDecisionActorMin = 2;
+export const listCalibrationEventsResponseDecisionActorMax = 100;
+
+export const listCalibrationEventsResponseDecisionReasonMin = 5;
+export const listCalibrationEventsResponseDecisionReasonMax = 750;
+
+export const listCalibrationEventsResponseDecisionCauseMax = 60;
+
+export const listCalibrationEventsResponseDecisionFactorsItemMin = -50;
+export const listCalibrationEventsResponseDecisionFactorsItemMax = 100;
+
+export const listCalibrationEventsResponseDecisionFactorsMin = 8;
+export const listCalibrationEventsResponseDecisionFactorsMax = 8;
+
+export const listCalibrationEventsResponseDecisionExcludedMin = -1000000000;
+export const listCalibrationEventsResponseDecisionExcludedMax = 1000000000;
+
+
+
+export const ListCalibrationEventsResponseItem = zod.object({
+  "revision": zod.int(),
+  "recorded": zod.string(),
+  "decision": zod.object({
+  "target": zod.string().min(listCalibrationEventsResponseDecisionTargetMin).max(listCalibrationEventsResponseDecisionTargetMax),
+  "action": zod.enum(['review', 'approve', 'reject', 'rollback']),
+  "previous": zod.int().min(listCalibrationEventsResponseDecisionPreviousMin),
+  "evidence": zod.string().max(listCalibrationEventsResponseDecisionEvidenceMax),
+  "actor": zod.string().min(listCalibrationEventsResponseDecisionActorMin).max(listCalibrationEventsResponseDecisionActorMax),
+  "reason": zod.string().min(listCalibrationEventsResponseDecisionReasonMin).max(listCalibrationEventsResponseDecisionReasonMax),
+  "cause": zod.string().max(listCalibrationEventsResponseDecisionCauseMax).optional(),
+  "factors": zod.array(zod.number().min(listCalibrationEventsResponseDecisionFactorsItemMin).max(listCalibrationEventsResponseDecisionFactorsItemMax)).min(listCalibrationEventsResponseDecisionFactorsMin).max(listCalibrationEventsResponseDecisionFactorsMax).optional(),
+  "excluded": zod.number().min(listCalibrationEventsResponseDecisionExcludedMin).max(listCalibrationEventsResponseDecisionExcludedMax).optional()
+}),
+  "factor": zod.number()
+})
+export const ListCalibrationEventsResponse = zod.array(ListCalibrationEventsResponseItem)
+
+
+export const recordCalibrationBodyTargetMin = 1;
+export const recordCalibrationBodyTargetMax = 1500;
+
+export const recordCalibrationBodyPreviousMin = 0;
+
+export const recordCalibrationBodyEvidenceMax = 20000;
+
+export const recordCalibrationBodyActorMin = 2;
+export const recordCalibrationBodyActorMax = 100;
+
+export const recordCalibrationBodyReasonMin = 5;
+export const recordCalibrationBodyReasonMax = 750;
+
+export const recordCalibrationBodyCauseMax = 60;
+
+export const recordCalibrationBodyFactorsItemMin = -50;
+export const recordCalibrationBodyFactorsItemMax = 100;
+
+export const recordCalibrationBodyFactorsMin = 8;
+export const recordCalibrationBodyFactorsMax = 8;
+
+export const recordCalibrationBodyExcludedMin = -1000000000;
+export const recordCalibrationBodyExcludedMax = 1000000000;
+
+
+
+export const RecordCalibrationBody = zod.object({
+  "target": zod.string().min(recordCalibrationBodyTargetMin).max(recordCalibrationBodyTargetMax),
+  "action": zod.enum(['review', 'approve', 'reject', 'rollback']),
+  "previous": zod.int().min(recordCalibrationBodyPreviousMin),
+  "evidence": zod.string().max(recordCalibrationBodyEvidenceMax),
+  "actor": zod.string().min(recordCalibrationBodyActorMin).max(recordCalibrationBodyActorMax),
+  "reason": zod.string().min(recordCalibrationBodyReasonMin).max(recordCalibrationBodyReasonMax),
+  "cause": zod.string().max(recordCalibrationBodyCauseMax).optional(),
+  "factors": zod.array(zod.number().min(recordCalibrationBodyFactorsItemMin).max(recordCalibrationBodyFactorsItemMax)).min(recordCalibrationBodyFactorsMin).max(recordCalibrationBodyFactorsMax).optional(),
+  "excluded": zod.number().min(recordCalibrationBodyExcludedMin).max(recordCalibrationBodyExcludedMax).optional()
+})
+
+export const recordCalibrationResponseDecisionTargetMin = 1;
+export const recordCalibrationResponseDecisionTargetMax = 1500;
+
+export const recordCalibrationResponseDecisionPreviousMin = 0;
+
+export const recordCalibrationResponseDecisionEvidenceMax = 20000;
+
+export const recordCalibrationResponseDecisionActorMin = 2;
+export const recordCalibrationResponseDecisionActorMax = 100;
+
+export const recordCalibrationResponseDecisionReasonMin = 5;
+export const recordCalibrationResponseDecisionReasonMax = 750;
+
+export const recordCalibrationResponseDecisionCauseMax = 60;
+
+export const recordCalibrationResponseDecisionFactorsItemMin = -50;
+export const recordCalibrationResponseDecisionFactorsItemMax = 100;
+
+export const recordCalibrationResponseDecisionFactorsMin = 8;
+export const recordCalibrationResponseDecisionFactorsMax = 8;
+
+export const recordCalibrationResponseDecisionExcludedMin = -1000000000;
+export const recordCalibrationResponseDecisionExcludedMax = 1000000000;
+
+
+
+export const RecordCalibrationResponse = zod.object({
+  "revision": zod.int(),
+  "recorded": zod.string(),
+  "decision": zod.object({
+  "target": zod.string().min(recordCalibrationResponseDecisionTargetMin).max(recordCalibrationResponseDecisionTargetMax),
+  "action": zod.enum(['review', 'approve', 'reject', 'rollback']),
+  "previous": zod.int().min(recordCalibrationResponseDecisionPreviousMin),
+  "evidence": zod.string().max(recordCalibrationResponseDecisionEvidenceMax),
+  "actor": zod.string().min(recordCalibrationResponseDecisionActorMin).max(recordCalibrationResponseDecisionActorMax),
+  "reason": zod.string().min(recordCalibrationResponseDecisionReasonMin).max(recordCalibrationResponseDecisionReasonMax),
+  "cause": zod.string().max(recordCalibrationResponseDecisionCauseMax).optional(),
+  "factors": zod.array(zod.number().min(recordCalibrationResponseDecisionFactorsItemMin).max(recordCalibrationResponseDecisionFactorsItemMax)).min(recordCalibrationResponseDecisionFactorsMin).max(recordCalibrationResponseDecisionFactorsMax).optional(),
+  "excluded": zod.number().min(recordCalibrationResponseDecisionExcludedMin).max(recordCalibrationResponseDecisionExcludedMax).optional()
+}),
+  "factor": zod.number()
 })
 
 

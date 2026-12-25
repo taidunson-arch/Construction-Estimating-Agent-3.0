@@ -1046,6 +1046,28 @@ paths:
                     items:
                       $ref: "#/components/schemas/MasterFormatSection"
 
+  /calibration:
+    get:
+      operationId: listCalibrationEvents
+      responses:
+        '200':
+          description: Review history, newest first
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/CalibrationEvent'}}
+    post:
+      operationId: recordCalibration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CalibrationDecision'}
+      responses:
+        '200':
+          description: Recorded review
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CalibrationEvent'}
 components:
   schemas:
     DrawingPoint:
@@ -1243,6 +1265,27 @@ components:
       properties:
         saved: {type: integer}
         duplicates: {type: integer}
+    CalibrationDecision:
+      type: object
+      required: [action, target, previous, evidence, actor, reason]
+      properties:
+        target: {type: string, minLength: 1, maxLength: 1500}
+        action: {type: string, enum: [review, approve, reject, rollback]}
+        previous: {type: integer, minimum: 0}
+        evidence: {type: string, maxLength: 20000}
+        actor: {type: string, minLength: 2, maxLength: 100}
+        reason: {type: string, minLength: 5, maxLength: 750}
+        cause: {type: string, maxLength: 60}
+        factors: {type: array, minItems: 8, maxItems: 8, items: {type: number, minimum: -50, maximum: 100}}
+        excluded: {type: number, minimum: -1000000000, maximum: 1000000000}
+    CalibrationEvent:
+      type: object
+      required: [revision, recorded, decision, factor]
+      properties:
+        revision: {type: integer}
+        recorded: {type: string}
+        decision: {$ref: '#/components/schemas/CalibrationDecision'}
+        factor: {type: number}
     RateItem:
       type: object
       required: [market, kind, name, section, unit, amount, source, effective, expires, vendor, origin, notes]
@@ -1251,6 +1294,11 @@ components:
         kind: {type: string, enum: [material, productivity, labor, reference, equipment, quote, award, location, escalation, estimate, bid, actual]}
         project: {type: string, maxLength: 120}
         projectType: {type: string, maxLength: 80}
+        quantity: {type: number, minimum: 0.000001, maximum: 1000000000}
+        laborHours: {type: number, minimum: 0.000001, maximum: 100000000}
+        laborBasis: {type: string, maxLength: 80}
+        delivery: {type: string, maxLength: 80}
+        maturity: {type: string, maxLength: 80}
         gsf: {type: number, minimum: 1, maximum: 1000000000}
         document: {type: string, maxLength: 300}
         name: {type: string, maxLength: 120}

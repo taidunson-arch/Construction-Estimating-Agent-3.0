@@ -446,8 +446,8 @@ function ReviewEdit({
     <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {keys
         .filter(
-          (k): k is Exclude<Key, "quantity" | "total"> =>
-            k !== "quantity" && k !== "total",
+          (k): k is Exclude<Key, "total"> =>
+            k !== "total",
         )
         .map((k) => (
           <Field key={k} label={columns[k][0]}>
@@ -467,7 +467,7 @@ function ReviewEdit({
                 type={
                   k === "effective"
                     ? "date"
-                    : ["gsf", "amount"].includes(k)
+                    : ["quantity","laborHours","gsf", "amount"].includes(k)
                       ? "number"
                       : "text"
                 }
@@ -478,9 +478,9 @@ function ReviewEdit({
                     item: {
                       ...r,
                       [k]:
-                        k === "gsf" && !v
+                        ["quantity","laborHours","gsf"].includes(k) && !v
                           ? undefined
-                          : ["gsf", "amount"].includes(k)
+                          : ["quantity","laborHours","gsf", "amount"].includes(k)
                             ? Number(v)
                             : v,
                     },

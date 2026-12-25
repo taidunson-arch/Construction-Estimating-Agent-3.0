@@ -37,6 +37,8 @@ import type {
   BacktestSuiteSummary,
   BidSheet,
   BidWorkspace,
+  CalibrationDecision,
+  CalibrationEvent,
   CommercialInputsUpdate,
   CostRate,
   CostRateInput,
@@ -4644,3 +4646,171 @@ export function useSearchMasterFormatSections<TData = Awaited<ReturnType<typeof 
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
+
+
+export const getListCalibrationEventsUrl = () => {
+
+
+
+
+  return `/api/calibration`
+}
+
+export const listCalibrationEvents = async ( options?: Parameters<typeof customFetch>[1]): Promise<CalibrationEvent[]> => {
+
+  return customFetch<CalibrationEvent[]>(getListCalibrationEventsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListCalibrationEventsQueryKey = () => {
+    return [
+    `/api/calibration`
+    ] as const;
+    }
+
+
+export const getListCalibrationEventsQueryOptions = <TData = Awaited<ReturnType<typeof listCalibrationEvents>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCalibrationEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCalibrationEventsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCalibrationEvents>>> = ({ signal }) => listCalibrationEvents({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCalibrationEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListCalibrationEventsQueryResult = NonNullable<Awaited<ReturnType<typeof listCalibrationEvents>>>
+export type ListCalibrationEventsQueryError = ErrorType<unknown>
+
+
+export function useListCalibrationEvents<TData = Awaited<ReturnType<typeof listCalibrationEvents>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCalibrationEvents>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCalibrationEvents>>,
+          TError,
+          Awaited<ReturnType<typeof listCalibrationEvents>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListCalibrationEvents<TData = Awaited<ReturnType<typeof listCalibrationEvents>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCalibrationEvents>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCalibrationEvents>>,
+          TError,
+          Awaited<ReturnType<typeof listCalibrationEvents>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListCalibrationEvents<TData = Awaited<ReturnType<typeof listCalibrationEvents>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCalibrationEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListCalibrationEvents<TData = Awaited<ReturnType<typeof listCalibrationEvents>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCalibrationEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListCalibrationEventsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRecordCalibrationUrl = () => {
+
+
+
+
+  return `/api/calibration`
+}
+
+export const recordCalibration = async (calibrationDecision: CalibrationDecision, options?: Parameters<typeof customFetch>[1]): Promise<CalibrationEvent> => {
+
+  return customFetch<CalibrationEvent>(getRecordCalibrationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(calibrationDecision)
+  }
+);}
+
+
+
+
+
+export const getRecordCalibrationMutationKey = () => ['recordCalibration'] as const;
+
+export const getRecordCalibrationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordCalibration>>, TError,RecordCalibrationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof recordCalibration>>, TError,RecordCalibrationMutationVariables, TContext> => {
+
+const mutationKey = getRecordCalibrationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recordCalibration>>, RecordCalibrationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  recordCalibration(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RecordCalibrationMutationResult = NonNullable<Awaited<ReturnType<typeof recordCalibration>>>
+    export type RecordCalibrationMutationBody = BodyType<CalibrationDecision>
+    export type RecordCalibrationMutationError = ErrorType<unknown>
+    export type RecordCalibrationMutationVariables = {data: BodyType<CalibrationDecision>}
+
+    export const useRecordCalibration = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recordCalibration>>, TError,RecordCalibrationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof recordCalibration>>,
+        TError,
+        RecordCalibrationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRecordCalibrationMutationOptions(options), queryClient);
+    }

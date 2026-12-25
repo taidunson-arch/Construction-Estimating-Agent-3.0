@@ -133,3 +133,17 @@ mtime_ms = 1798159837401
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:91f1a0f8-3ae5-406e-a659-63b6c627be65/294b3b4b-dc1d-4961-a7a7-e3ba968ee67d/239baa5d-647a-478d-9726-b801f7fda061"
 storage_version_token = "1798159853170376"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "PeOrH23PS0hWSHP7a-tF8"
+uri = "file://generated-artifacts/Cascadia-Calibration-Import.xlsx"
+type = "table"
+title = "Cascadia Calibration Center · Excel import template"
+description = "Includes instructions and fields for quantities, labor hours, estimate maturity, delivery method and supporting documents. Use one row per estimate, bid, award or actual."
+logical_id = "a2dec0b0-04ed-4841-bd54-b8a1da3bdf66"
+content_hash = "sha256:24f8443471548bea96bca4fcc28c88f626dd4f41bd0de0322460199889cb18ec"
+size = 8348
+mtime_ms = 1798174786755
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:91f1a0f8-3ae5-406e-a659-63b6c627be65/a2dec0b0-04ed-4841-bd54-b8a1da3bdf66/f0f7e09b-3df6-4970-b26c-35c9a6389e43"
+storage_version_token = "1798174804775560"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"

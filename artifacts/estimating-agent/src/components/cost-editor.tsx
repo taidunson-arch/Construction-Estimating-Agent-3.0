@@ -72,7 +72,7 @@ export function CostEditor({
     mutation = useSaveCostRate(),
     { toast } = useToast();
   const field = (
-    k: Exclude<keyof RateItem, "kind" | "amount" | "gsf">,
+    k: Exclude<keyof RateItem, "kind" | "amount" | "gsf" | "quantity" | "laborHours">,
     label: string,
     placeholder = "",
     required = true,
@@ -250,6 +250,10 @@ export function CostEditor({
                   "Multifamily, mixed use, adaptive reuse…",
                   false,
                 )}
+                {field('laborBasis','Labor basis','Private, prevailing wage…',false)}
+                {field('delivery','Delivery method','Negotiated, hard bid…',false)}
+                {field('maturity','Estimate maturity','Conceptual, DD, GMP…',false)}
+                {(['quantity','laborHours'] as const).map(k=><Field key={k} label={k==='quantity'?'Quantity':'Total labor hours'}><Input type="number" min="0.000001" step="any" value={f[k]??''} onChange={e=>set({...f,[k]:e.target.value?Number(e.target.value):undefined})}/></Field>)}
                 <Field label="Project GSF (optional)">
                   <Input
                     type="number"

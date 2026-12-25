@@ -13,6 +13,7 @@ interface Observation {
   kind: string;
   vendor: string;
   effective: string;
+  quantity?:number; laborHours?:number; laborBasis?:string; delivery?:string; maturity?:string;
   gsf?: number;
   document?: string;
   source: string;
@@ -69,6 +70,9 @@ export function historyError(r: Observation) {
     Number(r.amount.toFixed(4)) !== r.amount
   )
     return "Enter a positive unit cost, up to four decimals.";
+  if([r.laborBasis,r.delivery,r.maturity].some(v=>v&&v.length>80))return 'Shorten classification fields to 80 characters.';
+  if(r.quantity!==undefined&&(!(r.quantity>=.000001&&r.quantity<=1e9)||r.amount*r.quantity>1e11))return 'Check positive quantity and extended cost (maximum $100 billion).';
+  if(r.laborHours!==undefined&&!(r.laborHours>=.000001&&r.laborHours<=1e8))return 'Check positive labor hours.';
   if (r.gsf !== undefined && !(r.gsf >= 1 && r.gsf <= 1e9))
     return "Enter positive project GSF or leave blank.";
   return null;

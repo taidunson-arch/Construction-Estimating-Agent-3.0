@@ -65,6 +65,10 @@ export const columns = {
   ],
   notes: ["Notes", "comments", "remarks"],
   projectType: ["Project type", "buildingtype", "constructiontype", "jobtype"],
+  laborHours: ["Labor hours", "hours", "installedhours"],
+  laborBasis: ["Labor basis", "laborclassification", "labormode"],
+  delivery: ["Delivery method", "delivery"],
+  maturity: ["Estimate maturity", "stage", "estimateclass"],
 };
 export type Key = keyof typeof columns;
 export const keys = Object.keys(columns) as Key[];
@@ -141,6 +145,11 @@ export function stage(
       name,
       section,
       project: get("project"),
+      quantity: get("quantity") ? qty : undefined,
+      laborHours: get("laborHours") ? money(get("laborHours")) : undefined,
+      laborBasis: get("laborBasis"),
+      delivery: get("delivery"),
+      maturity: get("maturity"),
       projectType: get("projectType"),
       market: get("market"),
       unit: get("unit").toUpperCase(),
@@ -260,6 +269,8 @@ export async function templateBytes() {
     "Project GSF supports size normalization. Source and Document ID identify the evidence.",
     "Project type improves comparisons: multifamily, mixed use, adaptive reuse or substantial rehab.",
     "Pair estimates and actuals using the same project, market, section, description and unit.",
+    "For calibration: enter Document IDs on both rows. Include original quantities and total labor hours per line.",
+    "Use maturity for conceptual, DD or GMP. Record owner changes separately in Notes and review before comparison.",
     "Import approved company history only. The file itself is not saved.",
   ])
     guide.addRow([s]);

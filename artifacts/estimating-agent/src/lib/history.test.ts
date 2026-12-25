@@ -169,3 +169,34 @@ test("Feedback pairs only unambiguous comparable records", () => {
   assert.equal(feedback([item, actual, actual])[0].variance, null);
   assert.equal(feedback([item, { ...actual, unit: "EA" }]).length, 2);
 });
+test("Calibration workbook retains quantities, hours and original estimate context", async () => {
+  const book = new ExcelJS.Workbook();
+  await book.xlsx.load(await templateBytes());
+  const sheet = book.worksheets[0];
+  const grid = [sheet.getRow(1).values as string[]];
+  const h = grid[0].slice(1);
+  const fields = mapping(h);
+  const cells = h.map(() => "");
+  for (const [key, value] of Object.entries({
+    quantity: "1,250",
+    total: "$12,500",
+    laborHours: "55",
+    maturity: "GMP",
+    laborBasis: "BOLI",
+    delivery: "Negotiated",
+  }))
+    cells[fields[key as keyof typeof fields]] = value;
+  const [result] = stage(
+    { name: "cost", grid: [h, cells] },
+    0,
+    fields,
+    {},
+    "test.xlsx",
+  );
+  assert.equal(result.item.quantity, 1250);
+  assert.equal(result.item.amount, 10);
+  assert.equal(result.item.laborHours, 55);
+  assert.equal(result.item.maturity, "GMP");
+  assert.equal(result.item.laborBasis, "BOLI");
+  assert.equal(result.item.delivery, "Negotiated");
+});

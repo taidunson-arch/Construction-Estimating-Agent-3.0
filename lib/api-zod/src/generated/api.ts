@@ -8,12 +8,109 @@
 import * as zod from 'zod';
 
 
+export const getHistoricalAdvicePathIdMin = 1;
+
+
+
+export const GetHistoricalAdviceParams = zod.object({
+  "id": zod.coerce.number().int().min(getHistoricalAdvicePathIdMin)
+})
+
+export const GetHistoricalAdviceResponse = zod.object({
+  "market": zod.string(),
+  "targetDate": zod.string(),
+  "total": zod.int(),
+  "eligible": zod.int(),
+  "projects": zod.int(),
+  "prices": zod.array(zod.object({
+  "token": zod.string(),
+  "section": zod.string(),
+  "scope": zod.string(),
+  "kind": zod.string(),
+  "unit": zod.string(),
+  "low": zod.number(),
+  "base": zod.number(),
+  "high": zod.number(),
+  "gap": zod.boolean(),
+  "coverage": zod.enum(['matched', 'allowance', 'different_unit', 'absent']),
+  "matches": zod.array(zod.object({
+  "id": zod.int(),
+  "description": zod.string(),
+  "rate": zod.number(),
+  "quantity": zod.number(),
+  "variance": zod.number(),
+  "outside": zod.boolean(),
+  "protectedLine": zod.boolean()
+})),
+  "sources": zod.array(zod.object({
+  "revision": zod.int(),
+  "project": zod.string(),
+  "projectType": zod.string(),
+  "gsf": zod.number(),
+  "market": zod.string(),
+  "effective": zod.string(),
+  "amount": zod.number(),
+  "adjusted": zod.number(),
+  "score": zod.number(),
+  "source": zod.string(),
+  "document": zod.string(),
+  "adjustments": zod.string()
+}))
+})),
+  "approvers": zod.array(zod.string()),
+  "editable": zod.boolean()
+})
+
+
+export const approveHistoricalPricePathIdMin = 1;
+
+
+
+export const ApproveHistoricalPriceParams = zod.object({
+  "id": zod.coerce.number().int().min(approveHistoricalPricePathIdMin)
+})
+
+export const approveHistoricalPriceBodyTokenMax = 64;
+
+export const approveHistoricalPriceBodyQuantityMin = 0.0001;
+export const approveHistoricalPriceBodyQuantityMax = 1000000000;
+
+export const approveHistoricalPriceBodyItemIdMin = 0;
+
+export const approveHistoricalPriceBodyApproverMax = 100;
+
+export const approveHistoricalPriceBodyReasonMax = 500;
+
+
+
+export const ApproveHistoricalPriceBody = zod.object({
+  "token": zod.string().max(approveHistoricalPriceBodyTokenMax),
+  "scenario": zod.enum(['low', 'base', 'high']),
+  "quantity": zod.number().min(approveHistoricalPriceBodyQuantityMin).max(approveHistoricalPriceBodyQuantityMax),
+  "itemId": zod.int().min(approveHistoricalPriceBodyItemIdMin),
+  "approver": zod.string().max(approveHistoricalPriceBodyApproverMax),
+  "reason": zod.string().max(approveHistoricalPriceBodyReasonMax),
+  "confirmed": zod.boolean()
+})
+
+export const ApproveHistoricalPriceResponse = zod.object({
+  "version": zod.int(),
+  "directCost": zod.number(),
+  "sellingPrice": zod.number(),
+  "variance": zod.number(),
+  "lineId": zod.int(),
+  "rate": zod.number()
+})
+
+
 export const importCostHistoryBodyActorMin = 1;
 export const importCostHistoryBodyActorMax = 100;
 
 export const importCostHistoryBodyItemsItemMarketMax = 80;
 
 export const importCostHistoryBodyItemsItemProjectMax = 120;
+
+export const importCostHistoryBodyItemsItemProjectTypeMax = 80;
 
 export const importCostHistoryBodyItemsItemGsfMin = 1;
 export const importCostHistoryBodyItemsItemGsfMax = 1000000000;
@@ -52,6 +149,7 @@ export const ImportCostHistoryBody = zod.object({
   "market": zod.string().max(importCostHistoryBodyItemsItemMarketMax),
   "kind": zod.enum(['material', 'productivity', 'labor', 'reference', 'equipment', 'quote', 'award', 'location', 'escalation', 'estimate', 'bid', 'actual']),
   "project": zod.string().max(importCostHistoryBodyItemsItemProjectMax).optional(),
+  "projectType": zod.string().max(importCostHistoryBodyItemsItemProjectTypeMax).optional(),
   "gsf": zod.number().min(importCostHistoryBodyItemsItemGsfMin).max(importCostHistoryBodyItemsItemGsfMax).optional(),
   "document": zod.string().max(importCostHistoryBodyItemsItemDocumentMax).optional(),
   "name": zod.string().max(importCostHistoryBodyItemsItemNameMax),
@@ -76,6 +174,8 @@ export const ImportCostHistoryResponse = zod.object({
 export const listCostRatesResponseItemMarketMax = 80;
 
 export const listCostRatesResponseItemProjectMax = 120;
+
+export const listCostRatesResponseItemProjectTypeMax = 80;
 
 export const listCostRatesResponseItemGsfMin = 1;
 export const listCostRatesResponseItemGsfMax = 1000000000;
@@ -115,6 +215,7 @@ export const ListCostRatesResponseItem = zod.object({
   "market": zod.string().max(listCostRatesResponseItemMarketMax),
   "kind": zod.enum(['material', 'productivity', 'labor', 'reference', 'equipment', 'quote', 'award', 'location', 'escalation', 'estimate', 'bid', 'actual']),
   "project": zod.string().max(listCostRatesResponseItemProjectMax).optional(),
+  "projectType": zod.string().max(listCostRatesResponseItemProjectTypeMax).optional(),
   "gsf": zod.number().min(listCostRatesResponseItemGsfMin).max(listCostRatesResponseItemGsfMax).optional(),
   "document": zod.string().max(listCostRatesResponseItemDocumentMax).optional(),
   "name": zod.string().max(listCostRatesResponseItemNameMax),
@@ -141,6 +242,8 @@ export const saveCostRateBodyActorMax = 100;
 export const saveCostRateBodyItemMarketMax = 80;
 
 export const saveCostRateBodyItemProjectMax = 120;
+
+export const saveCostRateBodyItemProjectTypeMax = 80;
 
 export const saveCostRateBodyItemGsfMin = 1;
 export const saveCostRateBodyItemGsfMax = 1000000000;
@@ -179,6 +282,7 @@ export const SaveCostRateBody = zod.object({
   "market": zod.string().max(saveCostRateBodyItemMarketMax),
   "kind": zod.enum(['material', 'productivity', 'labor', 'reference', 'equipment', 'quote', 'award', 'location', 'escalation', 'estimate', 'bid', 'actual']),
   "project": zod.string().max(saveCostRateBodyItemProjectMax).optional(),
+  "projectType": zod.string().max(saveCostRateBodyItemProjectTypeMax).optional(),
   "gsf": zod.number().min(saveCostRateBodyItemGsfMin).max(saveCostRateBodyItemGsfMax).optional(),
   "document": zod.string().max(saveCostRateBodyItemDocumentMax).optional(),
   "name": zod.string().max(saveCostRateBodyItemNameMax),
@@ -197,6 +301,8 @@ export const SaveCostRateBody = zod.object({
 export const saveCostRateResponseItemMarketMax = 80;
 
 export const saveCostRateResponseItemProjectMax = 120;
+
+export const saveCostRateResponseItemProjectTypeMax = 80;
 
 export const saveCostRateResponseItemGsfMin = 1;
 export const saveCostRateResponseItemGsfMax = 1000000000;
@@ -236,6 +342,7 @@ export const SaveCostRateResponse = zod.object({
   "market": zod.string().max(saveCostRateResponseItemMarketMax),
   "kind": zod.enum(['material', 'productivity', 'labor', 'reference', 'equipment', 'quote', 'award', 'location', 'escalation', 'estimate', 'bid', 'actual']),
   "project": zod.string().max(saveCostRateResponseItemProjectMax).optional(),
+  "projectType": zod.string().max(saveCostRateResponseItemProjectTypeMax).optional(),
   "gsf": zod.number().min(saveCostRateResponseItemGsfMin).max(saveCostRateResponseItemGsfMax).optional(),
   "document": zod.string().max(saveCostRateResponseItemDocumentMax).optional(),
   "name": zod.string().max(saveCostRateResponseItemNameMax),

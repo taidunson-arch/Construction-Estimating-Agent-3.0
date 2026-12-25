@@ -1,7 +1,9 @@
+import {normalizeCode} from "@workspace/masterformat";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Plus, Pencil, Trash2, Cpu, Layers } from "lucide-react";
 import {
+  useGetHistoricalAdvice,
   useCreateEstimateItem,
   useUpdateEstimateItem,
   useDeleteEstimateItem,
@@ -89,6 +91,9 @@ function ItemDialog({ pursuitId, item, open, onOpenChange }: { pursuitId: number
   const create = useCreateEstimateItem();
   const update = useUpdateEstimateItem();
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((p) => ({ ...p, [k]: v }));
+  const advice = useGetHistoricalAdvice(pursuitId, {query:{enabled:open,staleTime:0}});
+  const comparisons=advice.data?.prices.filter(g=>g.section===normalizeCode(f.csiCode)&&g.unit===f.unit.trim().toUpperCase())??[];
+  const proposed=Number(f.unitCost)*(1+Number(f.escalationPct)/100);
   const valid = f.description.trim() && f.sourceRef.trim() && f.quantity !== "" && f.unitCost !== "";
   const ext = Number(f.quantity || 0) * Number(f.unitCost || 0) * (1 + Number(f.escalationPct || 0) / 100);
 
@@ -110,7 +115,7 @@ function ItemDialog({ pursuitId, item, open, onOpenChange }: { pursuitId: number
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl rounded-lg">
+      <DialogContent className="max-w-xl max-h-[90dvh] overflow-y-auto rounded-lg">
         <DialogHeader>
           <DialogTitle className="font-display text-primary">{item ? "Edit line item" : "Add line item"}</DialogTitle>
           <DialogDescription>Every line must cite a source and carry an A/B/C confidence grade.</DialogDescription>
@@ -126,6 +131,13 @@ function ItemDialog({ pursuitId, item, open, onOpenChange }: { pursuitId: number
           <Field label="Unit"><Input value={f.unit} onChange={(e) => set("unit", e.target.value)} data-testid="input-item-unit" /></Field>
           <Field label="Unit cost ($)"><Input type="number" value={f.unitCost} onChange={(e) => set("unitCost", e.target.value)} data-testid="input-item-unitcost" /></Field>
           <Field label="Escalation %"><Input type="number" value={f.escalationPct} onChange={(e) => set("escalationPct", e.target.value)} data-testid="input-item-escalation" /></Field>
+          {comparisons.length>0&&<section className="col-span-2 rounded-lg border bg-muted p-3 text-xs leading-relaxed">
+            <strong>Historical prices · {f.unit.toUpperCase()} · {advice.data?.targetDate}</strong>
+            <div className="max-h-32 overflow-auto">{comparisons.map(g=><details key={g.token} className="py-1">
+              <summary className="cursor-pointer">{g.scope} · {g.kind} · Base {usd(g.base,2)} ({usd(g.low,2)}–{usd(g.high,2)}) {f.unitCost!==''&&(proposed<g.low||proposed>g.high)&&<strong className="text-amber-800">Outside range incl. escalation</strong>}</summary>
+              {g.sources.map(r=><p key={r.revision}>#{r.revision} · {r.project} · {r.effective} · {usd(r.adjusted,2)} · {r.adjustments}</p>)}</details>)}</div>
+            Check the scope before comparing. Use History assistant to approve a recommendation.
+          </section>}
           <div className="col-span-2"><Field label="Source reference"><Input value={f.sourceRef} onChange={(e) => set("sourceRef", e.target.value)} placeholder="Sub quote — Rose City Concrete 2025-03-14" data-testid="input-item-source" /></Field></div>
           <Field label="Confidence">
             <NativeSelect value={f.confidenceGrade} onChange={(e) => set("confidenceGrade", e.target.value as Form["confidenceGrade"])} options={[{ value: "A", label: "A — firm quote" }, { value: "B", label: "B — historical / adjusted" }, { value: "C", label: "C — parametric / assumed" }]} data-testid="select-item-grade" />

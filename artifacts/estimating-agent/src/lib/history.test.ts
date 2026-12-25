@@ -57,6 +57,8 @@ test("Excel template imports unit costs, dates and cached formulas from multiple
     "vendor",
     "sheet",
     "doc",
+    "",
+    "Adaptive reuse",
   ]);
   const other = book.addWorksheet("Actuals");
   other.addRow([
@@ -86,6 +88,7 @@ test("Excel template imports unit costs, dates and cached formulas from multiple
     stage(s, 0, mapping(s.grid[0]), { kind: "actual" }, "history"),
   );
   assert.equal(rows[0][0].item.amount, 100);
+  assert.equal(rows[0][0].item.projectType, "Adaptive reuse");
   assert.equal(rows[0][0].item.kind, "award");
   assert.equal(historyError(rows[0][0].item), null);
   assert.equal(rows[2][0].item.amount, 200);

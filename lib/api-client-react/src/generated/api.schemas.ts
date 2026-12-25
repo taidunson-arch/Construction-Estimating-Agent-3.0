@@ -5,6 +5,103 @@
  * Construction Estimating Agent API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface AdviceEvidence {
+  revision: number;
+  project: string;
+  projectType: string;
+  gsf: number;
+  market: string;
+  effective: string;
+  amount: number;
+  adjusted: number;
+  score: number;
+  source: string;
+  document: string;
+  adjustments: string;
+}
+
+export interface AdviceMatch {
+  id: number;
+  description: string;
+  rate: number;
+  quantity: number;
+  variance: number;
+  outside: boolean;
+  protectedLine: boolean;
+}
+
+export type PriceAdviceCoverage = typeof PriceAdviceCoverage[keyof typeof PriceAdviceCoverage];
+
+
+export const PriceAdviceCoverage = {
+  matched: 'matched',
+  allowance: 'allowance',
+  different_unit: 'different_unit',
+  absent: 'absent',
+} as const;
+
+export interface PriceAdvice {
+  token: string;
+  section: string;
+  scope: string;
+  kind: string;
+  unit: string;
+  low: number;
+  base: number;
+  high: number;
+  gap: boolean;
+  coverage: PriceAdviceCoverage;
+  matches: AdviceMatch[];
+  sources: AdviceEvidence[];
+}
+
+export interface PursuitAdvice {
+  market: string;
+  targetDate: string;
+  total: number;
+  eligible: number;
+  projects: number;
+  prices: PriceAdvice[];
+  approvers: string[];
+  editable: boolean;
+}
+
+export type HistoricalSignoffScenario = typeof HistoricalSignoffScenario[keyof typeof HistoricalSignoffScenario];
+
+
+export const HistoricalSignoffScenario = {
+  low: 'low',
+  base: 'base',
+  high: 'high',
+} as const;
+
+export interface HistoricalSignoff {
+  /** @maxLength 64 */
+  token: string;
+  scenario: HistoricalSignoffScenario;
+  /**
+     * @minimum 0.0001
+     * @maximum 1000000000
+     */
+  quantity: number;
+  /** @minimum 0 */
+  itemId: number;
+  /** @maxLength 100 */
+  approver: string;
+  /** @maxLength 500 */
+  reason: string;
+  confirmed: boolean;
+}
+
+export interface HistoricalReceipt {
+  version: number;
+  directCost: number;
+  sellingPrice: number;
+  variance: number;
+  lineId: number;
+  rate: number;
+}
+
 export type RateItemKind = typeof RateItemKind[keyof typeof RateItemKind];
 
 
@@ -29,6 +126,8 @@ export interface RateItem {
   kind: RateItemKind;
   /** @maxLength 120 */
   project?: string;
+  /** @maxLength 80 */
+  projectType?: string;
   /**
      * @minimum 1
      * @maximum 1000000000

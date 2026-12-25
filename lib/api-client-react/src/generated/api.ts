@@ -48,6 +48,8 @@ import type {
   HealthStatus,
   HillclimbAnalyzeInput,
   HillclimbSummary,
+  HistoricalReceipt,
+  HistoricalSignoff,
   HistoryBatch,
   HistoryReceipt,
   ListAuditLogParams,
@@ -63,6 +65,7 @@ import type {
   ProductionReadiness,
   ProposedSkillPatch,
   Pursuit,
+  PursuitAdvice,
   PursuitEstimate,
   PursuitInput,
   PursuitUpdate,
@@ -125,6 +128,169 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetHistoricalAdviceUrl = (id: number,) => {
+
+
+
+
+  return `/api/pursuits/${id}/historical-advice`
+}
+
+export const getHistoricalAdvice = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<PursuitAdvice> => {
+
+  return customFetch<PursuitAdvice>(getGetHistoricalAdviceUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetHistoricalAdviceQueryKey = (id: number,) => {
+    return [
+    `/api/pursuits/${id}/historical-advice`
+    ] as const;
+    }
+
+
+export const getGetHistoricalAdviceQueryOptions = <TData = Awaited<ReturnType<typeof getHistoricalAdvice>>, TError = ErrorType<void>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalAdvice>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetHistoricalAdviceQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getHistoricalAdvice>>> = ({ signal }) => getHistoricalAdvice(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getHistoricalAdvice>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetHistoricalAdviceQueryResult = NonNullable<Awaited<ReturnType<typeof getHistoricalAdvice>>>
+export type GetHistoricalAdviceQueryError = ErrorType<void>
+
+
+export function useGetHistoricalAdvice<TData = Awaited<ReturnType<typeof getHistoricalAdvice>>, TError = ErrorType<void>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalAdvice>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHistoricalAdvice>>,
+          TError,
+          Awaited<ReturnType<typeof getHistoricalAdvice>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetHistoricalAdvice<TData = Awaited<ReturnType<typeof getHistoricalAdvice>>, TError = ErrorType<void>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalAdvice>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getHistoricalAdvice>>,
+          TError,
+          Awaited<ReturnType<typeof getHistoricalAdvice>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetHistoricalAdvice<TData = Awaited<ReturnType<typeof getHistoricalAdvice>>, TError = ErrorType<void>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalAdvice>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetHistoricalAdvice<TData = Awaited<ReturnType<typeof getHistoricalAdvice>>, TError = ErrorType<void>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getHistoricalAdvice>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetHistoricalAdviceQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getApproveHistoricalPriceUrl = (id: number,) => {
+
+
+
+
+  return `/api/pursuits/${id}/historical-advice`
+}
+
+export const approveHistoricalPrice = async (id: number,
+    historicalSignoff: HistoricalSignoff, options?: Parameters<typeof customFetch>[1]): Promise<HistoricalReceipt> => {
+
+  return customFetch<HistoricalReceipt>(getApproveHistoricalPriceUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(historicalSignoff)
+  }
+);}
+
+
+
+
+
+export const getApproveHistoricalPriceMutationKey = () => ['approveHistoricalPrice'] as const;
+
+export const getApproveHistoricalPriceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveHistoricalPrice>>, TError,ApproveHistoricalPriceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof approveHistoricalPrice>>, TError,ApproveHistoricalPriceMutationVariables, TContext> => {
+
+const mutationKey = getApproveHistoricalPriceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof approveHistoricalPrice>>, ApproveHistoricalPriceMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  approveHistoricalPrice(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ApproveHistoricalPriceMutationResult = NonNullable<Awaited<ReturnType<typeof approveHistoricalPrice>>>
+    export type ApproveHistoricalPriceMutationBody = BodyType<HistoricalSignoff>
+    export type ApproveHistoricalPriceMutationError = ErrorType<void>
+    export type ApproveHistoricalPriceMutationVariables = {id: number;data: BodyType<HistoricalSignoff>}
+
+    export const useApproveHistoricalPrice = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveHistoricalPrice>>, TError,ApproveHistoricalPriceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof approveHistoricalPrice>>,
+        TError,
+        ApproveHistoricalPriceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getApproveHistoricalPriceMutationOptions(options), queryClient);
+    }
 
 export const getImportCostHistoryUrl = () => {
 

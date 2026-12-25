@@ -20,6 +20,7 @@ import { NativeSelect } from "@/components/native-select";
 import { ChatPanel } from "@/components/pursuit/chat-panel";
 import { codingQuery, fetchEditions, loadCodingChoice, saveCodingChoice, type CodingStandardChoice, type MfEditionInfo } from "@/lib/masterformat";
 import { AllocationsTab } from "@/components/pursuit/allocations-tab";
+import { HistoryAssistant } from "@/components/pursuit/history-assistant";
 import { EstimateTab } from "@/components/pursuit/estimate-tab";
 import { CommercialTab } from "@/components/pursuit/commercial-tab";
 import { AuditorTab } from "@/components/pursuit/auditor-tab";
@@ -33,7 +34,7 @@ export default function PursuitPage() {
   const { toast } = useToast();
   const [tab, setTab] = useState(() => {
     const requested = new URLSearchParams(window.location.search).get("tab");
-    return requested && ["allocations", "commercial", "audit", "gates"].includes(requested) ? requested : "estimate";
+    return requested && ["history", "allocations", "commercial", "audit", "gates"].includes(requested) ? requested : "estimate";
   });
   const [allocationsOpened, openAllocations] = useState(tab === "allocations");
   const p = useGetPursuit(id, { query: { enabled: !!id, queryKey: getGetPursuitQueryKey(id) } });
@@ -128,13 +129,14 @@ export default function PursuitPage() {
         <div className="xl:sticky xl:top-6 xl:self-start"><ChatPanel pursuitId={id} /></div>
         <Tabs value={tab} onValueChange={v=>{ if(v==="allocations") openAllocations(true); setTab(v); }} className="min-w-0">
           <TabsList className="h-auto w-full justify-start gap-0 overflow-x-auto rounded-none border-b border-primary/20 bg-transparent p-0">
-            {[["estimate", "Estimate"], ["allocations", "Allocations"], ["commercial", "Commercial"], ["audit", "A10 audit"], ["gates", "Review gates"]].map(([v, l]) => (
+            {[["estimate", "Estimate"], ["history", "History assistant"], ["allocations", "Allocations"], ["commercial", "Commercial"], ["audit", "A10 audit"], ["gates", "Review gates"]].map(([v, l]) => (
               <TabsTrigger key={v} value={v} className="rounded-none border-b-2 border-transparent px-4 py-2.5 text-[13.5px] font-medium text-muted-foreground data-[state=active]:border-accent data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-primary data-[state=active]:shadow-none" data-testid={`tab-${v}`}>{l}</TabsTrigger>
             ))}
           </TabsList>
           <div className="pt-5">
             {(tab === "estimate" || tab === "commercial") && (est.isLoading ? <Rows n={6} h="h-16" /> : est.isError || !est.data ? <ErrorState onRetry={() => est.refetch()} /> : null)}
             <TabsContent value="estimate" className="mt-0">{est.data && <EstimateTab pursuitId={id} estimate={est.data} />}</TabsContent>
+            <TabsContent value="history" className="mt-0"><HistoryAssistant key={id} id={id} type={humanize(d.projectType)} area={d.gsf} showEstimate={()=>setTab("estimate")}/></TabsContent>
             {allocationsOpened && <TabsContent forceMount value="allocations" className="mt-0 data-[state=inactive]:hidden"><AllocationsTab key={id} id={id} /></TabsContent>}
             <TabsContent value="commercial" className="mt-0">{est.data && <CommercialTab pursuitId={id} estimate={est.data} />}</TabsContent>
             <TabsContent value="audit" className="mt-0"><AuditorTab pursuitId={id} defaultApprover={d.principalApprover || d.estimatorOfRecord} /></TabsContent>

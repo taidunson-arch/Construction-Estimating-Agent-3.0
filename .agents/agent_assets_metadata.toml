@@ -77,3 +77,17 @@ mtime_ms = 1798157474261
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:91f1a0f8-3ae5-406e-a659-63b6c627be65/579d3b11-b44a-4746-804b-53907b6714b9/2708bb81-11d3-40a2-882e-51175e9dc9b0"
 storage_version_token = "1798157481513341"
 content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "UWj7dsbrCEXAOoFomys1j"
+uri = "file://generated-artifacts/Cascadia-Assistant-Import.xlsx"
+type = "table"
+title = "Updated historical cost workbook"
+description = "Includes Project type and Project GSF for comparable-project ranking."
+logical_id = "0d09bb77-0c61-4e43-8bd0-041af2fb4782"
+content_hash = "sha256:3c45486769b0bb5a1de841ad93d85723b441caa13f0f01df65f890511c2e1eb7"
+size = 8163
+mtime_ms = 1798157868637
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:91f1a0f8-3ae5-406e-a659-63b6c627be65/0d09bb77-0c61-4e43-8bd0-041af2fb4782/dc8268e4-fa4a-47b4-a4c7-7463b7668de9"
+storage_version_token = "1798157887449176"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"

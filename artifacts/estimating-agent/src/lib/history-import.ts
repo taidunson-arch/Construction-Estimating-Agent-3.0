@@ -64,6 +64,7 @@ export const columns = {
     "supportingdocument",
   ],
   notes: ["Notes", "comments", "remarks"],
+  projectType: ["Project type", "buildingtype", "constructiontype", "jobtype"],
 };
 export type Key = keyof typeof columns;
 export const keys = Object.keys(columns) as Key[];
@@ -140,6 +141,7 @@ export function stage(
       name,
       section,
       project: get("project"),
+      projectType: get("projectType"),
       market: get("market"),
       unit: get("unit").toUpperCase(),
       amount,
@@ -256,6 +258,7 @@ export async function templateBytes() {
     "Enter a six-digit MasterFormat section, or review suggestions based on description.",
     "Use unit cost OR total cost with positive quantity. Unit cost takes priority. For lump sums enter 1 LS.",
     "Project GSF supports size normalization. Source and Document ID identify the evidence.",
+    "Project type improves comparisons: multifamily, mixed use, adaptive reuse or substantial rehab.",
     "Pair estimates and actuals using the same project, market, section, description and unit.",
     "Import approved company history only. The file itself is not saved.",
   ])

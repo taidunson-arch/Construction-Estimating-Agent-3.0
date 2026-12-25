@@ -127,6 +127,9 @@ export function CostEditor({
               : {
                   ...f,
                   amount: Number(amount),
+                  projectType: historical(f.kind)
+                    ? f.projectType?.trim()
+                    : undefined,
                   project: historical(f.kind) ? f.project?.trim() : undefined,
                   gsf: historical(f.kind) ? f.gsf : undefined,
                   document: historical(f.kind) ? f.document : undefined,
@@ -240,6 +243,12 @@ export function CostEditor({
                   "Project ID or name",
                   "Consistent across estimate and actual",
                   f.kind !== "award" || !!initial?.project,
+                )}
+                {field(
+                  "projectType",
+                  "Project type (optional)",
+                  "Multifamily, mixed use, adaptive reuse…",
+                  false,
                 )}
                 <Field label="Project GSF (optional)">
                   <Input

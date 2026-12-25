@@ -73,6 +73,13 @@ export async function applyPricing(
       : [];
   const applied = [first, ...more];
   const updated = [...rows.filter((r) => r.id !== original.id), ...applied];
+  return { original, applied, ...(await refreshPricing(tx, p, updated)) };
+}
+export async function refreshPricing(
+  tx: AuditTransaction,
+  p: Pursuit,
+  updated: Line[],
+) {
   const rawItems = updated.map((r) => ({
     ...r,
     confidenceGrade: r.confidenceGrade as "A" | "B" | "C",
@@ -97,16 +104,14 @@ export async function applyPricing(
     rawItems,
     primaryEstimate,
   });
-  await tx
-    .insert(auditReportsTable)
-    .values({
-      pursuitId: p.id,
-      primaryTotal: audit.primaryTotal,
-      independentAuditorTotal: audit.independentAuditorTotal,
-      recalculationVariance: audit.recalculationVariance,
-      releaseBlocked: audit.releaseBlocked,
-      findings: audit.findings,
-    });
+  await tx.insert(auditReportsTable).values({
+    pursuitId: p.id,
+    primaryTotal: audit.primaryTotal,
+    independentAuditorTotal: audit.independentAuditorTotal,
+    recalculationVariance: audit.recalculationVariance,
+    releaseBlocked: audit.releaseBlocked,
+    findings: audit.findings,
+  });
   await tx
     .update(pursuitsTable)
     .set({
@@ -141,8 +146,6 @@ export async function applyPricing(
         ),
       );
   return {
-    original,
-    applied,
     version,
     directCost: primaryEstimate.directCostSubtotal,
     sellingPrice: primaryEstimate.selectedScenario.sellingPrice,

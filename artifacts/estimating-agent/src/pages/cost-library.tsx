@@ -53,6 +53,7 @@ export default function CostLibrary() {
       [
         i.name,
         i.project,
+        i.projectType,
         i.document,
         i.market,
         i.section,
@@ -243,7 +244,7 @@ export default function CostLibrary() {
                       <p>{i.notes}</p>
                       {i.project && (
                         <p>
-                          {i.project} ·{" "}
+                          {i.project} · {i.projectType || "Type not set"} ·{" "}
                           {i.gsf ? `${i.gsf} GSF` : "GSF not provided"} ·{" "}
                           {i.document}
                         </p>

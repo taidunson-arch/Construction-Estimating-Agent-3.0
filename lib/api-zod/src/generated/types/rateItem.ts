@@ -13,6 +13,8 @@ export interface RateItem {
   kind: RateItemKind;
   /** @maxLength 120 */
   project?: string;
+  /** @maxLength 80 */
+  projectType?: string;
   /**
      * @minimum 1
      * @maximum 1000000000

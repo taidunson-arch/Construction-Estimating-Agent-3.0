@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { dateTime } from "@/lib/format";
 
 const QUICK = [
+  {label:'Compare history',hint:'historical-pricing',prompt:'Compare our estimate with historical costs. Cite comparable projects and flag unit costs outside the range and possible scope gaps. Do not change the estimate.'},
   { label: "Go / No-Go", hint: "go-no-go", prompt: "Run a Go/No-Go assessment for this pursuit and give me a scored recommendation." },
   { label: "Diarize scope", hint: "diarize-scope", prompt: "Diarize the scope: list inclusions, exclusions, and open RFIs by CSI division." },
   { label: "Parametric qty", hint: "parametric-quantities", prompt: "Generate parametric quantities for the building based on GSF, units and floors." },

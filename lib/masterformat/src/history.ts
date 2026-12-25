@@ -4,6 +4,7 @@ export const historical = (kind: string) =>
   historyKinds.some((k) => k === kind);
 interface Observation {
   project?: string;
+  projectType?: string;
   section: string;
   name: string;
   market: string;
@@ -44,6 +45,7 @@ export function historyError(r: Observation) {
     return "Project, market, description, source and unit are required.";
   if (
     [r.project, r.name].some((v) => v.length > 120) ||
+    (r.projectType?.length??0)>80 ||
     r.market.length > 80 ||
     r.unit.length > 16 ||
     r.source.length > 500 ||

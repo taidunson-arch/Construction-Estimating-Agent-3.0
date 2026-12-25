@@ -36,6 +36,34 @@ tags:
     description: MasterFormat number and title reference (editions, lookup, search)
 
 paths:
+  /pursuits/{id}/historical-advice:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer, minimum: 1}}
+    get:
+      operationId: getHistoricalAdvice
+      responses:
+        '200':
+          description: Cited unit cost recommendations for review
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PursuitAdvice'}
+        '404': {description: Unknown pursuit}
+    post:
+      operationId: approveHistoricalPrice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/HistoricalSignoff'}
+      responses:
+        '200':
+          description: Approved estimate change
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/HistoricalReceipt'}
+        '400': {description: Invalid sign-off}
+        '404': {description: Unknown pursuit}
+        '409': {description: Estimate or history changed}
   /cost-library/import:
     post:
       operationId: importCostHistory
@@ -971,6 +999,82 @@ paths:
 
 components:
   schemas:
+    AdviceEvidence:
+      type: object
+      required: [revision, project, projectType, gsf, market, effective, amount, adjusted, score, source, document, adjustments]
+      properties:
+        revision: {type: integer}
+        project: {type: string}
+        projectType: {type: string}
+        gsf: {type: number}
+        market: {type: string}
+        effective: {type: string}
+        amount: {type: number}
+        adjusted: {type: number}
+        score: {type: number}
+        source: {type: string}
+        document: {type: string}
+        adjustments: {type: string}
+    AdviceMatch:
+      type: object
+      required: [id, description, rate, quantity, variance, outside, protectedLine]
+      properties:
+        id: {type: integer}
+        description: {type: string}
+        rate: {type: number}
+        quantity: {type: number}
+        variance: {type: number}
+        outside: {type: boolean}
+        protectedLine: {type: boolean}
+    PriceAdvice:
+      type: object
+      required: [token, section, scope, kind, unit, low, base, high, coverage, gap, matches, sources]
+      properties:
+        token: {type: string}
+        section: {type: string}
+        scope: {type: string}
+        kind: {type: string}
+        unit: {type: string}
+        low: {type: number}
+        base: {type: number}
+        high: {type: number}
+        gap: {type: boolean}
+        coverage: {type: string, enum: [matched, allowance, different_unit, absent]}
+        matches: {type: array, items: {$ref: '#/components/schemas/AdviceMatch'}}
+        sources: {type: array, items: {$ref: '#/components/schemas/AdviceEvidence'}}
+    PursuitAdvice:
+      type: object
+      required: [market, targetDate, total, eligible, projects, prices, approvers, editable]
+      properties:
+        market: {type: string}
+        targetDate: {type: string}
+        total: {type: integer}
+        eligible: {type: integer}
+        projects: {type: integer}
+        prices: {type: array, items: {$ref: '#/components/schemas/PriceAdvice'}}
+        approvers: {type: array, items: {type: string}}
+        editable: {type: boolean}
+    HistoricalSignoff:
+      type: object
+      required: [token, scenario, quantity, itemId, approver, reason, confirmed]
+      properties:
+        token: {type: string, maxLength: 64}
+        scenario: {type: string, enum: [low, base, high]}
+        quantity: {type: number, minimum: 0.0001, maximum: 1000000000}
+        itemId: {type: integer, minimum: 0}
+        approver: {type: string, maxLength: 100}
+        reason: {type: string, maxLength: 500}
+        confirmed: {type: boolean}
+    HistoricalReceipt:
+      type: object
+      required: [version, directCost, sellingPrice, variance, lineId, rate]
+      properties:
+        version: {type: integer}
+        directCost: {type: number}
+        sellingPrice: {type: number}
+        variance: {type: number}
+        lineId: {type: integer}
+        rate: {type: number}
     CostRateInput:
       type: object
       required: [key, revision, actor, archived, item]
@@ -1009,6 +1113,7 @@ components:
         market: {type: string, maxLength: 80}
         kind: {type: string, enum: [material, productivity, labor, reference, equipment, quote, award, location, escalation, estimate, bid, actual]}
         project: {type: string, maxLength: 120}
+        projectType: {type: string, maxLength: 80}
         gsf: {type: number, minimum: 1, maximum: 1000000000}
         document: {type: string, maxLength: 300}
         name: {type: string, maxLength: 120}

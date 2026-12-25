@@ -48,6 +48,8 @@ import type {
   HealthStatus,
   HillclimbAnalyzeInput,
   HillclimbSummary,
+  HistoryBatch,
+  HistoryReceipt,
   ListAuditLogParams,
   ListMemoryPagesParams,
   ListPursuitsParams,
@@ -123,6 +125,74 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getImportCostHistoryUrl = () => {
+
+
+
+
+  return `/api/cost-library/import`
+}
+
+export const importCostHistory = async (historyBatch: HistoryBatch, options?: Parameters<typeof customFetch>[1]): Promise<HistoryReceipt> => {
+
+  return customFetch<HistoryReceipt>(getImportCostHistoryUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(historyBatch)
+  }
+);}
+
+
+
+
+
+export const getImportCostHistoryMutationKey = () => ['importCostHistory'] as const;
+
+export const getImportCostHistoryMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importCostHistory>>, TError,ImportCostHistoryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof importCostHistory>>, TError,ImportCostHistoryMutationVariables, TContext> => {
+
+const mutationKey = getImportCostHistoryMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof importCostHistory>>, ImportCostHistoryMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  importCostHistory(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ImportCostHistoryMutationResult = NonNullable<Awaited<ReturnType<typeof importCostHistory>>>
+    export type ImportCostHistoryMutationBody = BodyType<HistoryBatch>
+    export type ImportCostHistoryMutationError = ErrorType<void>
+    export type ImportCostHistoryMutationVariables = {data: BodyType<HistoryBatch>}
+
+    export const useImportCostHistory = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof importCostHistory>>, TError,ImportCostHistoryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof importCostHistory>>,
+        TError,
+        ImportCostHistoryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getImportCostHistoryMutationOptions(options), queryClient);
+    }
 
 export const getListCostRatesUrl = () => {
 

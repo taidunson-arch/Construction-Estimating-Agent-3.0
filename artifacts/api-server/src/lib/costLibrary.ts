@@ -1,3 +1,8 @@
+import {
+  historical,
+  historyError,
+  historyKey,
+} from "@workspace/masterformat/history";
 import { randomUUID } from "node:crypto";
 import { desc, eq, sql } from "drizzle-orm";
 import { auditLogTable, db } from "@workspace/db";
@@ -119,6 +124,10 @@ const dateOK = (s: string) =>
   new Date(s).toISOString().slice(0, 10) === s;
 export function rateError(input: CostRateInput) {
   const r = input.item;
+  if (historical(r.kind) && (r.kind !== "award" || r.project !== undefined)) {
+    const issue = historyError(r);
+    if (issue) return issue;
+  }
   if (![r.name, r.market, r.source, r.unit, input.actor].every((v) => v.trim()))
     return "Name, market, unit, source and editor are required.";
   if (
@@ -209,4 +218,42 @@ export async function saveRate(tx: AuditTransaction, input: CostRateInput) {
       recorded: event.createdAt.toISOString(),
     }),
   };
+}
+
+// One lock covers deduplication and writes. Reject the entire batch on invalid data.
+export async function importHistory(
+  tx: AuditTransaction,
+  actor: string,
+  items: RateItem[],
+) {
+  if (!actor.trim())
+    throw new RangeError("Enter the name of the importing estimator.");
+  for (const [index, item] of items.entries()) {
+    const error =
+      historyError(item) ||
+      rateError({ item, actor, key: "", revision: 0, archived: false });
+    if (error) throw new RangeError(`Selection ${index + 1}: ${error}`);
+  }
+  await tx.execute(sql`select pg_advisory_xact_lock(593418)`);
+  const seen = new Set(
+    (await listRates(tx))
+      .filter((r) => historical(r.item.kind))
+      .map((r) => historyKey(r.item)),
+  );
+  let saved = 0;
+  for (const item of items) {
+    const key = historyKey(item);
+    if (seen.has(key)) continue;
+    const result = await saveRate(tx, {
+      actor,
+      key: "",
+      revision: 0,
+      item,
+      archived: false,
+    });
+    if (!result.rate) throw new RangeError(result.error);
+    seen.add(key);
+    saved++;
+  }
+  return { saved, duplicates: items.length - saved };
 }

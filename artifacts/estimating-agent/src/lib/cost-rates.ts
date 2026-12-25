@@ -11,6 +11,9 @@ export const kinds: Record<RateItem["kind"], string> = {
   equipment: "Equipment",
   quote: "Subcontractor quote",
   award: "Awarded contract",
+  bid: "Historical bid",
+  estimate: "Historical estimate",
+  actual: "Actual cost",
   location: "Geographic adjustment",
   escalation: "Annual escalation",
 };

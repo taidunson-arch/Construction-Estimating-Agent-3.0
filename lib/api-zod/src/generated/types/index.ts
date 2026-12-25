@@ -59,6 +59,8 @@ export * from './gateApprovalInput';
 export * from './healthStatus';
 export * from './hillclimbAnalyzeInput';
 export * from './hillclimbSummary';
+export * from './historyBatch';
+export * from './historyReceipt';
 export * from './listAuditLogParams';
 export * from './listMemoryPagesParams';
 export * from './listPursuitsParams';

@@ -19,4 +19,7 @@ export const RateItemKind = {
   award: 'award',
   location: 'location',
   escalation: 'escalation',
+  estimate: 'estimate',
+  bid: 'bid',
+  actual: 'actual',
 } as const;

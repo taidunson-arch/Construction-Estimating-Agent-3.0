@@ -63,3 +63,17 @@ mtime_ms = 1798155390525
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:91f1a0f8-3ae5-406e-a659-63b6c627be65/5e607413-4a32-436b-a2f1-b1a09a1f09e3/fda2768d-eeed-4bad-8970-3412f39f4421"
 storage_version_token = "1798155422040105"
 content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "0B38-uPN2HZAhQ0ET-jBn"
+uri = "file://generated-artifacts/Cascadia-Cost-History.xlsx"
+type = "table"
+title = "Cascadia Precon — Historical Cost Import Template"
+description = "Blank Excel workbook with an Instructions sheet for estimates, subcontractor bids, awards and actual unit costs."
+logical_id = "579d3b11-b44a-4746-804b-53907b6714b9"
+content_hash = "sha256:8a1b5f994d66c5d44ccca676bcf7cdb7d356575a1907862729a45abb895ad5e5"
+size = 8085
+mtime_ms = 1798157474261
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:91f1a0f8-3ae5-406e-a659-63b6c627be65/579d3b11-b44a-4746-804b-53907b6714b9/2708bb81-11d3-40a2-882e-51175e9dc9b0"
+storage_version_token = "1798157481513341"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"

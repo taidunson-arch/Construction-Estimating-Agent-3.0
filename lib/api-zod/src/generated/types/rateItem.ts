@@ -12,6 +12,15 @@ export interface RateItem {
   market: string;
   kind: RateItemKind;
   /** @maxLength 120 */
+  project?: string;
+  /**
+     * @minimum 1
+     * @maximum 1000000000
+     */
+  gsf?: number;
+  /** @maxLength 300 */
+  document?: string;
+  /** @maxLength 120 */
   name: string;
   /** @maxLength 16 */
   section: string;

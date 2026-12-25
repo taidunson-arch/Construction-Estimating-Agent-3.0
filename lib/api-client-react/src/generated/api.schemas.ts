@@ -18,12 +18,24 @@ export const RateItemKind = {
   award: 'award',
   location: 'location',
   escalation: 'escalation',
+  estimate: 'estimate',
+  bid: 'bid',
+  actual: 'actual',
 } as const;
 
 export interface RateItem {
   /** @maxLength 80 */
   market: string;
   kind: RateItemKind;
+  /** @maxLength 120 */
+  project?: string;
+  /**
+     * @minimum 1
+     * @maximum 1000000000
+     */
+  gsf?: number;
+  /** @maxLength 300 */
+  document?: string;
   /** @maxLength 120 */
   name: string;
   /** @maxLength 16 */
@@ -67,6 +79,24 @@ export interface CostRate {
   archived: boolean;
   recorded: string;
   item: RateItem;
+}
+
+export interface HistoryBatch {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  actor: string;
+  /**
+     * @minItems 1
+     * @maxItems 1000
+     */
+  items: RateItem[];
+}
+
+export interface HistoryReceipt {
+  saved: number;
+  duplicates: number;
 }
 
 export type SectionPricingMethod = typeof SectionPricingMethod[keyof typeof SectionPricingMethod];

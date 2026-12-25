@@ -1,3 +1,5 @@
+import { Link } from "wouter";
+import { FileUp, History } from "lucide-react";
 import { useState } from "react";
 import { Plus, Search, ChevronDown, MapPin } from "lucide-react";
 import {
@@ -50,6 +52,8 @@ export default function CostLibrary() {
       (!kind || i.kind === kind) &&
       [
         i.name,
+        i.project,
+        i.document,
         i.market,
         i.section,
         i.section.replaceAll(" ", ""),
@@ -77,10 +81,24 @@ export default function CostLibrary() {
         title="Cost & productivity library"
         subtitle="Maintain regional rates and installation hours for MasterFormat section pricing."
         actions={
-          <Button onClick={() => edit({})}>
-            <Plus className="mr-2 h-4 w-4" />
-            Add rate
-          </Button>
+          <>
+            <Button asChild variant="outline">
+              <Link href="/cost-library/history">
+                <History className="mr-2 size-4" />
+                Cost history
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/cost-library/history?import">
+                <FileUp className="mr-2 size-4" />
+                Import
+              </Link>
+            </Button>
+            <Button onClick={() => edit({})}>
+              <Plus className="mr-2 h-4 w-4" />
+              Add rate
+            </Button>
+          </>
         }
       />
       {q.isLoading ? (
@@ -223,6 +241,13 @@ export default function CostLibrary() {
                   {open === r.key && (
                     <div className="space-y-2 break-words bg-muted/30 px-5 py-4 text-sm">
                       <p>{i.notes}</p>
+                      {i.project && (
+                        <p>
+                          {i.project} ·{" "}
+                          {i.gsf ? `${i.gsf} GSF` : "GSF not provided"} ·{" "}
+                          {i.document}
+                        </p>
+                      )}
                       <p>
                         {i.origin && `${i.origin} → `}
                         {i.market} · {i.vendor && `${i.vendor} · `}

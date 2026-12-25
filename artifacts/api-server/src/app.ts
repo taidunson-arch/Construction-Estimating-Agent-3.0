@@ -26,6 +26,7 @@ app.use(
   }),
 );
 app.use(cors());
+app.use("/api/cost-library/import",express.json({limit:"4mb"}));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

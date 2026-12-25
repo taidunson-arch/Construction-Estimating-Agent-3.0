@@ -1,3 +1,4 @@
+import { historical } from "@workspace/masterformat/history";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -71,7 +72,7 @@ export function CostEditor({
     mutation = useSaveCostRate(),
     { toast } = useToast();
   const field = (
-    k: Exclude<keyof RateItem, "kind" | "amount">,
+    k: Exclude<keyof RateItem, "kind" | "amount" | "gsf">,
     label: string,
     placeholder = "",
     required = true,
@@ -82,19 +83,23 @@ export function CostEditor({
         placeholder={placeholder}
         list={["market", "origin"].includes(k) ? "rate-markets" : undefined}
         type={["effective", "expires"].includes(k) ? "date" : "text"}
-        value={f[k]}
+        value={f[k] ?? ""}
         maxLength={
-          k === "notes"
-            ? 800
-            : k === "source"
-              ? 500
-              : k === "name"
-                ? 120
-                : k === "vendor"
-                  ? 100
-                  : ["unit", "section"].includes(k)
-                    ? 16
-                    : 80
+          k === "document"
+            ? 300
+            : k === "project"
+              ? 120
+              : k === "notes"
+                ? 800
+                : k === "source"
+                  ? 500
+                  : k === "name"
+                    ? 120
+                    : k === "vendor"
+                      ? 100
+                      : ["unit", "section"].includes(k)
+                        ? 16
+                        : 80
         }
         onChange={(e) => set({ ...f, [k]: e.target.value })}
       />
@@ -103,8 +108,11 @@ export function CostEditor({
   const fixed = ["labor", "equipment", "location", "escalation"].includes(
       f.kind,
     ),
-    vendor = ["quote", "award"].includes(f.kind),
-    section = vendor || ["material", "productivity"].includes(f.kind);
+    vendor = ["quote", "award", "bid"].includes(f.kind),
+    section =
+      historical(f.kind) ||
+      vendor ||
+      ["material", "productivity"].includes(f.kind);
   const submit = (archive: boolean) =>
     mutation.mutate(
       {
@@ -119,6 +127,9 @@ export function CostEditor({
               : {
                   ...f,
                   amount: Number(amount),
+                  project: historical(f.kind) ? f.project?.trim() : undefined,
+                  gsf: historical(f.kind) ? f.gsf : undefined,
+                  document: historical(f.kind) ? f.document : undefined,
                   vendor: vendor ? f.vendor : "",
                   origin: f.kind === "location" ? f.origin : "",
                 },
@@ -222,6 +233,38 @@ export function CostEditor({
                 onChange={(e) => value(e.target.value)}
               />
             </Field>
+            {historical(f.kind) && (
+              <>
+                {field(
+                  "project",
+                  "Project ID or name",
+                  "Consistent across estimate and actual",
+                  f.kind !== "award" || !!initial?.project,
+                )}
+                <Field label="Project GSF (optional)">
+                  <Input
+                    type="number"
+                    min="1"
+                    max="1000000000"
+                    value={f.gsf ?? ""}
+                    onChange={(e) =>
+                      set({
+                        ...f,
+                        gsf: e.target.value
+                          ? Number(e.target.value)
+                          : undefined,
+                      })
+                    }
+                  />
+                </Field>
+                {field(
+                  "document",
+                  "Document ID (optional)",
+                  "Invoice or supporting document ID",
+                  false,
+                )}
+              </>
+            )}
             {vendor && field("vendor", "Subcontractor")}
             {field("effective", "Effective date")}
             {field(

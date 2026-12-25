@@ -13,7 +13,8 @@ export interface DashboardSummary {
   totalPipelineValue: number;
   pendingGatesCount: number;
   auditBlockersCount: number;
-  backtestPassRatePct: number;
+  /** @nullable */
+  backtestPassRatePct: number | null;
   hashChainValid: boolean;
   recentAuditEntries: AuditLogEntry[];
   stageBreakdown: StageCount[];

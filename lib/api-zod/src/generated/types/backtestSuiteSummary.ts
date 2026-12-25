@@ -6,8 +6,18 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { BacktestRecord } from './backtestRecord';
+import type { GoldenControl } from './goldenControl';
+import type { GoldenInput } from './goldenInput';
+import type { GoldenReplay } from './goldenReplay';
 
 export interface BacktestSuiteSummary {
+  replays: GoldenReplay[];
+  controls: GoldenControl[];
+  /** @nullable */
+  replayAt: string | null;
+  /** @nullable */
+  replayRate: number | null;
+  currentInputs: GoldenInput[];
   totalProjects: number;
   passedCount: number;
   passRatePct: number;

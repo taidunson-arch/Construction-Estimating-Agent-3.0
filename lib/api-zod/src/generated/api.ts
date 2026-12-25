@@ -1157,7 +1157,7 @@ export const GetDashboardSummaryResponse = zod.object({
   "totalPipelineValue": zod.number(),
   "pendingGatesCount": zod.int(),
   "auditBlockersCount": zod.int(),
-  "backtestPassRatePct": zod.number(),
+  "backtestPassRatePct": zod.number().nullable(),
   "hashChainValid": zod.boolean(),
   "recentAuditEntries": zod.array(zod.object({
   "id": zod.int(),
@@ -2282,7 +2282,93 @@ export const ListAuditLogResponse = zod.object({
 /**
  * @summary List validation back-test records and pass criteria metrics
  */
+export const listBacktestsResponseCurrentInputsItemIdMin = 1;
+
+export const listBacktestsResponseCurrentInputsItemProjectNameMax = 180;
+
+export const listBacktestsResponseCurrentInputsItemSourceMin = 1;
+export const listBacktestsResponseCurrentInputsItemSourceMax = 180;
+
+export const listBacktestsResponseCurrentInputsItemGsfMin = 1;
+export const listBacktestsResponseCurrentInputsItemGsfMax = 10000000;
+
+export const listBacktestsResponseCurrentInputsItemUnitCountMin = 0;
+export const listBacktestsResponseCurrentInputsItemUnitCountMax = 100000;
+
+export const listBacktestsResponseCurrentInputsItemFloorCountMin = 1;
+export const listBacktestsResponseCurrentInputsItemFloorCountMax = 200;
+
+export const listBacktestsResponseCurrentInputsItemEscalationMonthsMin = 0;
+export const listBacktestsResponseCurrentInputsItemEscalationMonthsMax = 120;
+
+export const listBacktestsResponseCurrentInputsItemOverheadPctMin = 0;
+export const listBacktestsResponseCurrentInputsItemOverheadPctMax = 100;
+
+export const listBacktestsResponseCurrentInputsItemMarginPctMin = 0;
+export const listBacktestsResponseCurrentInputsItemMarginPctMax = 50;
+
+export const listBacktestsResponseCurrentInputsItemBondRatePctMin = 0;
+export const listBacktestsResponseCurrentInputsItemBondRatePctMax = 20;
+
+export const listBacktestsResponseCurrentInputsItemInsuranceRatePctMin = 0;
+export const listBacktestsResponseCurrentInputsItemInsuranceRatePctMax = 20;
+
+export const listBacktestsResponseCurrentInputsItemTaxRatePctMin = 0;
+export const listBacktestsResponseCurrentInputsItemTaxRatePctMax = 20;
+
+export const listBacktestsResponseCurrentInputsItemDesignContingencyPctMin = 0;
+export const listBacktestsResponseCurrentInputsItemDesignContingencyPctMax = 100;
+
+export const listBacktestsResponseCurrentInputsItemConstructionContingencyPctMin = 0;
+export const listBacktestsResponseCurrentInputsItemConstructionContingencyPctMax = 100;
+
+export const listBacktestsResponseCurrentInputsItemEscalationContingencyPctMin = 0;
+export const listBacktestsResponseCurrentInputsItemEscalationContingencyPctMax = 100;
+
+export const listBacktestsResponseCurrentInputsItemFundingSourcesMin = 1;
+export const listBacktestsResponseCurrentInputsItemFundingSourcesMax = 180;
+
+
+
 export const ListBacktestsResponse = zod.object({
+  "replays": zod.array(zod.object({
+  "id": zod.int(),
+  "source": zod.string(),
+  "amount": zod.number(),
+  "variance": zod.number(),
+  "auditDelta": zod.number(),
+  "passed": zod.boolean(),
+  "critical": zod.boolean(),
+  "lineCount": zod.int()
+})),
+  "controls": zod.array(zod.object({
+  "code": zod.string(),
+  "amount": zod.number(),
+  "auditDelta": zod.number(),
+  "passed": zod.boolean()
+})),
+  "replayAt": zod.string().nullable(),
+  "replayRate": zod.number().nullable(),
+  "currentInputs": zod.array(zod.object({
+  "id": zod.int().min(listBacktestsResponseCurrentInputsItemIdMin),
+  "projectName": zod.string().max(listBacktestsResponseCurrentInputsItemProjectNameMax),
+  "source": zod.string().min(listBacktestsResponseCurrentInputsItemSourceMin).max(listBacktestsResponseCurrentInputsItemSourceMax),
+  "gsf": zod.number().min(listBacktestsResponseCurrentInputsItemGsfMin).max(listBacktestsResponseCurrentInputsItemGsfMax),
+  "unitCount": zod.int().min(listBacktestsResponseCurrentInputsItemUnitCountMin).max(listBacktestsResponseCurrentInputsItemUnitCountMax),
+  "floorCount": zod.int().min(listBacktestsResponseCurrentInputsItemFloorCountMin).max(listBacktestsResponseCurrentInputsItemFloorCountMax),
+  "laborMode": zod.enum(['open_shop', 'prevailing_wage', 'both']),
+  "escalationMonths": zod.number().min(listBacktestsResponseCurrentInputsItemEscalationMonthsMin).max(listBacktestsResponseCurrentInputsItemEscalationMonthsMax),
+  "overheadPct": zod.number().min(listBacktestsResponseCurrentInputsItemOverheadPctMin).max(listBacktestsResponseCurrentInputsItemOverheadPctMax),
+  "marginPct": zod.number().min(listBacktestsResponseCurrentInputsItemMarginPctMin).max(listBacktestsResponseCurrentInputsItemMarginPctMax),
+  "bondRatePct": zod.number().min(listBacktestsResponseCurrentInputsItemBondRatePctMin).max(listBacktestsResponseCurrentInputsItemBondRatePctMax),
+  "bondTiered": zod.boolean(),
+  "insuranceRatePct": zod.number().min(listBacktestsResponseCurrentInputsItemInsuranceRatePctMin).max(listBacktestsResponseCurrentInputsItemInsuranceRatePctMax),
+  "taxRatePct": zod.number().min(listBacktestsResponseCurrentInputsItemTaxRatePctMin).max(listBacktestsResponseCurrentInputsItemTaxRatePctMax),
+  "designContingencyPct": zod.number().min(listBacktestsResponseCurrentInputsItemDesignContingencyPctMin).max(listBacktestsResponseCurrentInputsItemDesignContingencyPctMax),
+  "constructionContingencyPct": zod.number().min(listBacktestsResponseCurrentInputsItemConstructionContingencyPctMin).max(listBacktestsResponseCurrentInputsItemConstructionContingencyPctMax),
+  "escalationContingencyPct": zod.number().min(listBacktestsResponseCurrentInputsItemEscalationContingencyPctMin).max(listBacktestsResponseCurrentInputsItemEscalationContingencyPctMax),
+  "fundingSources": zod.string().min(listBacktestsResponseCurrentInputsItemFundingSourcesMin).max(listBacktestsResponseCurrentInputsItemFundingSourcesMax)
+})),
   "totalProjects": zod.int(),
   "passedCount": zod.int(),
   "passRatePct": zod.number(),
@@ -2316,7 +2402,169 @@ export const ListBacktestsResponse = zod.object({
 /**
  * @summary Re-run deterministic back-test suite against historical bids (hillclimb + held-out)
  */
+export const runBacktestSuiteBodyInputsItemIdMin = 1;
+
+export const runBacktestSuiteBodyInputsItemProjectNameMax = 180;
+
+export const runBacktestSuiteBodyInputsItemSourceMin = 1;
+export const runBacktestSuiteBodyInputsItemSourceMax = 180;
+
+export const runBacktestSuiteBodyInputsItemGsfMin = 1;
+export const runBacktestSuiteBodyInputsItemGsfMax = 10000000;
+
+export const runBacktestSuiteBodyInputsItemUnitCountMin = 0;
+export const runBacktestSuiteBodyInputsItemUnitCountMax = 100000;
+
+export const runBacktestSuiteBodyInputsItemFloorCountMin = 1;
+export const runBacktestSuiteBodyInputsItemFloorCountMax = 200;
+
+export const runBacktestSuiteBodyInputsItemEscalationMonthsMin = 0;
+export const runBacktestSuiteBodyInputsItemEscalationMonthsMax = 120;
+
+export const runBacktestSuiteBodyInputsItemOverheadPctMin = 0;
+export const runBacktestSuiteBodyInputsItemOverheadPctMax = 100;
+
+export const runBacktestSuiteBodyInputsItemMarginPctMin = 0;
+export const runBacktestSuiteBodyInputsItemMarginPctMax = 50;
+
+export const runBacktestSuiteBodyInputsItemBondRatePctMin = 0;
+export const runBacktestSuiteBodyInputsItemBondRatePctMax = 20;
+
+export const runBacktestSuiteBodyInputsItemInsuranceRatePctMin = 0;
+export const runBacktestSuiteBodyInputsItemInsuranceRatePctMax = 20;
+
+export const runBacktestSuiteBodyInputsItemTaxRatePctMin = 0;
+export const runBacktestSuiteBodyInputsItemTaxRatePctMax = 20;
+
+export const runBacktestSuiteBodyInputsItemDesignContingencyPctMin = 0;
+export const runBacktestSuiteBodyInputsItemDesignContingencyPctMax = 100;
+
+export const runBacktestSuiteBodyInputsItemConstructionContingencyPctMin = 0;
+export const runBacktestSuiteBodyInputsItemConstructionContingencyPctMax = 100;
+
+export const runBacktestSuiteBodyInputsItemEscalationContingencyPctMin = 0;
+export const runBacktestSuiteBodyInputsItemEscalationContingencyPctMax = 100;
+
+export const runBacktestSuiteBodyInputsItemFundingSourcesMin = 1;
+export const runBacktestSuiteBodyInputsItemFundingSourcesMax = 180;
+
+export const runBacktestSuiteBodyInputsMax = 100;
+
+export const runBacktestSuiteBodyReviewerMax = 100;
+
+
+
+export const RunBacktestSuiteBody = zod.object({
+  "inputs": zod.array(zod.object({
+  "id": zod.int().min(runBacktestSuiteBodyInputsItemIdMin),
+  "projectName": zod.string().max(runBacktestSuiteBodyInputsItemProjectNameMax),
+  "source": zod.string().min(runBacktestSuiteBodyInputsItemSourceMin).max(runBacktestSuiteBodyInputsItemSourceMax),
+  "gsf": zod.number().min(runBacktestSuiteBodyInputsItemGsfMin).max(runBacktestSuiteBodyInputsItemGsfMax),
+  "unitCount": zod.int().min(runBacktestSuiteBodyInputsItemUnitCountMin).max(runBacktestSuiteBodyInputsItemUnitCountMax),
+  "floorCount": zod.int().min(runBacktestSuiteBodyInputsItemFloorCountMin).max(runBacktestSuiteBodyInputsItemFloorCountMax),
+  "laborMode": zod.enum(['open_shop', 'prevailing_wage', 'both']),
+  "escalationMonths": zod.number().min(runBacktestSuiteBodyInputsItemEscalationMonthsMin).max(runBacktestSuiteBodyInputsItemEscalationMonthsMax),
+  "overheadPct": zod.number().min(runBacktestSuiteBodyInputsItemOverheadPctMin).max(runBacktestSuiteBodyInputsItemOverheadPctMax),
+  "marginPct": zod.number().min(runBacktestSuiteBodyInputsItemMarginPctMin).max(runBacktestSuiteBodyInputsItemMarginPctMax),
+  "bondRatePct": zod.number().min(runBacktestSuiteBodyInputsItemBondRatePctMin).max(runBacktestSuiteBodyInputsItemBondRatePctMax),
+  "bondTiered": zod.boolean(),
+  "insuranceRatePct": zod.number().min(runBacktestSuiteBodyInputsItemInsuranceRatePctMin).max(runBacktestSuiteBodyInputsItemInsuranceRatePctMax),
+  "taxRatePct": zod.number().min(runBacktestSuiteBodyInputsItemTaxRatePctMin).max(runBacktestSuiteBodyInputsItemTaxRatePctMax),
+  "designContingencyPct": zod.number().min(runBacktestSuiteBodyInputsItemDesignContingencyPctMin).max(runBacktestSuiteBodyInputsItemDesignContingencyPctMax),
+  "constructionContingencyPct": zod.number().min(runBacktestSuiteBodyInputsItemConstructionContingencyPctMin).max(runBacktestSuiteBodyInputsItemConstructionContingencyPctMax),
+  "escalationContingencyPct": zod.number().min(runBacktestSuiteBodyInputsItemEscalationContingencyPctMin).max(runBacktestSuiteBodyInputsItemEscalationContingencyPctMax),
+  "fundingSources": zod.string().min(runBacktestSuiteBodyInputsItemFundingSourcesMin).max(runBacktestSuiteBodyInputsItemFundingSourcesMax)
+})).max(runBacktestSuiteBodyInputsMax),
+  "reviewer": zod.string().max(runBacktestSuiteBodyReviewerMax)
+})
+
+export const runBacktestSuiteResponseCurrentInputsItemIdMin = 1;
+
+export const runBacktestSuiteResponseCurrentInputsItemProjectNameMax = 180;
+
+export const runBacktestSuiteResponseCurrentInputsItemSourceMin = 1;
+export const runBacktestSuiteResponseCurrentInputsItemSourceMax = 180;
+
+export const runBacktestSuiteResponseCurrentInputsItemGsfMin = 1;
+export const runBacktestSuiteResponseCurrentInputsItemGsfMax = 10000000;
+
+export const runBacktestSuiteResponseCurrentInputsItemUnitCountMin = 0;
+export const runBacktestSuiteResponseCurrentInputsItemUnitCountMax = 100000;
+
+export const runBacktestSuiteResponseCurrentInputsItemFloorCountMin = 1;
+export const runBacktestSuiteResponseCurrentInputsItemFloorCountMax = 200;
+
+export const runBacktestSuiteResponseCurrentInputsItemEscalationMonthsMin = 0;
+export const runBacktestSuiteResponseCurrentInputsItemEscalationMonthsMax = 120;
+
+export const runBacktestSuiteResponseCurrentInputsItemOverheadPctMin = 0;
+export const runBacktestSuiteResponseCurrentInputsItemOverheadPctMax = 100;
+
+export const runBacktestSuiteResponseCurrentInputsItemMarginPctMin = 0;
+export const runBacktestSuiteResponseCurrentInputsItemMarginPctMax = 50;
+
+export const runBacktestSuiteResponseCurrentInputsItemBondRatePctMin = 0;
+export const runBacktestSuiteResponseCurrentInputsItemBondRatePctMax = 20;
+
+export const runBacktestSuiteResponseCurrentInputsItemInsuranceRatePctMin = 0;
+export const runBacktestSuiteResponseCurrentInputsItemInsuranceRatePctMax = 20;
+
+export const runBacktestSuiteResponseCurrentInputsItemTaxRatePctMin = 0;
+export const runBacktestSuiteResponseCurrentInputsItemTaxRatePctMax = 20;
+
+export const runBacktestSuiteResponseCurrentInputsItemDesignContingencyPctMin = 0;
+export const runBacktestSuiteResponseCurrentInputsItemDesignContingencyPctMax = 100;
+
+export const runBacktestSuiteResponseCurrentInputsItemConstructionContingencyPctMin = 0;
+export const runBacktestSuiteResponseCurrentInputsItemConstructionContingencyPctMax = 100;
+
+export const runBacktestSuiteResponseCurrentInputsItemEscalationContingencyPctMin = 0;
+export const runBacktestSuiteResponseCurrentInputsItemEscalationContingencyPctMax = 100;
+
+export const runBacktestSuiteResponseCurrentInputsItemFundingSourcesMin = 1;
+export const runBacktestSuiteResponseCurrentInputsItemFundingSourcesMax = 180;
+
+
+
 export const RunBacktestSuiteResponse = zod.object({
+  "replays": zod.array(zod.object({
+  "id": zod.int(),
+  "source": zod.string(),
+  "amount": zod.number(),
+  "variance": zod.number(),
+  "auditDelta": zod.number(),
+  "passed": zod.boolean(),
+  "critical": zod.boolean(),
+  "lineCount": zod.int()
+})),
+  "controls": zod.array(zod.object({
+  "code": zod.string(),
+  "amount": zod.number(),
+  "auditDelta": zod.number(),
+  "passed": zod.boolean()
+})),
+  "replayAt": zod.string().nullable(),
+  "replayRate": zod.number().nullable(),
+  "currentInputs": zod.array(zod.object({
+  "id": zod.int().min(runBacktestSuiteResponseCurrentInputsItemIdMin),
+  "projectName": zod.string().max(runBacktestSuiteResponseCurrentInputsItemProjectNameMax),
+  "source": zod.string().min(runBacktestSuiteResponseCurrentInputsItemSourceMin).max(runBacktestSuiteResponseCurrentInputsItemSourceMax),
+  "gsf": zod.number().min(runBacktestSuiteResponseCurrentInputsItemGsfMin).max(runBacktestSuiteResponseCurrentInputsItemGsfMax),
+  "unitCount": zod.int().min(runBacktestSuiteResponseCurrentInputsItemUnitCountMin).max(runBacktestSuiteResponseCurrentInputsItemUnitCountMax),
+  "floorCount": zod.int().min(runBacktestSuiteResponseCurrentInputsItemFloorCountMin).max(runBacktestSuiteResponseCurrentInputsItemFloorCountMax),
+  "laborMode": zod.enum(['open_shop', 'prevailing_wage', 'both']),
+  "escalationMonths": zod.number().min(runBacktestSuiteResponseCurrentInputsItemEscalationMonthsMin).max(runBacktestSuiteResponseCurrentInputsItemEscalationMonthsMax),
+  "overheadPct": zod.number().min(runBacktestSuiteResponseCurrentInputsItemOverheadPctMin).max(runBacktestSuiteResponseCurrentInputsItemOverheadPctMax),
+  "marginPct": zod.number().min(runBacktestSuiteResponseCurrentInputsItemMarginPctMin).max(runBacktestSuiteResponseCurrentInputsItemMarginPctMax),
+  "bondRatePct": zod.number().min(runBacktestSuiteResponseCurrentInputsItemBondRatePctMin).max(runBacktestSuiteResponseCurrentInputsItemBondRatePctMax),
+  "bondTiered": zod.boolean(),
+  "insuranceRatePct": zod.number().min(runBacktestSuiteResponseCurrentInputsItemInsuranceRatePctMin).max(runBacktestSuiteResponseCurrentInputsItemInsuranceRatePctMax),
+  "taxRatePct": zod.number().min(runBacktestSuiteResponseCurrentInputsItemTaxRatePctMin).max(runBacktestSuiteResponseCurrentInputsItemTaxRatePctMax),
+  "designContingencyPct": zod.number().min(runBacktestSuiteResponseCurrentInputsItemDesignContingencyPctMin).max(runBacktestSuiteResponseCurrentInputsItemDesignContingencyPctMax),
+  "constructionContingencyPct": zod.number().min(runBacktestSuiteResponseCurrentInputsItemConstructionContingencyPctMin).max(runBacktestSuiteResponseCurrentInputsItemConstructionContingencyPctMax),
+  "escalationContingencyPct": zod.number().min(runBacktestSuiteResponseCurrentInputsItemEscalationContingencyPctMin).max(runBacktestSuiteResponseCurrentInputsItemEscalationContingencyPctMax),
+  "fundingSources": zod.string().min(runBacktestSuiteResponseCurrentInputsItemFundingSourcesMin).max(runBacktestSuiteResponseCurrentInputsItemFundingSourcesMax)
+})),
   "totalProjects": zod.int(),
   "passedCount": zod.int(),
   "passRatePct": zod.number(),

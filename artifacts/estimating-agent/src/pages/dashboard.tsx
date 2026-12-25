@@ -1,3 +1,4 @@
+import {auditDescription} from "@/lib/validation-summary";
 import { useMemo, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
@@ -169,7 +170,7 @@ function layoutMarkers(active: Pursuit[], today: string): Marker[] {
   const laneLastX: number[] = [];
   return dated.map((m) => {
     const x = (m.day / HORIZON_DAYS) * 100;
-    let lane = laneLastX.findIndex((lx) => x - lx >= 18);
+    let lane = laneLastX.findIndex((lx) => Math.min(x, 69) - Math.min(lx, 69) >= 32);
     if (lane === -1) lane = laneLastX.length;
     laneLastX[lane] = x;
     return { ...m, x, lane, tone: dueTone(m.day) };
@@ -234,14 +235,14 @@ function BidCalendar({ active, today }: { active: Pursuit[]; today: string }) {
                 href={`/pursuits/${m.p.id}`}
                 data-testid={`deadline-${m.p.id}`}
                 className="group absolute flex flex-col items-start focus-visible:outline-none"
-                style={{ left: `${m.x}%`, top: 46 + m.lane * laneH, transform: m.x > 88 ? "translateX(-100%)" : undefined }}
+                style={{ left: `${Math.min(m.x,69)}%`, width: "31%", top: 46 + m.lane * laneH }}
               >
                 <span className="flex items-center gap-1.5">
-                  <span className={cn("h-2.5 w-2.5 rounded-full ring-2 ring-card", toneDot[m.tone])} />
+                  <span style={{left:`${(m.x-Math.min(m.x,69))*100/31}%`}} className={cn("absolute -top-2 h-2 w-2 -translate-x-1/2 rounded-full ring-2 ring-card", toneDot[m.tone])} />
                   <span className="font-mono text-[11px] font-semibold text-primary group-hover:underline group-focus-visible:underline">{m.p.code}</span>
                 </span>
-                <span className="mt-0.5 whitespace-nowrap text-[11.5px] leading-tight text-foreground">{m.p.name}</span>
-                <span className={cn("whitespace-nowrap text-[11px] tabular-nums", toneText[m.tone])}>
+                <span className="mt-0.5 max-w-full truncate text-[11.5px] leading-tight text-foreground">{m.p.name}</span>
+                <span className={cn("max-w-full truncate text-[11px] tabular-nums", toneText[m.tone])}>
                   {m.day === 0 ? "Bids today" : m.day === 1 ? "Bids tomorrow" : `Bids in ${m.day} days`} <span className="text-muted-foreground">{usdCompact(m.p.estimatedTotal)}</span>
                 </span>
               </Link>
@@ -440,8 +441,8 @@ export default function Dashboard() {
                   <span className={cn("font-semibold", s.hashChainValid ? "text-sidebar-accent-foreground" : "text-[hsl(14_70%_70%)]")}>{s.hashChainValid ? "Intact" : "Broken"}</span>
                 </li>
                 <li className="flex items-center justify-between gap-3" data-testid="kpi-backtest">
-                  <span className="text-sidebar-foreground/80">Back-test pass rate, 80% required</span>
-                  <span className={cn("font-semibold tabular-nums", s.backtestPassRatePct >= 80 ? "text-sidebar-accent-foreground" : "text-[hsl(14_70%_70%)]")}>{pct(s.backtestPassRatePct)}</span>
+                  <span className="text-sidebar-foreground/80">Golden replay · 80% required</span>
+                  <span className={cn("font-semibold tabular-nums", (s.backtestPassRatePct??0) >= 80 ? "text-sidebar-accent-foreground" : "text-[hsl(14_70%_70%)]")}>{s.backtestPassRatePct==null?"Incomplete":pct(s.backtestPassRatePct)}</span>
                 </li>
               </ul>
             </>
@@ -578,7 +579,7 @@ export default function Dashboard() {
                   <span className="min-w-0">
                     <span className="font-semibold text-primary">{humanize(e.action)}</span>
                     <span className="text-muted-foreground"> by {e.actor}. </span>
-                    <span className="line-clamp-2 text-foreground/85">{e.detail}</span>
+                    <span className="line-clamp-2 text-foreground/85">{auditDescription(e)}</span>
                   </span>
                 </li>
               ))}

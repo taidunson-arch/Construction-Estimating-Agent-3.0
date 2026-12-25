@@ -1,1 +1,2 @@
 - [Estimating dashboard style](dashboard-style.md) — use the supplied forest-green and cream dashboard as the visual reference for the next agent upgrade.
+- [Validation evidence](validation-evidence.md) — distinguish historical benchmark outcomes, parametric replays, live scope checks and company cost evidence.

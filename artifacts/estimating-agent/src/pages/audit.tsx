@@ -1,38 +1,32 @@
+import {auditDescription} from "@/lib/validation-summary";
+import {GoldenRunner} from "@/components/golden-runner";
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
-import { Link2, Link2Off, Play, ScrollText } from "lucide-react";
+import { Link2, Link2Off, ScrollText } from "lucide-react";
 import {
   useListAuditLog,
   getListAuditLogQueryKey,
   useListBacktests,
-  getListBacktestsQueryKey,
-  useRunBacktestSuite,
   useListPursuits,
-  getGetDashboardSummaryQueryKey,
 } from "@workspace/api-client-react";
-import { Button } from "@/components/ui/button";
-import { useToast } from "@/hooks/use-toast";
-import { PageHeader, Panel, Tag, Kpi, EmptyState, ErrorState, Rows, errMsg } from "@/components/kit";
+import { PageHeader, Panel, Tag, Kpi, EmptyState, ErrorState, Rows } from "@/components/kit";
 import { NativeSelect } from "@/components/native-select";
 import { HillclimbPanel } from "@/components/hillclimb-panel";
 import { dateTime, humanize, pct, usdCompact, classLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export default function AuditPage() {
-  const qc = useQueryClient();
-  const { toast } = useToast();
   const [pid, setPid] = useState("");
   const params = { limit: 200, ...(pid ? { pursuitId: Number(pid) } : {}) };
   const log = useListAuditLog(params, { query: { queryKey: getListAuditLogQueryKey(params) } });
   const pursuits = useListPursuits();
-  const bt = useListBacktests();
-  const run = useRunBacktestSuite();
+  const bt = useListBacktests({query:{staleTime:0,refetchInterval:60000}});
 
   const b = bt.data;
 
   return (
     <div className="space-y-6">
       <PageHeader sheet="V-05" title="Audit and back-test" subtitle="Every action is appended to a SHA-linked chain. Profile A is held to an 80% back-test pass rate against completed projects." />
+      {b&&<GoldenRunner b={b}/>}
       <div className="grid grid-cols-1 gap-6 2xl:grid-cols-2">
         <Panel
           code="V-05.1"
@@ -61,7 +55,7 @@ export default function AuditPage() {
                         <span className="font-semibold text-primary">{humanize(e.action)} <span className="font-normal text-muted-foreground">on {e.entityType}</span></span>
                         <span className="tabular-nums text-muted-foreground">{dateTime(e.createdAt)}</span>
                       </div>
-                      <div className="text-foreground/85"><span className="text-muted-foreground">{e.actor}.</span> {e.detail}</div>
+                      <div className="text-foreground/85"><span className="text-muted-foreground">{e.actor}.</span> {auditDescription(e)}</div>
                       <div className="mt-1 truncate font-mono text-[10px] text-steel/80" title={`${e.prevHash} -> ${e.entryHash}`}>{e.prevHash.slice(0, 12)} &rarr; {e.entryHash.slice(0, 16)}</div>
                     </div>
                   </li>
@@ -75,15 +69,15 @@ export default function AuditPage() {
           {bt.isError ? <ErrorState onRetry={() => bt.refetch()} /> : bt.isLoading || !b ? <Rows n={3} h="h-24" /> : (
             <>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[13px] font-semibold text-primary">Golden dataset</span>
+                <span className="text-[13px] font-semibold text-primary">Historical baseline</span>
                 <Tag tone="ink">locked at {b.datasetVersion}</Tag>
-                <span className="text-[12px] text-muted-foreground">The hillclimb set tunes skills. The held-out set is never shown to the hillclimber.</span>
+                <span className="text-[12px] text-muted-foreground">Stored outcomes only. These figures do not establish current accuracy.</span>
               </div>
               <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                <Kpi label="Overall pass rate" value={pct(b.passRatePct)} tone={b.meetsPassCriterion ? "good" : "bad"} hint={`${b.passedCount} of ${b.totalProjects} projects, 80% required`} testId="kpi-bt-rate" />
+                <Kpi label="Stored pass rate" value={pct(b.passRatePct)} tone="good" hint={`${b.passedCount} of ${b.totalProjects} projects, 80% required`} testId="kpi-bt-rate" />
                 <Kpi label="Hillclimb set" value={pct(b.hillclimbPassRatePct)} tone={b.hillclimbPassRatePct >= 80 ? "good" : "bad"} testId="kpi-bt-hillclimb" />
-                <Kpi label="Held-out set" value={pct(b.heldOutPassRatePct)} tone={b.heldOutPassRatePct >= 80 ? "good" : "bad"} hint={b.hillclimbPassRatePct - b.heldOutPassRatePct > 10 ? "Overfit gap > 10 pts" : "Generalizing"} testId="kpi-bt-heldout" />
-                <Kpi label="Release criterion" value={b.meetsPassCriterion ? "Met" : "Not met"} tone={b.meetsPassCriterion ? "good" : "bad"} hint={`Last run ${dateTime(b.lastRunAt)}`} testId="kpi-bt-criterion" />
+                <Kpi label="Held-out set" value={pct(b.heldOutPassRatePct)} tone={b.heldOutPassRatePct >= 80 ? "good" : "bad"} hint={b.hillclimbPassRatePct - b.heldOutPassRatePct > 10 ? "Overfit gap > 10 pts" : "Historical only"} testId="kpi-bt-heldout" />
+                <Kpi label="Baseline date" value={b.lastRunAt?dateTime(b.lastRunAt).split(",")[0]:"—"} hint="Original results" testId="kpi-bt-criterion" />
               </div>
               <div className="relative h-3 rounded-sm bg-primary/10">
                 <div className="absolute inset-y-0 left-0 rounded-sm bg-primary/70" style={{ width: `${Math.min(100, b.passRatePct)}%` }} />
@@ -97,11 +91,11 @@ export default function AuditPage() {
             title="Profile A back-test suite"
             bodyClass="p-0"
             className="mt-4"
-            actions={<Button size="sm" disabled={run.isPending} onClick={() => run.mutate(undefined, { onSuccess: () => { qc.invalidateQueries({ queryKey: getListBacktestsQueryKey() }); qc.invalidateQueries({ queryKey: getGetDashboardSummaryQueryKey() }); qc.invalidateQueries({ queryKey: getListAuditLogQueryKey() }); toast({ title: "Back-test suite re-run" }); }, onError: (e) => toast({ title: "Run failed", description: errMsg(e), variant: "destructive" }) })} data-testid="button-run-backtests"><Play className="mr-1 h-3.5 w-3.5" />{run.isPending ? "Running..." : "Re-run"}</Button>}
           >
             {!b ? <div className="p-4"><Rows n={6} /></div> : b.records.length === 0 ? <div className="p-4"><EmptyState title="No reference projects loaded" /></div> : (
               <div className="divide-y divide-card-border">
                 {b.records.map((r) => {
+                  const fresh=b.replays.find(x=>x.id===r.id);
                   const lo = r.indicativeLowPct, hi = r.indicativeHighPct;
                   const min = Math.min(lo, r.variancePct, -50), max = Math.max(hi, r.variancePct, 50);
                   const x = (v: number) => ((v - min) / (max - min)) * 100;
@@ -116,9 +110,10 @@ export default function AuditPage() {
                           <Tag tone={r.datasetSplit === "held_out" ? "ink" : "default"}>{r.datasetSplit === "held_out" ? "Held-out set" : "Hillclimb set"}</Tag>
                           {r.criticalErrorTriggered && <Tag tone="bad">critical error</Tag>}
                           {r.missedCriticalScope > 0 && <Tag tone="bad">{r.missedCriticalScope} missed scope</Tag>}
-                          <Tag tone={r.passed ? "good" : "bad"}>{r.passed ? "pass" : "fail"}</Tag>
+                          <Tag tone={r.passed ? "good" : "bad"}>{r.passed ? "Stored pass" : "Stored fail"}</Tag>
                         </div>
                       </div>
+                      <p className="mt-2 text-xs font-semibold text-primary">{fresh?`Replay: ${fresh.passed?'Pass':'Fail'} · ${usdCompact(fresh.amount)} · ${pct(fresh.variance)} · A10 Δ $${fresh.auditDelta.toFixed(2)} · ${fresh.lineCount} lines · ${fresh.source}`:b.currentInputs.some(i=>i.id===r.id)?'Inputs locked · rerun required':'Not replayed · original inputs needed'}</p>
                       <div className="mt-2 grid grid-cols-[1fr_150px] items-center gap-3">
                         <div className="relative h-4">
                           <div className="absolute top-[7px] h-px w-full bg-primary/20" />
@@ -128,7 +123,7 @@ export default function AuditPage() {
                         </div>
                         <div className="text-right text-[12px] tabular-nums">
                           <span className={r.passed ? "text-grade-a" : "text-destructive"}>{r.variancePct > 0 ? "+" : ""}{pct(r.variancePct)}</span>
-                          <span className="text-muted-foreground"> within {pct(lo, 0)} to +{pct(hi, 0)}</span>
+                          <span className="text-muted-foreground"> · target {pct(lo, 0)} to +{pct(hi, 0)}</span>
                         </div>
                       </div>
                       <div className="mt-1 text-[11.5px] tabular-nums text-muted-foreground">Reference {usdCompact(r.referenceValue)}, agent {usdCompact(r.agentEstimate)}.{r.notes ? ` ${r.notes}` : ""}</div>

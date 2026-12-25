@@ -367,7 +367,7 @@ export function generateParametricLineItems(params: {
   const locationMult = locationState === "CA" ? 1.14 : locationState === "WA" ? 1.07 : 1.0;
   const pwMult = laborMode === "prevailing_wage" ? 1.16 : laborMode === "both" ? 1.08 : 1.0;
   const annualEsc = 0.055; // 5.5% annual baseline blended PPI
-  const escPct = round2(((escalationMonths || 6) / 12) * annualEsc * 100);
+  const escPct = round2(((escalationMonths ?? 6) / 12) * annualEsc * 100);
   const units = unitCount > 0 ? unitCount : Math.max(1, Math.round(gsf / 850));
   const footprintSf = Math.max(1000, Math.round(gsf / Math.max(1, floorCount)));
 

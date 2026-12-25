@@ -579,7 +579,8 @@ export interface DashboardSummary {
   totalPipelineValue: number;
   pendingGatesCount: number;
   auditBlockersCount: number;
-  backtestPassRatePct: number;
+  /** @nullable */
+  backtestPassRatePct: number | null;
   hashChainValid: boolean;
   recentAuditEntries: AuditLogEntry[];
   stageBreakdown: StageCount[];
@@ -1300,6 +1301,119 @@ export interface AuditLogResponse {
   entries: AuditLogEntry[];
 }
 
+export type GoldenInputLaborMode = typeof GoldenInputLaborMode[keyof typeof GoldenInputLaborMode];
+
+
+export const GoldenInputLaborMode = {
+  open_shop: 'open_shop',
+  prevailing_wage: 'prevailing_wage',
+  both: 'both',
+} as const;
+
+export interface GoldenInput {
+  /** @minimum 1 */
+  id: number;
+  /** @maxLength 180 */
+  projectName: string;
+  /**
+     * @minLength 1
+     * @maxLength 180
+     */
+  source: string;
+  /**
+     * @minimum 1
+     * @maximum 10000000
+     */
+  gsf: number;
+  /**
+     * @minimum 0
+     * @maximum 100000
+     */
+  unitCount: number;
+  /**
+     * @minimum 1
+     * @maximum 200
+     */
+  floorCount: number;
+  laborMode: GoldenInputLaborMode;
+  /**
+     * @minimum 0
+     * @maximum 120
+     */
+  escalationMonths: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  overheadPct: number;
+  /**
+     * @minimum 0
+     * @maximum 50
+     */
+  marginPct: number;
+  /**
+     * @minimum 0
+     * @maximum 20
+     */
+  bondRatePct: number;
+  bondTiered: boolean;
+  /**
+     * @minimum 0
+     * @maximum 20
+     */
+  insuranceRatePct: number;
+  /**
+     * @minimum 0
+     * @maximum 20
+     */
+  taxRatePct: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  designContingencyPct: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  constructionContingencyPct: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  escalationContingencyPct: number;
+  /**
+     * @minLength 1
+     * @maxLength 180
+     */
+  fundingSources: string;
+}
+
+export interface GoldenBatch {
+  /** @maxItems 100 */
+  inputs: GoldenInput[];
+  /** @maxLength 100 */
+  reviewer: string;
+}
+
+export interface GoldenReplay {
+  id: number;
+  source: string;
+  amount: number;
+  variance: number;
+  auditDelta: number;
+  passed: boolean;
+  critical: boolean;
+  lineCount: number;
+}
+
+export interface GoldenControl {
+  code: string;
+  amount: number;
+  auditDelta: number;
+  passed: boolean;
+}
+
 export type BacktestRecordDatasetSplit = typeof BacktestRecordDatasetSplit[keyof typeof BacktestRecordDatasetSplit];
 
 
@@ -1330,6 +1444,13 @@ export interface BacktestRecord {
 }
 
 export interface BacktestSuiteSummary {
+  replays: GoldenReplay[];
+  controls: GoldenControl[];
+  /** @nullable */
+  replayAt: string | null;
+  /** @nullable */
+  replayRate: number | null;
+  currentInputs: GoldenInput[];
   totalProjects: number;
   passedCount: number;
   passRatePct: number;

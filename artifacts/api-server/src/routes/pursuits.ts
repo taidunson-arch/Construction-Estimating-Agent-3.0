@@ -1,3 +1,4 @@
+import {goldenState} from "../lib/goldenReplay";
 import {allocationState,withApprovals} from "../lib/sectionRevisions";
 import { Router, type IRouter, type Request, type Response } from "express";
 import { eq, desc, and, asc } from "drizzle-orm";
@@ -9,7 +10,7 @@ import {
   auditReportsTable,
   agentMessagesTable,
   auditLogTable,
-  backtestRecordsTable,
+
   firmSettingsTable,
   type StoredAuditFinding,
 } from "@workspace/db";
@@ -171,11 +172,7 @@ router.get("/dashboard/summary", async (_req: Request, res: Response) => {
     }
   }
 
-  const backtests = await db.select().from(backtestRecordsTable);
-  const btPassed = backtests.filter((b) => b.passed).length;
-  const backtestPassRatePct =
-    backtests.length > 0 ? Math.round((btPassed / backtests.length) * 1000) / 10 : 0;
-
+  const backtestPassRatePct = (await goldenState()).summary.replayRate;
   const { chainValid } = await verifyAuditChain();
 
   const recentAudit = await db

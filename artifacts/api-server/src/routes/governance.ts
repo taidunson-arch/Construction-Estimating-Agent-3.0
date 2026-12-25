@@ -1,3 +1,4 @@
+import {goldenState,runGolden} from "../lib/goldenReplay";
 import { Router, type IRouter, type Request, type Response } from "express";
 import { eq, desc, asc } from "drizzle-orm";
 import {
@@ -5,11 +6,10 @@ import {
   skillFilesTable,
   memoryPagesTable,
   auditLogTable,
-  backtestRecordsTable,
   firmSettingsTable,
 } from "@workspace/db";
 import {
-  UpdateSkillBody,
+  UpdateSkillBody,RunBacktestSuiteBody,
   CreateMemoryPageBody,
   UpdateMemoryPageBody,
   EvaluateRegulatoryRulesBody,
@@ -262,77 +262,11 @@ router.get("/audit-log", async (req: Request, res: Response) => {
   });
 });
 
-function summarizeBacktests(records: Array<typeof backtestRecordsTable.$inferSelect>) {
-  const passedCount = records.filter((r) => r.passed).length;
-  const passRatePct =
-    records.length > 0 ? Math.round((passedCount / records.length) * 1000) / 10 : 0;
-
-  const hillclimb = records.filter((r) => r.datasetSplit !== "held_out");
-  const heldOut = records.filter((r) => r.datasetSplit === "held_out");
-
-  const hillclimbPassRatePct =
-    hillclimb.length > 0
-      ? Math.round((hillclimb.filter((r) => r.passed).length / hillclimb.length) * 1000) / 10
-      : 0;
-  const heldOutPassRatePct =
-    heldOut.length > 0
-      ? Math.round((heldOut.filter((r) => r.passed).length / heldOut.length) * 1000) / 10
-      : 100;
-
-  const multiMissedScope = records.filter((r) => r.missedCriticalScope > 0).length > 1;
-  const anyCriticalError = records.some((r) => r.criticalErrorTriggered);
-  const meetsPassCriterion =
-    passRatePct >= 80 && heldOutPassRatePct >= 80 && !multiMissedScope && !anyCriticalError;
-
-  return {
-    totalProjects: records.length,
-    passedCount,
-    passRatePct,
-    hillclimbPassRatePct,
-    heldOutPassRatePct,
-    datasetVersion: records[0]?.datasetVersion ?? "v1.0",
-    meetsPassCriterion,
-    lastRunAt:
-      records.length > 0 ? records[0].lastRunAt.toISOString() : new Date().toISOString(),
-    records: records.map((r) => ({
-      ...r,
-      datasetSplit: r.datasetSplit === "held_out" ? "held_out" : "hillclimb",
-      datasetVersion: r.datasetVersion ?? "v1.0",
-      criticalErrorTriggered: r.criticalErrorTriggered ?? false,
-      notes: r.notes ?? null,
-      lastRunAt: r.lastRunAt.toISOString(),
-    })),
-  };
-}
-
-// --- BACK-TESTS (Section 21 + Anthropic FDE Hillclimb/Held-Out Split) ---
-router.get("/backtests", async (_req: Request, res: Response) => {
-  const records = await db
-    .select()
-    .from(backtestRecordsTable)
-    .orderBy(asc(backtestRecordsTable.id));
-  res.json(summarizeBacktests(records));
-});
-
-router.post("/backtests/run", async (_req: Request, res: Response) => {
-  const now = new Date();
-  await db.update(backtestRecordsTable).set({ lastRunAt: now });
-  const records = await db
-    .select()
-    .from(backtestRecordsTable)
-    .orderBy(asc(backtestRecordsTable.id));
-
-  const summary = summarizeBacktests(records);
-
-  await appendAuditEntry({
-    pursuitId: null,
-    actor: "Validation Runner",
-    action: "BACKTEST_SUITE_EXECUTED",
-    entityType: "backtest",
-    detail: `Re-ran Golden Eval ${summary.datasetVersion}: ${summary.passedCount}/${summary.totalProjects} passed (Hillclimb ${summary.hillclimbPassRatePct}%, Held-Out ${summary.heldOutPassRatePct}%).`,
-  });
-
-  res.json(summary);
+router.get('/backtests',async(_req,res)=>{res.json((await goldenState()).summary)});
+router.post('/backtests/run',async(req,res)=>{
+ const parsed=RunBacktestSuiteBody.safeParse(req.body && Object.keys(req.body).length?req.body:{inputs:[],reviewer:''});
+ if(!parsed.success){const first=parsed.error.issues[0];res.status(400).json({error:`${first.path.join('.')}: ${first.message}`});return}
+ try{res.json(await db.transaction(tx=>runGolden(tx,parsed.data)))}catch(e){if(e instanceof RangeError)res.status(400).json({error:e.message});else throw e}
 });
 
 // --- FIRM SETTINGS (Section 23 Open Questions) ---

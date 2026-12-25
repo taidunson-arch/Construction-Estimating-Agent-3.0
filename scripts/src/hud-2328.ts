@@ -222,10 +222,11 @@ function main() {
       l50 = commercial.bondTiered ? computeTieredBondAmount(l53) : round2(l53 * (commercial.bondRatePct / 100));
       l51 = round2(l47 + l49 + l50);
       const next = round2(l51 - 0); // line 52 = 0 (no BSPRA / profit paid other than cash)
-      if (Math.abs(next - l53) < 1) {
+      if (next === l53) {
         l53 = next;
         break;
       }
+      if (i===99) throw new Error("HUD line 53 failed to converge to cents");
       l53 = next;
     }
     const gl = round2(l53 * (commercial.insuranceRatePct / 100));
@@ -295,8 +296,25 @@ function main() {
 
   // Checks and reconciliation
   const grPct = round2((form.l43 / form.l42) * 100);
+  const scenario = estimate.selectedScenario;
+  const excess = Math.max(0,round2(form.l43-round2(form.l42*HUD_GR_BENCHMARK_PCT/100)));
+  const bridge=[
+    ["Trade costs and reserves before GL",round2(estimate.totalCostBasis-estimate.overheadAmount),round2(form.l42+form.grDiv01)],
+    ["Contractor GL (HUD line 43)",scenario.insuranceAmount,form.gl],
+    ["Overhead (direct cost vs. line 44)",estimate.overheadAmount,form.l45],
+    ["Profit (selling price vs. line 44)",scenario.profitAmount,form.l46],
+    ["Tax",scenario.taxAmount,form.l49],
+    ["Bond",scenario.bondAmount,form.l50],
+  ].map(([label,engine,hud])=>({label:String(label),engine:Number(engine),hud:Number(hud),difference:round2(Number(hud)-Number(engine))}));
+  const engineRounding=round2(scenario.sellingPrice-bridge.reduce((n,r)=>n+r.engine,0));
+  if(Math.abs(engineRounding)>0.03)throw Error('Commercial components do not reconcile');
+  bridge.push({label:'Engine component rounding',engine:engineRounding,hud:0,difference:-engineRounding});
+  const residual=round2(form.l53-scenario.sellingPrice-bridge.reduce((n,r)=>n+r.difference,0));
+  if(residual!==0)throw Error(`Unexplained HUD variance: ${residual}`);
+  const grReview={status:excess?'REVIEW REQUIRED':'WITHIN BENCHMARK',limit:round2(form.l42*HUD_GR_BENCHMARK_PCT/100),excess,division01:form.grDiv01,insurance:form.gl,excludingInsurancePct:round2(100*form.grDiv01/form.l42)};
   const checks = [
-    { check: "General Requirements vs. line 42", value: `${grPct}%`, benchmark: `<= ${HUD_GR_BENCHMARK_PCT}% (MAP Guide; higher requires justification)`, status: grPct <= HUD_GR_BENCHMARK_PCT ? "PASS" : "FLAG", note: grPct > HUD_GR_BENCHMARK_PCT ? "Full-block urban logistics, two streetcar frontages and contractor GL insurance inside line 43 drive GR above benchmark; prepare justification or move GL to overhead per cost analyst direction." : "" },
+    {check:'Unexplained HUD difference',value:residual.toFixed(2),benchmark:'0.00',status:'PASS',note:'See Price Bridge for each component. The two selling prices use different bases.'},
+    { check: "General Requirements vs. line 42", value: `${grPct}%`, benchmark: `<= ${HUD_GR_BENCHMARK_PCT}% (MAP Guide; higher requires justification)`, status: !excess ? "PASS" : "FLAG", note: excess ? `Line 43 is $${excess.toFixed(2)} above the screen. Division 01 alone is ${grReview.excludingInsurancePct}%. Verify site logistics and GL classification with the cost analyst; no reclassification assumed.` : "" },
     { check: "Builder's Overhead vs. line 44", value: `${HUD_OVERHEAD_PCT}%`, benchmark: "2% of line 44", status: "PASS", note: "" },
     { check: "Builder's Profit vs. line 44", value: `${HUD_PROFIT_PCT}%`, benchmark: "<= 6% (10% BSPRA only with identity of interest)", status: "PASS", note: "" },
     { check: "Accessory structures test", value: usd(form.l33), benchmark: "Separate 2328 if line 33 >= lesser of $20,000 or 2% of line 32", status: "PASS", note: "No accessory structures." },
@@ -353,6 +371,13 @@ function main() {
   wsChk["!cols"] = [{ wch: 40 }, { wch: 16 }, { wch: 55 }, { wch: 10 }, { wch: 110 }];
   XLSX.utils.book_append_sheet(wb, wsChk, "Checks & Reconciliation");
 
+  const bridgeSheet=XLSX.utils.aoa_to_sheet([
+    ['Component','Estimate ($)','HUD ($)','HUD less estimate ($)'],...bridge.map(r=>[r.label,r.engine,r.hud,r.difference]),
+    ['Total',scenario.sellingPrice,form.l53,round2(form.l53-scenario.sellingPrice)],['Unexplained',null,null,residual],[],
+    ['Line 43 review',grReview.status],['Division 01 incl. reserves',form.grDiv01],['Contractor insurance',form.gl],['Line 43',form.l43],['6% of line 42',grReview.limit],['Above screen',excess],['Division 01 alone (%)',grReview.excludingInsurancePct],
+    ['Review guidance','Confirm temporary works, logistics and insurance classification with supporting records. Do not move costs solely to meet the screen.'],['Approval','Pending cost analyst review; no change to submitted classifications.']]);
+  bridgeSheet['!cols']=[{wch:48},{wch:48},{wch:24},{wch:25}];
+  XLSX.utils.book_append_sheet(wb,bridgeSheet,'Price Bridge');
   const mapRows = [
     ["Engine CSI", "Engine Item", "Engine Extended ($)", "Grade", "HUD Line", "Share %", "Reserve Factor", "HUD Amount ($)"],
     ...form.mappingRows.map((r) => [r.engineCsi, r.engineItem, r.engineExtended, r.grade, r.hudLine, r.sharePct, r.reserveFactor, r.hudAmount]),
@@ -380,7 +405,7 @@ function main() {
   const wbPath = join(outDir, `${p.code}-HUD-2328-Schedule-of-Values.xlsx`);
   writeFileSync(wbPath, XLSX.write(wb, { type: "buffer", bookType: "xlsx" }));
   const jsonPath = join(outDir, `${p.code}-HUD-2328-output.json`);
-  writeFileSync(jsonPath, JSON.stringify({ pursuit: p, form, firmBasis: { l42: firm.l42, l43: firm.l43, l44: firm.l44, l45: firm.l45, l46: firm.l46, l49: firm.l49, l50: firm.l50, l53: firm.l53 }, sideBoxes, checks, regulatory: reg, audit, engineSellingPrice: estimate.selectedScenario.sellingPrice, generatedAt: new Date().toISOString() }, null, 2));
+  writeFileSync(jsonPath, JSON.stringify({ pursuit: p, form, firmBasis: { l42: firm.l42, l43: firm.l43, l44: firm.l44, l45: firm.l45, l46: firm.l46, l49: firm.l49, l50: firm.l50, l53: firm.l53 }, sideBoxes, checks, bridge, residual, grReview, regulatory: reg, audit, engineSellingPrice: estimate.selectedScenario.sellingPrice, generatedAt: new Date().toISOString() }, null, 2));
 
   // Console
   console.log(`\n=== FORM HUD-2328 — ${p.name} ===`);

@@ -105,3 +105,31 @@ mtime_ms = 1798158426949
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:91f1a0f8-3ae5-406e-a659-63b6c627be65/8cc3a5cc-041b-4cca-90d6-bdb762d03d4d/bd2a2ada-d108-46a9-9fd2-f210cc470288"
 storage_version_token = "1798158447640690"
 content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "T5P7h7GzJv3H8k9InWacD"
+uri = "file://generated-artifacts/Golden-original-inputs.xlsx"
+type = "table"
+title = "Golden Dataset — original project inputs"
+description = "Ten prefilled project IDs and names, with instructions for supplying verified pre-bid inputs. No reference totals or invented assumptions."
+logical_id = "ef7b4a77-0375-4533-86e1-84a705529ee5"
+content_hash = "sha256:eadb3cf9ebd2b663032f4d4551766fda5504ae0593bf05a01202841dbb61cad3"
+size = 8582
+mtime_ms = 1798159780701
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:91f1a0f8-3ae5-406e-a659-63b6c627be65/ef7b4a77-0375-4533-86e1-84a705529ee5/5804f2d2-1790-48b1-8d1f-87e30adc8ee0"
+storage_version_token = "1798159852619352"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "9zqBqrzyyOIgGpJmdGSTE"
+uri = "file://generated-artifacts/Cascadia-validation-review.zip"
+type = "unspecified"
+title = "Cascadia validation and stabilization report"
+description = "Validation baseline, six tested Sitka workbooks including both HUD price bridges, two Basis of Estimate reports, and both input templates."
+logical_id = "294b3b4b-dc1d-4961-a7a7-e3ba968ee67d"
+content_hash = "sha256:903926b31e747609635f497ff37840876a822f1cb6c4ab4dfb600b8f48592107"
+size = 141149
+mtime_ms = 1798159837401
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:91f1a0f8-3ae5-406e-a659-63b6c627be65/294b3b4b-dc1d-4961-a7a7-e3ba968ee67d/239baa5d-647a-478d-9726-b801f7fda061"
+storage_version_token = "1798159853170376"
+content_type = "application/octet-stream"

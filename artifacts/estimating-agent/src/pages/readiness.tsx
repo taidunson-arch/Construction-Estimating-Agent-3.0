@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Lock, Unlock, Save, Plus, ShieldAlert, Rocket, OctagonX } from "lucide-react";
 import {
-  useGetProductionReadiness,
+  useGetProductionReadiness, useListBacktests,
   getGetProductionReadinessQueryKey,
   useUpdateAcceptanceCriteria,
   useCreateShadowRun,
@@ -71,6 +71,7 @@ function ShadowDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
 }
 
 export default function ReadinessPage() {
+  const replay = useListBacktests({query:{staleTime:0}});
   const qc = useQueryClient();
   const { toast } = useToast();
   const q = useGetProductionReadiness();
@@ -108,6 +109,7 @@ export default function ReadinessPage() {
           {r.goLiveReady ? <Rocket className="h-6 w-6 text-grade-a" /> : <ShieldAlert className="h-6 w-6 text-accent" />}
           <div>
             <div className={cn("font-display text-xl font-extrabold uppercase tracking-tight", r.goLiveReady ? "text-grade-a" : "text-accent")}>{r.goLiveReady ? "Go-live ready" : "Not ready for go-live"}</div>
+            <div className="text-xs text-muted-foreground">Golden replay: {replay.data?.replayRate==null?"incomplete — verified project inputs required":pct(replay.data.replayRate)} · See Audit & Back-Test</div>
             <div className="text-xs text-muted-foreground">Shadow pass {pct(r.shadowPassRatePct)} vs target {pct(r.accuracyTargetClass45Pct)} · {r.shadowRuns.length} runs · criteria {locked ? "locked" : "unlocked"}</div>
           </div>
         </div>

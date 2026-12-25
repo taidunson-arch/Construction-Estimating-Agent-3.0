@@ -841,6 +841,11 @@ paths:
   /backtests/run:
     post:
       operationId: runBacktestSuite
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/GoldenBatch'}
       tags: [backtests]
       summary: Re-run deterministic back-test suite against historical bids (hillclimb + held-out)
       responses:
@@ -1418,7 +1423,7 @@ components:
         auditBlockersCount:
           type: integer
         backtestPassRatePct:
-          type: number
+          type: [number, "null"]
         hashChainValid:
           type: boolean
         recentAuditEntries:
@@ -2424,6 +2429,54 @@ components:
           items:
             $ref: "#/components/schemas/AuditLogEntry"
 
+    GoldenInput:
+      type: object
+      required: [id, projectName, source, gsf, unitCount, floorCount, laborMode, escalationMonths, overheadPct, marginPct, bondRatePct, bondTiered, insuranceRatePct, taxRatePct, designContingencyPct, constructionContingencyPct, escalationContingencyPct, fundingSources]
+      properties:
+        id: {type: integer, minimum: 1}
+        projectName: {type: string, maxLength: 180}
+        source: {type: string, minLength: 1, maxLength: 180}
+        gsf: {type: number, minimum: 1, maximum: 10000000}
+        unitCount: {type: integer, minimum: 0, maximum: 100000}
+        floorCount: {type: integer, minimum: 1, maximum: 200}
+        laborMode: {type: string, enum: [open_shop, prevailing_wage, both]}
+        escalationMonths: {type: number, minimum: 0, maximum: 120}
+        overheadPct: {type: number, minimum: 0, maximum: 100}
+        marginPct: {type: number, minimum: 0, maximum: 50}
+        bondRatePct: {type: number, minimum: 0, maximum: 20}
+        bondTiered: {type: boolean}
+        insuranceRatePct: {type: number, minimum: 0, maximum: 20}
+        taxRatePct: {type: number, minimum: 0, maximum: 20}
+        designContingencyPct: {type: number, minimum: 0, maximum: 100}
+        constructionContingencyPct: {type: number, minimum: 0, maximum: 100}
+        escalationContingencyPct: {type: number, minimum: 0, maximum: 100}
+        fundingSources: {type: string, minLength: 1, maxLength: 180}
+    GoldenBatch:
+      type: object
+      required: [inputs, reviewer]
+      properties:
+        inputs: {type: array, maxItems: 100, items: {$ref: '#/components/schemas/GoldenInput'}}
+        reviewer: {type: string, maxLength: 100}
+    GoldenReplay:
+      type: object
+      required: [id, source, amount, variance, auditDelta, passed, critical, lineCount]
+      properties:
+        id: {type: integer}
+        source: {type: string}
+        amount: {type: number}
+        variance: {type: number}
+        auditDelta: {type: number}
+        passed: {type: boolean}
+        critical: {type: boolean}
+        lineCount: {type: integer}
+    GoldenControl:
+      type: object
+      required: [code, amount, auditDelta, passed]
+      properties:
+        code: {type: string}
+        amount: {type: number}
+        auditDelta: {type: number}
+        passed: {type: boolean}
     BacktestRecord:
       type: object
       required:
@@ -2483,6 +2536,11 @@ components:
     BacktestSuiteSummary:
       type: object
       required:
+        - replays
+        - controls
+        - replayAt
+        - replayRate
+        - currentInputs
         - totalProjects
         - passedCount
         - passRatePct
@@ -2493,6 +2551,11 @@ components:
         - lastRunAt
         - records
       properties:
+        replays: {type: array, items: {$ref: '#/components/schemas/GoldenReplay'}}
+        controls: {type: array, items: {$ref: '#/components/schemas/GoldenControl'}}
+        replayAt: {type: [string, 'null']}
+        replayRate: {type: [number, 'null']}
+        currentInputs: {type: array, items: {$ref: '#/components/schemas/GoldenInput'}}
         totalProjects:
           type: integer
         passedCount:

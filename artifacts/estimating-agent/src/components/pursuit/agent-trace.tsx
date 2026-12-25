@@ -106,7 +106,7 @@ export function SmeReview({ m, pursuitId }: { m: AgentMessage; pursuitId: number
         qc.invalidateQueries({ queryKey: getListPursuitMessagesQueryKey(pursuitId) });
         qc.invalidateQueries({ queryKey: getGetHillclimbSummaryQueryKey() });
         setOpen(false);
-        toast({ title: `Trace graded ${grade}`, description: promote ? "Promoted to golden eval set" : undefined });
+        toast({ title: `Trace graded ${grade}`, description: promote ? "Logged as an evaluation candidate, not a scored project" : undefined });
       },
       onError: (e) => toast({ title: "Review failed", description: errMsg(e), variant: "destructive" }),
     });
@@ -122,7 +122,7 @@ export function SmeReview({ m, pursuitId }: { m: AgentMessage; pursuitId: number
       <Input className="h-8 text-xs" value={name} onChange={(e) => setName(e.target.value)} placeholder="Reviewer name" data-testid={`input-reviewer-${m.id}`} />
       <Textarea rows={2} className="min-h-0 text-xs" value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Rationale in plain language" data-testid={`input-rationale-${m.id}`} />
       <div className="flex items-center justify-between gap-2">
-        <label className="flex items-center gap-1.5 text-[11px]"><Checkbox checked={promote} onCheckedChange={(v) => setPromote(v === true)} data-testid={`checkbox-promote-${m.id}`} />Promote to golden eval set</label>
+        <label className="flex items-center gap-1.5 text-[11px]"><Checkbox checked={promote} onCheckedChange={(v) => setPromote(v === true)} data-testid={`checkbox-promote-${m.id}`} />Log as an evaluation candidate</label>
         <div className="flex gap-1">
           <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setOpen(false)} data-testid={`button-cancel-review-${m.id}`}>Cancel</Button>
           <Button size="sm" className="h-7 text-xs" disabled={!valid || review.isPending} onClick={submit} data-testid={`button-submit-review-${m.id}`}>Record</Button>

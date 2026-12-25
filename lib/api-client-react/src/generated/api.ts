@@ -48,6 +48,7 @@ import type {
   FirmSettings,
   FirmSettingsUpdate,
   GateApprovalInput,
+  GoldenBatch,
   HealthStatus,
   HillclimbAnalyzeInput,
   HillclimbSummary,
@@ -3681,14 +3682,14 @@ export const getRunBacktestSuiteUrl = () => {
 /**
  * @summary Re-run deterministic back-test suite against historical bids (hillclimb + held-out)
  */
-export const runBacktestSuite = async ( options?: Parameters<typeof customFetch>[1]): Promise<BacktestSuiteSummary> => {
+export const runBacktestSuite = async (goldenBatch?: GoldenBatch, options?: Parameters<typeof customFetch>[1]): Promise<BacktestSuiteSummary> => {
 
   return customFetch<BacktestSuiteSummary>(getRunBacktestSuiteUrl(),
   {
     ...options,
-    method: 'POST'
-
-
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(goldenBatch)
   }
 );}
 
@@ -3699,8 +3700,8 @@ export const runBacktestSuite = async ( options?: Parameters<typeof customFetch>
 export const getRunBacktestSuiteMutationKey = () => ['runBacktestSuite'] as const;
 
 export const getRunBacktestSuiteMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runBacktestSuite>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof runBacktestSuite>>, TError,void, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runBacktestSuite>>, TError,RunBacktestSuiteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof runBacktestSuite>>, TError,RunBacktestSuiteMutationVariables, TContext> => {
 
 const mutationKey = getRunBacktestSuiteMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -3712,10 +3713,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof runBacktestSuite>>, void> = () => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof runBacktestSuite>>, RunBacktestSuiteMutationVariables> = (props) => {
+          const {data} = props ?? {};
 
-
-          return  runBacktestSuite(requestOptions)
+          return  runBacktestSuite(data,requestOptions)
         }
 
 
@@ -3726,17 +3727,17 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type RunBacktestSuiteMutationResult = NonNullable<Awaited<ReturnType<typeof runBacktestSuite>>>
-
+    export type RunBacktestSuiteMutationBody = BodyType<GoldenBatch> | undefined
     export type RunBacktestSuiteMutationError = ErrorType<unknown>
-
+    export type RunBacktestSuiteMutationVariables = {data?: BodyType<GoldenBatch>}
 
     /** @summary Re-run deterministic back-test suite against historical bids (hillclimb + held-out) */
 export const useRunBacktestSuite = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runBacktestSuite>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runBacktestSuite>>, TError,RunBacktestSuiteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof runBacktestSuite>>,
         TError,
-        void,
+        RunBacktestSuiteMutationVariables,
         TContext
       > => {
       return useMutation(getRunBacktestSuiteMutationOptions(options), queryClient);

@@ -1,10 +1,10 @@
+import {goldenState} from "../lib/goldenReplay";
 import { Router, type IRouter, type Request, type Response } from "express";
 import { eq, and, desc, isNotNull } from "drizzle-orm";
 import { anthropic } from "@workspace/integrations-anthropic-ai";
 import {
   db,
   agentMessagesTable,
-  pursuitsTable,
   backtestRecordsTable,
   productionReadinessTable,
   shadowRunsTable,
@@ -47,28 +47,9 @@ router.post("/pursuits/:id/messages/:messageId/review", async (req: Request, res
     return;
   }
 
-  // Optional promotion to Golden Eval Set (Phase 3 Step 07)
+  // SME observations are qualitative evidence, not independent monetary benchmarks.
   if (d.promoteToEval) {
-    const [pursuit] = await db.select().from(pursuitsTable).where(eq(pursuitsTable.id, pursuitId));
-    if (pursuit) {
-      await db.insert(backtestRecordsTable).values({
-        projectName: `[SME Eval] ${pursuit.name} (Msg #${messageId})`,
-        projectType: pursuit.projectType,
-        locationState: pursuit.locationState,
-        estimateClass: pursuit.estimateClass,
-        referenceValue: pursuit.gsf * 320,
-        agentEstimate: pursuit.gsf * (d.grade === "pass" ? 325 : 250),
-        variancePct: d.grade === "pass" ? 1.6 : -21.9,
-        indicativeLowPct: pursuit.estimateClass === "class_5" ? -25 : -15,
-        indicativeHighPct: pursuit.estimateClass === "class_5" ? 40 : 25,
-        passed: d.grade === "pass",
-        missedCriticalScope: d.grade === "fail" ? 1 : 0,
-        datasetSplit: "hillclimb",
-        datasetVersion: "v1.1",
-        criticalErrorTriggered: d.failureMode === "unverified_regulatory_claim",
-        notes: `SME (${d.reviewerName}) [${d.failureMode ?? "pass"}]: ${d.rationale}`,
-      });
-    }
+    await appendAuditEntry({pursuitId,actor:d.reviewerName,action:"SME_EVAL_CANDIDATE",entityType:"evaluation_candidate",detail:JSON.stringify({messageId,grade:d.grade,failureMode:d.failureMode,rationale:d.rationale})});
   }
 
   await appendAuditEntry({
@@ -118,7 +99,7 @@ router.get("/evals/hillclimb", async (_req: Request, res: Response) => {
   const failedBacktests = await db
     .select()
     .from(backtestRecordsTable)
-    .where(eq(backtestRecordsTable.passed, false));
+    .where(and(eq(backtestRecordsTable.passed, false),eq(backtestRecordsTable.datasetSplit,"hillclimb")));
   for (const bt of failedBacktests) {
     const key = "missed_scope_item";
     const list = clusterMap.get(key) ?? [];
@@ -175,7 +156,7 @@ router.post("/evals/hillclimb/analyze", async (req: Request, res: Response) => {
   const failedBacktests = await db
     .select()
     .from(backtestRecordsTable)
-    .where(eq(backtestRecordsTable.passed, false));
+    .where(and(eq(backtestRecordsTable.passed, false),eq(backtestRecordsTable.datasetSplit,"hillclimb")));
 
   const targetMode =
     parsed.data.failureMode ||
@@ -266,17 +247,10 @@ async function buildReadinessResponse() {
   const shadowPassRatePct =
     runs.length > 0 ? Math.round((passCount / runs.length) * 1000) / 10 : 0;
 
-  const backtests = await db.select().from(backtestRecordsTable);
-  const heldOut = backtests.filter((b) => b.datasetSplit === "held_out");
-  const heldOutPass =
-    heldOut.length > 0
-      ? (heldOut.filter((b) => b.passed).length / heldOut.length) * 100
-      : 100;
-
-  const goLiveReady =
-    criteria.criteriaLocked &&
-    heldOutPass >= criteria.accuracyTargetClass45Pct &&
-    (runs.length === 0 || shadowPassRatePct >= criteria.accuracyTargetClass45Pct);
+  const {summary:validation}=await goldenState();
+  const goLiveReady = criteria.criteriaLocked && validation.meetsPassCriterion &&
+    validation.heldRate>=criteria.accuracyTargetClass45Pct && (validation.replayRate??0)>=criteria.accuracyTargetClass45Pct &&
+    runs.length>0 && shadowPassRatePct>=criteria.accuracyTargetClass45Pct;
 
   return {
     id: criteria.id,

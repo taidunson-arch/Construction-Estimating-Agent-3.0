@@ -4,7 +4,7 @@ import { priceSection } from "@workspace/masterformat/pricing";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/native-select";
 
-const blank: SectionPricing = {
+export const blank: SectionPricing = {
   method: "build",
   quantity: "",
   unit: "",
@@ -28,6 +28,7 @@ export function PricingFields({
   update,
   baseline,
   converted,
+  measured = false,
   market,
   bidDate,
 }: {
@@ -36,6 +37,7 @@ export function PricingFields({
   update: (p?: SectionPricing) => void;
   baseline: number;
   converted: boolean;
+  measured?: boolean;
   market: string;
   bidDate?: string | null;
 }) {
@@ -51,6 +53,7 @@ export function PricingFields({
       <Input
         className="mt-1 bg-card"
         aria-label={`${code} ${label}`}
+        readOnly={measured && (key === "quantity" || key === "unit")}
         value={p[key]}
         type={type === "date" ? "date" : "text"}
         inputMode={type === "decimal" ? "decimal" : undefined}
@@ -95,7 +98,7 @@ export function PricingFields({
             },
             { value: "build", label: "Measured quantity" },
             { value: "quote", label: "Subcontractor quote" },
-          ]}
+          ].filter((o) => !measured || o.value !== "allowance")}
           onChange={(e) => {
             const method = e.target.value;
             if (method === "allowance") {
@@ -113,7 +116,9 @@ export function PricingFields({
         />
         {pricing && (
           <span className="text-xs text-muted-foreground">
-            Replaces {money.format(baseline)}
+            {measured && !baseline
+              ? "From drawing"
+              : `Replaces ${money.format(baseline)}`}
           </span>
         )}
       </div>

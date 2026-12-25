@@ -27,6 +27,7 @@ import { AuditorTab } from "@/components/pursuit/auditor-tab";
 import { GatesTab } from "@/components/pursuit/gates-tab";
 import { usdCompact, num, humanize, classLabel, STAGES, dateShort } from "@/lib/format";
 
+const Takeoff=lazy(()=>import("@/components/takeoff/takeoff"));
 const BidTab=lazy(()=>import("@/components/bids/bid-tab").then(m=>({default:m.BidTab})));
 export default function PursuitPage() {
   const params = useParams<{ id: string }>();
@@ -35,8 +36,9 @@ export default function PursuitPage() {
   const { toast } = useToast();
   const [tab, setTab] = useState(() => {
     const requested = new URLSearchParams(window.location.search).get("tab");
-    return requested && ["bids", "history", "allocations", "commercial", "audit", "gates"].includes(requested) ? requested : "estimate";
+    return requested && ["takeoff", "bids", "history", "allocations", "commercial", "audit", "gates"].includes(requested) ? requested : "estimate";
   });
+  const [drawingOpened, openDrawing] = useState(tab === "takeoff");
   const [bidsOpened, openBids] = useState(tab === "bids");
   const [allocationsOpened, openAllocations] = useState(tab === "allocations");
   const p = useGetPursuit(id, { query: { enabled: !!id, queryKey: getGetPursuitQueryKey(id) } });
@@ -127,17 +129,18 @@ export default function PursuitPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 2xl:grid-cols-[420px_1fr] xl:grid-cols-[380px_1fr]">
-        <div className="xl:sticky xl:top-6 xl:self-start"><ChatPanel pursuitId={id} /></div>
-        <Tabs value={tab} onValueChange={v=>{ if(v==="bids") openBids(true); if(v==="allocations") openAllocations(true); setTab(v); }} className="min-w-0">
+      <div className={tab==="takeoff"?"block":"grid grid-cols-1 gap-5 2xl:grid-cols-[420px_1fr] xl:grid-cols-[380px_1fr]"}>
+        <div hidden={tab==="takeoff"} className="xl:sticky xl:top-6 xl:self-start"><ChatPanel pursuitId={id} /></div>
+        <Tabs value={tab} onValueChange={v=>{ if(v==="takeoff")openDrawing(true); if(v==="bids") openBids(true); if(v==="allocations") openAllocations(true); setTab(v); }} className="min-w-0">
           <TabsList className="h-auto w-full justify-start gap-0 overflow-x-auto rounded-none border-b border-primary/20 bg-transparent p-0">
-            {[["estimate", "Estimate"], ["bids", "Bid leveling"], ["history", "History assistant"], ["allocations", "Allocations"], ["commercial", "Commercial"], ["audit", "A10 audit"], ["gates", "Review gates"]].map(([v, l]) => (
+            {[["estimate", "Estimate"], ["takeoff", "Takeoff"], ["bids", "Bid leveling"], ["history", "History assistant"], ["allocations", "Allocations"], ["commercial", "Commercial"], ["audit", "A10 audit"], ["gates", "Review gates"]].map(([v, l]) => (
               <TabsTrigger key={v} value={v} className="rounded-none border-b-2 border-transparent px-2.5 py-2.5 text-[13px] font-medium text-muted-foreground data-[state=active]:border-accent data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-primary data-[state=active]:shadow-none" data-testid={`tab-${v}`}>{l}</TabsTrigger>
             ))}
           </TabsList>
           <div className="pt-5">
             {(tab === "estimate" || tab === "commercial") && (est.isLoading ? <Rows n={6} h="h-16" /> : est.isError || !est.data ? <ErrorState onRetry={() => est.refetch()} /> : null)}
             <TabsContent value="estimate" className="mt-0">{est.data && <EstimateTab pursuitId={id} estimate={est.data} />}</TabsContent>
+            {drawingOpened && <TabsContent forceMount value="takeoff" className="mt-0 data-[state=inactive]:hidden"><Suspense fallback={<Rows n={4} h="h-24"/>}>{est.data?<Takeoff key={id} p={d} estimate={est.data}/>:est.isError?<ErrorState onRetry={()=>est.refetch()}/>:<Rows n={4} h="h-24"/>}</Suspense></TabsContent>}
             {bidsOpened && <TabsContent forceMount value="bids" className="mt-0 data-[state=inactive]:hidden"><Suspense fallback={<Rows n={3} h="h-24"/>}><BidTab id={id} key={id} people={Array.from(new Set([d.estimatorOfRecord,d.principalApprover].filter(Boolean)))}/></Suspense></TabsContent>}
             <TabsContent value="history" className="mt-0"><HistoryAssistant key={id} id={id} type={humanize(d.projectType)} area={d.gsf} showEstimate={()=>setTab("estimate")}/></TabsContent>
             {allocationsOpened && <TabsContent forceMount value="allocations" className="mt-0 data-[state=inactive]:hidden"><AllocationsTab key={id} id={id} /></TabsContent>}

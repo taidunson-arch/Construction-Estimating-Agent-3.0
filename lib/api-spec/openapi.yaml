@@ -36,6 +36,24 @@ tags:
     description: MasterFormat number and title reference (editions, lookup, search)
 
 paths:
+  /pursuits/{id}/takeoff:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer, minimum: 1}}
+    post:
+      operationId: approveDrawingTakeoff
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DrawingApproval'}
+      responses:
+        '200':
+          description: Approved drawing quantity and refreshed audit
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/HistoricalReceipt'}
+        '400': {description: Invalid measurement or approval}
+        '409': {description: Refresh the estimate before approval}
   /pursuits/{id}/bid-leveling:
     parameters:
       - {name: id, in: path, required: true, schema: {type: integer, minimum: 1}}
@@ -1025,6 +1043,37 @@ paths:
 
 components:
   schemas:
+    DrawingPoint:
+      type: object
+      required: [x, y]
+      properties:
+        x: {type: number, minimum: 0, maximum: 1000000}
+        y: {type: number, minimum: 0, maximum: 1000000}
+    DrawingTrace:
+      type: object
+      required: [points]
+      properties:
+        points: {type: array, minItems: 1, maxItems: 500, items: {$ref: '#/components/schemas/DrawingPoint'}}
+    DrawingApproval:
+      type: object
+      required: [version, actor, confirmed, reason, drawing, sheet, page, revision, assembly, section, method, calibration, feet, traces, pricing, lineId]
+      properties:
+        version: {type: integer, minimum: 0}
+        actor: {type: string, maxLength: 100}
+        confirmed: {type: boolean}
+        reason: {type: string, maxLength: 500}
+        drawing: {type: string, maxLength: 250}
+        sheet: {type: string, maxLength: 60}
+        page: {type: integer, minimum: 1}
+        revision: {type: string, maxLength: 60}
+        assembly: {type: string, maxLength: 120}
+        section: {type: string, maxLength: 16}
+        method: {type: string, enum: [area, linear, count]}
+        calibration: {type: array, maxItems: 2, items: {$ref: '#/components/schemas/DrawingPoint'}}
+        feet: {type: number, minimum: 0, maximum: 1000000}
+        traces: {type: array, minItems: 1, maxItems: 1000, items: {$ref: '#/components/schemas/DrawingTrace'}}
+        pricing: {$ref: '#/components/schemas/SectionPricing'}
+        lineId: {type: integer, minimum: 0}
     BidWorkspace:
       type: object
       required: [sheets, memory]

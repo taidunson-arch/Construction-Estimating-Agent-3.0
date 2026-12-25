@@ -26,6 +26,7 @@ app.use(
   }),
 );
 app.use(cors());
+app.use("/api/pursuits/:id/takeoff",express.json({limit:"2mb"}));
 app.use("/api/pursuits/:id/bid-leveling",express.json({limit:"2mb"}));
 app.use("/api/cost-library/import",express.json({limit:"4mb"}));
 app.use(express.json());

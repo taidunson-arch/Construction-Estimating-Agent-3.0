@@ -8,6 +8,136 @@
 import * as zod from 'zod';
 
 
+export const approveDrawingTakeoffPathIdMin = 1;
+
+
+
+export const ApproveDrawingTakeoffParams = zod.object({
+  "id": zod.coerce.number().int().min(approveDrawingTakeoffPathIdMin)
+})
+
+export const approveDrawingTakeoffBodyVersionMin = 0;
+
+export const approveDrawingTakeoffBodyActorMax = 100;
+
+export const approveDrawingTakeoffBodyReasonMax = 500;
+
+export const approveDrawingTakeoffBodyDrawingMax = 250;
+
+export const approveDrawingTakeoffBodySheetMax = 60;
+
+export const approveDrawingTakeoffBodyPageMin = 1;
+
+export const approveDrawingTakeoffBodyRevisionMax = 60;
+
+export const approveDrawingTakeoffBodyAssemblyMax = 120;
+
+export const approveDrawingTakeoffBodySectionMax = 16;
+
+export const approveDrawingTakeoffBodyCalibrationItemXMin = 0;
+export const approveDrawingTakeoffBodyCalibrationItemXMax = 1000000;
+
+export const approveDrawingTakeoffBodyCalibrationItemYMin = 0;
+export const approveDrawingTakeoffBodyCalibrationItemYMax = 1000000;
+
+export const approveDrawingTakeoffBodyCalibrationMax = 2;
+
+export const approveDrawingTakeoffBodyFeetMin = 0;
+export const approveDrawingTakeoffBodyFeetMax = 1000000;
+
+export const approveDrawingTakeoffBodyTracesItemPointsItemXMin = 0;
+export const approveDrawingTakeoffBodyTracesItemPointsItemXMax = 1000000;
+
+export const approveDrawingTakeoffBodyTracesItemPointsItemYMin = 0;
+export const approveDrawingTakeoffBodyTracesItemPointsItemYMax = 1000000;
+
+export const approveDrawingTakeoffBodyTracesItemPointsMin = 1;
+export const approveDrawingTakeoffBodyTracesItemPointsMax = 500;
+
+export const approveDrawingTakeoffBodyTracesMin = 1;
+export const approveDrawingTakeoffBodyTracesMax = 1000;
+
+export const approveDrawingTakeoffBodyPricingRateSourcesItemMax = 1000;
+
+export const approveDrawingTakeoffBodyPricingRateSourcesMax = 8;
+
+export const approveDrawingTakeoffBodyPricingQuantityMax = 16;
+
+export const approveDrawingTakeoffBodyPricingUnitMax = 16;
+
+export const approveDrawingTakeoffBodyPricingMaterialMax = 16;
+
+export const approveDrawingTakeoffBodyPricingHoursMax = 16;
+
+export const approveDrawingTakeoffBodyPricingLaborMax = 16;
+
+export const approveDrawingTakeoffBodyPricingEquipmentHoursMax = 16;
+
+export const approveDrawingTakeoffBodyPricingEquipmentRateMax = 16;
+
+export const approveDrawingTakeoffBodyPricingQuoteMax = 16;
+
+export const approveDrawingTakeoffBodyPricingVendorMax = 100;
+
+export const approveDrawingTakeoffBodyPricingExpiryMax = 10;
+
+export const approveDrawingTakeoffBodyPricingEscalationMax = 16;
+
+export const approveDrawingTakeoffBodyLineIdMin = 0;
+
+
+
+export const ApproveDrawingTakeoffBody = zod.object({
+  "version": zod.int().min(approveDrawingTakeoffBodyVersionMin),
+  "actor": zod.string().max(approveDrawingTakeoffBodyActorMax),
+  "confirmed": zod.boolean(),
+  "reason": zod.string().max(approveDrawingTakeoffBodyReasonMax),
+  "drawing": zod.string().max(approveDrawingTakeoffBodyDrawingMax),
+  "sheet": zod.string().max(approveDrawingTakeoffBodySheetMax),
+  "page": zod.int().min(approveDrawingTakeoffBodyPageMin),
+  "revision": zod.string().max(approveDrawingTakeoffBodyRevisionMax),
+  "assembly": zod.string().max(approveDrawingTakeoffBodyAssemblyMax),
+  "section": zod.string().max(approveDrawingTakeoffBodySectionMax),
+  "method": zod.enum(['area', 'linear', 'count']),
+  "calibration": zod.array(zod.object({
+  "x": zod.number().min(approveDrawingTakeoffBodyCalibrationItemXMin).max(approveDrawingTakeoffBodyCalibrationItemXMax),
+  "y": zod.number().min(approveDrawingTakeoffBodyCalibrationItemYMin).max(approveDrawingTakeoffBodyCalibrationItemYMax)
+})).max(approveDrawingTakeoffBodyCalibrationMax),
+  "feet": zod.number().min(approveDrawingTakeoffBodyFeetMin).max(approveDrawingTakeoffBodyFeetMax),
+  "traces": zod.array(zod.object({
+  "points": zod.array(zod.object({
+  "x": zod.number().min(approveDrawingTakeoffBodyTracesItemPointsItemXMin).max(approveDrawingTakeoffBodyTracesItemPointsItemXMax),
+  "y": zod.number().min(approveDrawingTakeoffBodyTracesItemPointsItemYMin).max(approveDrawingTakeoffBodyTracesItemPointsItemYMax)
+})).min(approveDrawingTakeoffBodyTracesItemPointsMin).max(approveDrawingTakeoffBodyTracesItemPointsMax)
+})).min(approveDrawingTakeoffBodyTracesMin).max(approveDrawingTakeoffBodyTracesMax),
+  "pricing": zod.object({
+  "method": zod.enum(['build', 'quote']),
+  "rateSources": zod.array(zod.string().max(approveDrawingTakeoffBodyPricingRateSourcesItemMax)).max(approveDrawingTakeoffBodyPricingRateSourcesMax).optional(),
+  "quantity": zod.string().max(approveDrawingTakeoffBodyPricingQuantityMax),
+  "unit": zod.string().max(approveDrawingTakeoffBodyPricingUnitMax),
+  "material": zod.string().max(approveDrawingTakeoffBodyPricingMaterialMax),
+  "hours": zod.string().max(approveDrawingTakeoffBodyPricingHoursMax),
+  "labor": zod.string().max(approveDrawingTakeoffBodyPricingLaborMax),
+  "equipmentHours": zod.string().max(approveDrawingTakeoffBodyPricingEquipmentHoursMax),
+  "equipmentRate": zod.string().max(approveDrawingTakeoffBodyPricingEquipmentRateMax),
+  "quote": zod.string().max(approveDrawingTakeoffBodyPricingQuoteMax),
+  "vendor": zod.string().max(approveDrawingTakeoffBodyPricingVendorMax),
+  "expiry": zod.string().max(approveDrawingTakeoffBodyPricingExpiryMax),
+  "escalation": zod.string().max(approveDrawingTakeoffBodyPricingEscalationMax)
+}),
+  "lineId": zod.int().min(approveDrawingTakeoffBodyLineIdMin)
+})
+
+export const ApproveDrawingTakeoffResponse = zod.object({
+  "version": zod.int(),
+  "directCost": zod.number(),
+  "sellingPrice": zod.number(),
+  "variance": zod.number(),
+  "lineId": zod.int(),
+  "rate": zod.number()
+})
+
+
 export const getBidLevelingPathIdMin = 1;
 
 

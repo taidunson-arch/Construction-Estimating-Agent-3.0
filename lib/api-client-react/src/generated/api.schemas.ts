@@ -5,6 +5,113 @@
  * Construction Estimating Agent API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface DrawingPoint {
+  /**
+     * @minimum 0
+     * @maximum 1000000
+     */
+  x: number;
+  /**
+     * @minimum 0
+     * @maximum 1000000
+     */
+  y: number;
+}
+
+export interface DrawingTrace {
+  /**
+     * @minItems 1
+     * @maxItems 500
+     */
+  points: DrawingPoint[];
+}
+
+export type DrawingApprovalMethod = typeof DrawingApprovalMethod[keyof typeof DrawingApprovalMethod];
+
+
+export const DrawingApprovalMethod = {
+  area: 'area',
+  linear: 'linear',
+  count: 'count',
+} as const;
+
+export type SectionPricingMethod = typeof SectionPricingMethod[keyof typeof SectionPricingMethod];
+
+
+export const SectionPricingMethod = {
+  build: 'build',
+  quote: 'quote',
+} as const;
+
+export interface SectionPricing {
+  method: SectionPricingMethod;
+  /**
+     * @maxItems 8
+     * @items.maxLength 1000
+     */
+  rateSources?: string[];
+  /** @maxLength 16 */
+  quantity: string;
+  /** @maxLength 16 */
+  unit: string;
+  /** @maxLength 16 */
+  material: string;
+  /** @maxLength 16 */
+  hours: string;
+  /** @maxLength 16 */
+  labor: string;
+  /** @maxLength 16 */
+  equipmentHours: string;
+  /** @maxLength 16 */
+  equipmentRate: string;
+  /** @maxLength 16 */
+  quote: string;
+  /** @maxLength 100 */
+  vendor: string;
+  /** @maxLength 10 */
+  expiry: string;
+  /** @maxLength 16 */
+  escalation: string;
+}
+
+export interface DrawingApproval {
+  /** @minimum 0 */
+  version: number;
+  /** @maxLength 100 */
+  actor: string;
+  confirmed: boolean;
+  /** @maxLength 500 */
+  reason: string;
+  /** @maxLength 250 */
+  drawing: string;
+  /** @maxLength 60 */
+  sheet: string;
+  /** @minimum 1 */
+  page: number;
+  /** @maxLength 60 */
+  revision: string;
+  /** @maxLength 120 */
+  assembly: string;
+  /** @maxLength 16 */
+  section: string;
+  method: DrawingApprovalMethod;
+  /** @maxItems 2 */
+  calibration: DrawingPoint[];
+  /**
+     * @minimum 0
+     * @maximum 1000000
+     */
+  feet: number;
+  /**
+     * @minItems 1
+     * @maxItems 1000
+     */
+  traces: DrawingTrace[];
+  pricing: SectionPricing;
+  /** @minimum 0 */
+  lineId: number;
+}
+
 export interface BidScope {
   /** @maxLength 160 */
   name: string;
@@ -291,45 +398,6 @@ export interface HistoryBatch {
 export interface HistoryReceipt {
   saved: number;
   duplicates: number;
-}
-
-export type SectionPricingMethod = typeof SectionPricingMethod[keyof typeof SectionPricingMethod];
-
-
-export const SectionPricingMethod = {
-  build: 'build',
-  quote: 'quote',
-} as const;
-
-export interface SectionPricing {
-  method: SectionPricingMethod;
-  /**
-     * @maxItems 8
-     * @items.maxLength 1000
-     */
-  rateSources?: string[];
-  /** @maxLength 16 */
-  quantity: string;
-  /** @maxLength 16 */
-  unit: string;
-  /** @maxLength 16 */
-  material: string;
-  /** @maxLength 16 */
-  hours: string;
-  /** @maxLength 16 */
-  labor: string;
-  /** @maxLength 16 */
-  equipmentHours: string;
-  /** @maxLength 16 */
-  equipmentRate: string;
-  /** @maxLength 16 */
-  quote: string;
-  /** @maxLength 100 */
-  vendor: string;
-  /** @maxLength 10 */
-  expiry: string;
-  /** @maxLength 16 */
-  escalation: string;
 }
 
 export type AllocationPartGrade = typeof AllocationPartGrade[keyof typeof AllocationPartGrade];

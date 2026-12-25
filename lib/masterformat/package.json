@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./leveling": "./src/leveling.ts",
+    "./takeoff": "./src/takeoff.ts",
     "./history": "./src/history.ts",
     "./pricing": "./src/pricing.ts"
   }

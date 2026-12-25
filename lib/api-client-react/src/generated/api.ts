@@ -41,6 +41,7 @@ import type {
   CostRate,
   CostRateInput,
   DashboardSummary,
+  DrawingApproval,
   EstimateItemInput,
   EstimateItemUpdate,
   EstimateLineItem,
@@ -130,6 +131,75 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getApproveDrawingTakeoffUrl = (id: number,) => {
+
+
+
+
+  return `/api/pursuits/${id}/takeoff`
+}
+
+export const approveDrawingTakeoff = async (id: number,
+    drawingApproval: DrawingApproval, options?: Parameters<typeof customFetch>[1]): Promise<HistoricalReceipt> => {
+
+  return customFetch<HistoricalReceipt>(getApproveDrawingTakeoffUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(drawingApproval)
+  }
+);}
+
+
+
+
+
+export const getApproveDrawingTakeoffMutationKey = () => ['approveDrawingTakeoff'] as const;
+
+export const getApproveDrawingTakeoffMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveDrawingTakeoff>>, TError,ApproveDrawingTakeoffMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof approveDrawingTakeoff>>, TError,ApproveDrawingTakeoffMutationVariables, TContext> => {
+
+const mutationKey = getApproveDrawingTakeoffMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof approveDrawingTakeoff>>, ApproveDrawingTakeoffMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  approveDrawingTakeoff(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ApproveDrawingTakeoffMutationResult = NonNullable<Awaited<ReturnType<typeof approveDrawingTakeoff>>>
+    export type ApproveDrawingTakeoffMutationBody = BodyType<DrawingApproval>
+    export type ApproveDrawingTakeoffMutationError = ErrorType<void>
+    export type ApproveDrawingTakeoffMutationVariables = {id: number;data: BodyType<DrawingApproval>}
+
+    export const useApproveDrawingTakeoff = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveDrawingTakeoff>>, TError,ApproveDrawingTakeoffMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof approveDrawingTakeoff>>,
+        TError,
+        ApproveDrawingTakeoffMutationVariables,
+        TContext
+      > => {
+      return useMutation(getApproveDrawingTakeoffMutationOptions(options), queryClient);
+    }
 
 export const getGetBidLevelingUrl = (id: number,) => {
 

@@ -269,7 +269,7 @@ export function buildEstimateWorkbookBuffer(params: {
   ];
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(detailRows), "Estimate Detail");
 
-  const priced=estimate.items.filter(i=>(i.sourceRef.startsWith('Section pricing ·') || i.sourceRef.startsWith('Historical pricing ·')));
+  const priced=estimate.items.filter(i=>(i.sourceRef.startsWith('Section pricing ·') || i.sourceRef.startsWith('Historical pricing ·') || i.sourceRef.startsWith('Drawing takeoff ·')));
   if(priced.length){
     const sheet=XLSX.utils.aoa_to_sheet([['Section','Scope','Quantity','Unit','Unit price ($)','Escalation %','Extended ($)','Grade','Valid through','Pricing basis and evidence'],...priced.map(i=>[i.csiCode,i.description,i.quantity,i.unit,i.unitCost,i.escalationPct,i.extendedCost,i.confidenceGrade,i.quoteValidUntil??'',i.sourceRef])]);
     sheet['!cols']=[14,46,14,12,18,18,20,10,18,120].map(wch=>({wch}));
@@ -447,10 +447,10 @@ ${divLines || "| No line items yet | $0.00 | 0% | 0 |"}`;
 - **Confidence Grade Mix:** Grade A ${estimate.gradeBreakdown.gradeAPct}% | Grade B ${estimate.gradeBreakdown.gradeBPct}% | Grade C ${estimate.gradeBreakdown.gradeCPct}%
 
 ${mfSection}
-${estimate.items.some(i=>(i.sourceRef.startsWith('Section pricing ·') || i.sourceRef.startsWith('Historical pricing ·')))?`### Section pricing included in direct cost
+${estimate.items.some(i=>(i.sourceRef.startsWith('Section pricing ·') || i.sourceRef.startsWith('Historical pricing ·') || i.sourceRef.startsWith('Drawing takeoff ·')))?`### Section pricing included in direct cost
 | Section | Scope | Quantity | Unit price | Escalation | Extended | Grade | Basis |
 | --- | --- | ---: | ---: | ---: | ---: | --- | --- |
-${estimate.items.filter(i=>(i.sourceRef.startsWith('Section pricing ·') || i.sourceRef.startsWith('Historical pricing ·'))).map(i=>`| ${i.csiCode} | ${tableText(i.description)} | ${i.quantity} ${tableText(i.unit)} | ${usd2(i.unitCost)} | ${i.escalationPct}% | ${usd2(i.extendedCost)} | ${i.confidenceGrade} | ${tableText(i.sourceRef)} |`).join('\n')}`:''}
+${estimate.items.filter(i=>(i.sourceRef.startsWith('Section pricing ·') || i.sourceRef.startsWith('Historical pricing ·') || i.sourceRef.startsWith('Drawing takeoff ·'))).map(i=>`| ${i.csiCode} | ${tableText(i.description)} | ${i.quantity} ${tableText(i.unit)} | ${usd2(i.unitCost)} | ${i.escalationPct}% | ${usd2(i.extendedCost)} | ${i.confidenceGrade} | ${tableText(i.sourceRef)} |`).join('\n')}`:''}
 
 ## 4. Commercial Margin Scenarios (Circular Bond, Insurance & Tax Solved)
 | Margin | Equiv Markup | Bond | GL Insurance | Tax | Profit | Selling Price | $/GSF |

@@ -91,3 +91,17 @@ mtime_ms = 1798157868637
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:91f1a0f8-3ae5-406e-a659-63b6c627be65/0d09bb77-0c61-4e43-8bd0-041af2fb4782/dc8268e4-fa4a-47b4-a4c7-7463b7668de9"
 storage_version_token = "1798157887449176"
 content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+[[outputs]]
+id = "RU0ERuyj2VmPzDddzdWc5"
+uri = "file://generated-artifacts/A6-Proposals.xlsx"
+type = "table"
+title = "A6 subcontractor proposal import template"
+description = "Blank Excel workbook with bidder, base price, scope inclusions, exclusions, references and instructions."
+logical_id = "8cc3a5cc-041b-4cca-90d6-bdb762d03d4d"
+content_hash = "sha256:d3559a272b32115eaf9b94ff22564a38ae013eaa9fcdddb8a3d526e22715d8af"
+size = 7713
+mtime_ms = 1798158426949
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:91f1a0f8-3ae5-406e-a659-63b6c627be65/8cc3a5cc-041b-4cca-90d6-bdb762d03d4d/bd2a2ada-d108-46a9-9fd2-f210cc470288"
+storage_version_token = "1798158447640690"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"

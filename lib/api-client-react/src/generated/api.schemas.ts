@@ -5,6 +5,101 @@
  * Construction Estimating Agent API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface BidScope {
+  /** @maxLength 160 */
+  name: string;
+  /** @maxLength 20 */
+  section: string;
+  /**
+     * @minimum 0
+     * @maximum 100000000
+     */
+  qty: number;
+  /** @maxLength 16 */
+  unit: string;
+}
+
+export type BidCellStatus = typeof BidCellStatus[keyof typeof BidCellStatus];
+
+
+export const BidCellStatus = {
+  unknown: 'unknown',
+  included: 'included',
+  excluded: 'excluded',
+} as const;
+
+export interface BidCell {
+  status: BidCellStatus;
+  /**
+     * @minimum 0
+     * @maximum 1000000000
+     */
+  plug: number;
+  /** @maxLength 500 */
+  basis: string;
+}
+
+export interface SubBid {
+  /** @maxLength 120 */
+  vendor: string;
+  /**
+     * @minimum 0
+     * @maximum 1000000000
+     */
+  amount: number;
+  /** @maxLength 300 */
+  source: string;
+  qualified: boolean;
+  confirmed: boolean;
+  /** @maxLength 800 */
+  notes: string;
+  /** @maxItems 80 */
+  cells: BidCell[];
+}
+
+export interface BidSheet {
+  /** @maxLength 64 */
+  key: string;
+  /** @minimum 0 */
+  revision: number;
+  /** @maxLength 100 */
+  trade: string;
+  /**
+     * @minItems 1
+     * @maxItems 80
+     */
+  scope: BidScope[];
+  /**
+     * @minItems 1
+     * @maxItems 20
+     */
+  bids: SubBid[];
+  /** @maxLength 100 */
+  actor: string;
+  /** @maxLength 120 */
+  selected: string;
+  /** @maxLength 500 */
+  reason: string;
+  /** @maxLength 500 */
+  exception: string;
+}
+
+export interface SubHistory {
+  vendor: string;
+  aliases: string[];
+  summary: string;
+  trade: string;
+  count: number;
+  wins: number;
+  exclusions: string[];
+  trend: string;
+}
+
+export interface BidWorkspace {
+  sheets: BidSheet[];
+  memory: SubHistory[];
+}
+
 export interface AdviceEvidence {
   revision: number;
   project: string;

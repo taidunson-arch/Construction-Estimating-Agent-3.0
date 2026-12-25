@@ -1,3 +1,4 @@
+import bidRouter from "./bidLeveling";
 import historicalRouter from "./historicalAdvice";
 import { Router, type IRouter } from "express";
 import allocationsRouter from "./allocations";
@@ -11,6 +12,7 @@ import masterformatRouter from "./masterformat";
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(bidRouter);
 router.use(historicalRouter);
 router.use(costLibraryRouter);
 router.use(allocationsRouter);

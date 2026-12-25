@@ -8,6 +8,264 @@
 import * as zod from 'zod';
 
 
+export const getBidLevelingPathIdMin = 1;
+
+
+
+export const GetBidLevelingParams = zod.object({
+  "id": zod.coerce.number().int().min(getBidLevelingPathIdMin)
+})
+
+export const getBidLevelingResponseSheetsItemKeyMax = 64;
+
+export const getBidLevelingResponseSheetsItemRevisionMin = 0;
+
+export const getBidLevelingResponseSheetsItemTradeMax = 100;
+
+export const getBidLevelingResponseSheetsItemScopeItemNameMax = 160;
+
+export const getBidLevelingResponseSheetsItemScopeItemSectionMax = 20;
+
+export const getBidLevelingResponseSheetsItemScopeItemQtyMin = 0;
+export const getBidLevelingResponseSheetsItemScopeItemQtyMax = 100000000;
+
+export const getBidLevelingResponseSheetsItemScopeItemUnitMax = 16;
+
+export const getBidLevelingResponseSheetsItemScopeMin = 1;
+export const getBidLevelingResponseSheetsItemScopeMax = 80;
+
+export const getBidLevelingResponseSheetsItemBidsItemVendorMax = 120;
+
+export const getBidLevelingResponseSheetsItemBidsItemAmountMin = 0;
+export const getBidLevelingResponseSheetsItemBidsItemAmountMax = 1000000000;
+
+export const getBidLevelingResponseSheetsItemBidsItemSourceMax = 300;
+
+export const getBidLevelingResponseSheetsItemBidsItemNotesMax = 800;
+
+export const getBidLevelingResponseSheetsItemBidsItemCellsItemPlugMin = 0;
+export const getBidLevelingResponseSheetsItemBidsItemCellsItemPlugMax = 1000000000;
+
+export const getBidLevelingResponseSheetsItemBidsItemCellsItemBasisMax = 500;
+
+export const getBidLevelingResponseSheetsItemBidsItemCellsMax = 80;
+
+export const getBidLevelingResponseSheetsItemBidsMin = 1;
+export const getBidLevelingResponseSheetsItemBidsMax = 20;
+
+export const getBidLevelingResponseSheetsItemActorMax = 100;
+
+export const getBidLevelingResponseSheetsItemSelectedMax = 120;
+
+export const getBidLevelingResponseSheetsItemReasonMax = 500;
+
+export const getBidLevelingResponseSheetsItemExceptionMax = 500;
+
+
+
+export const GetBidLevelingResponse = zod.object({
+  "sheets": zod.array(zod.object({
+  "key": zod.string().max(getBidLevelingResponseSheetsItemKeyMax),
+  "revision": zod.int().min(getBidLevelingResponseSheetsItemRevisionMin),
+  "trade": zod.string().max(getBidLevelingResponseSheetsItemTradeMax),
+  "scope": zod.array(zod.object({
+  "name": zod.string().max(getBidLevelingResponseSheetsItemScopeItemNameMax),
+  "section": zod.string().max(getBidLevelingResponseSheetsItemScopeItemSectionMax),
+  "qty": zod.number().min(getBidLevelingResponseSheetsItemScopeItemQtyMin).max(getBidLevelingResponseSheetsItemScopeItemQtyMax),
+  "unit": zod.string().max(getBidLevelingResponseSheetsItemScopeItemUnitMax)
+})).min(getBidLevelingResponseSheetsItemScopeMin).max(getBidLevelingResponseSheetsItemScopeMax),
+  "bids": zod.array(zod.object({
+  "vendor": zod.string().max(getBidLevelingResponseSheetsItemBidsItemVendorMax),
+  "amount": zod.number().min(getBidLevelingResponseSheetsItemBidsItemAmountMin).max(getBidLevelingResponseSheetsItemBidsItemAmountMax),
+  "source": zod.string().max(getBidLevelingResponseSheetsItemBidsItemSourceMax),
+  "qualified": zod.boolean(),
+  "confirmed": zod.boolean(),
+  "notes": zod.string().max(getBidLevelingResponseSheetsItemBidsItemNotesMax),
+  "cells": zod.array(zod.object({
+  "status": zod.enum(['unknown', 'included', 'excluded']),
+  "plug": zod.number().min(getBidLevelingResponseSheetsItemBidsItemCellsItemPlugMin).max(getBidLevelingResponseSheetsItemBidsItemCellsItemPlugMax),
+  "basis": zod.string().max(getBidLevelingResponseSheetsItemBidsItemCellsItemBasisMax)
+})).max(getBidLevelingResponseSheetsItemBidsItemCellsMax)
+})).min(getBidLevelingResponseSheetsItemBidsMin).max(getBidLevelingResponseSheetsItemBidsMax),
+  "actor": zod.string().max(getBidLevelingResponseSheetsItemActorMax),
+  "selected": zod.string().max(getBidLevelingResponseSheetsItemSelectedMax),
+  "reason": zod.string().max(getBidLevelingResponseSheetsItemReasonMax),
+  "exception": zod.string().max(getBidLevelingResponseSheetsItemExceptionMax)
+})),
+  "memory": zod.array(zod.object({
+  "vendor": zod.string(),
+  "aliases": zod.array(zod.string()),
+  "summary": zod.string(),
+  "trade": zod.string(),
+  "count": zod.int(),
+  "wins": zod.int(),
+  "exclusions": zod.array(zod.string()),
+  "trend": zod.string()
+}))
+})
+
+
+export const saveBidSheetPathIdMin = 1;
+
+
+
+export const SaveBidSheetParams = zod.object({
+  "id": zod.coerce.number().int().min(saveBidSheetPathIdMin)
+})
+
+export const saveBidSheetBodyKeyMax = 64;
+
+export const saveBidSheetBodyRevisionMin = 0;
+
+export const saveBidSheetBodyTradeMax = 100;
+
+export const saveBidSheetBodyScopeItemNameMax = 160;
+
+export const saveBidSheetBodyScopeItemSectionMax = 20;
+
+export const saveBidSheetBodyScopeItemQtyMin = 0;
+export const saveBidSheetBodyScopeItemQtyMax = 100000000;
+
+export const saveBidSheetBodyScopeItemUnitMax = 16;
+
+export const saveBidSheetBodyScopeMin = 1;
+export const saveBidSheetBodyScopeMax = 80;
+
+export const saveBidSheetBodyBidsItemVendorMax = 120;
+
+export const saveBidSheetBodyBidsItemAmountMin = 0;
+export const saveBidSheetBodyBidsItemAmountMax = 1000000000;
+
+export const saveBidSheetBodyBidsItemSourceMax = 300;
+
+export const saveBidSheetBodyBidsItemNotesMax = 800;
+
+export const saveBidSheetBodyBidsItemCellsItemPlugMin = 0;
+export const saveBidSheetBodyBidsItemCellsItemPlugMax = 1000000000;
+
+export const saveBidSheetBodyBidsItemCellsItemBasisMax = 500;
+
+export const saveBidSheetBodyBidsItemCellsMax = 80;
+
+export const saveBidSheetBodyBidsMin = 1;
+export const saveBidSheetBodyBidsMax = 20;
+
+export const saveBidSheetBodyActorMax = 100;
+
+export const saveBidSheetBodySelectedMax = 120;
+
+export const saveBidSheetBodyReasonMax = 500;
+
+export const saveBidSheetBodyExceptionMax = 500;
+
+
+
+export const SaveBidSheetBody = zod.object({
+  "key": zod.string().max(saveBidSheetBodyKeyMax),
+  "revision": zod.int().min(saveBidSheetBodyRevisionMin),
+  "trade": zod.string().max(saveBidSheetBodyTradeMax),
+  "scope": zod.array(zod.object({
+  "name": zod.string().max(saveBidSheetBodyScopeItemNameMax),
+  "section": zod.string().max(saveBidSheetBodyScopeItemSectionMax),
+  "qty": zod.number().min(saveBidSheetBodyScopeItemQtyMin).max(saveBidSheetBodyScopeItemQtyMax),
+  "unit": zod.string().max(saveBidSheetBodyScopeItemUnitMax)
+})).min(saveBidSheetBodyScopeMin).max(saveBidSheetBodyScopeMax),
+  "bids": zod.array(zod.object({
+  "vendor": zod.string().max(saveBidSheetBodyBidsItemVendorMax),
+  "amount": zod.number().min(saveBidSheetBodyBidsItemAmountMin).max(saveBidSheetBodyBidsItemAmountMax),
+  "source": zod.string().max(saveBidSheetBodyBidsItemSourceMax),
+  "qualified": zod.boolean(),
+  "confirmed": zod.boolean(),
+  "notes": zod.string().max(saveBidSheetBodyBidsItemNotesMax),
+  "cells": zod.array(zod.object({
+  "status": zod.enum(['unknown', 'included', 'excluded']),
+  "plug": zod.number().min(saveBidSheetBodyBidsItemCellsItemPlugMin).max(saveBidSheetBodyBidsItemCellsItemPlugMax),
+  "basis": zod.string().max(saveBidSheetBodyBidsItemCellsItemBasisMax)
+})).max(saveBidSheetBodyBidsItemCellsMax)
+})).min(saveBidSheetBodyBidsMin).max(saveBidSheetBodyBidsMax),
+  "actor": zod.string().max(saveBidSheetBodyActorMax),
+  "selected": zod.string().max(saveBidSheetBodySelectedMax),
+  "reason": zod.string().max(saveBidSheetBodyReasonMax),
+  "exception": zod.string().max(saveBidSheetBodyExceptionMax)
+})
+
+export const saveBidSheetResponseKeyMax = 64;
+
+export const saveBidSheetResponseRevisionMin = 0;
+
+export const saveBidSheetResponseTradeMax = 100;
+
+export const saveBidSheetResponseScopeItemNameMax = 160;
+
+export const saveBidSheetResponseScopeItemSectionMax = 20;
+
+export const saveBidSheetResponseScopeItemQtyMin = 0;
+export const saveBidSheetResponseScopeItemQtyMax = 100000000;
+
+export const saveBidSheetResponseScopeItemUnitMax = 16;
+
+export const saveBidSheetResponseScopeMin = 1;
+export const saveBidSheetResponseScopeMax = 80;
+
+export const saveBidSheetResponseBidsItemVendorMax = 120;
+
+export const saveBidSheetResponseBidsItemAmountMin = 0;
+export const saveBidSheetResponseBidsItemAmountMax = 1000000000;
+
+export const saveBidSheetResponseBidsItemSourceMax = 300;
+
+export const saveBidSheetResponseBidsItemNotesMax = 800;
+
+export const saveBidSheetResponseBidsItemCellsItemPlugMin = 0;
+export const saveBidSheetResponseBidsItemCellsItemPlugMax = 1000000000;
+
+export const saveBidSheetResponseBidsItemCellsItemBasisMax = 500;
+
+export const saveBidSheetResponseBidsItemCellsMax = 80;
+
+export const saveBidSheetResponseBidsMin = 1;
+export const saveBidSheetResponseBidsMax = 20;
+
+export const saveBidSheetResponseActorMax = 100;
+
+export const saveBidSheetResponseSelectedMax = 120;
+
+export const saveBidSheetResponseReasonMax = 500;
+
+export const saveBidSheetResponseExceptionMax = 500;
+
+
+
+export const SaveBidSheetResponse = zod.object({
+  "key": zod.string().max(saveBidSheetResponseKeyMax),
+  "revision": zod.int().min(saveBidSheetResponseRevisionMin),
+  "trade": zod.string().max(saveBidSheetResponseTradeMax),
+  "scope": zod.array(zod.object({
+  "name": zod.string().max(saveBidSheetResponseScopeItemNameMax),
+  "section": zod.string().max(saveBidSheetResponseScopeItemSectionMax),
+  "qty": zod.number().min(saveBidSheetResponseScopeItemQtyMin).max(saveBidSheetResponseScopeItemQtyMax),
+  "unit": zod.string().max(saveBidSheetResponseScopeItemUnitMax)
+})).min(saveBidSheetResponseScopeMin).max(saveBidSheetResponseScopeMax),
+  "bids": zod.array(zod.object({
+  "vendor": zod.string().max(saveBidSheetResponseBidsItemVendorMax),
+  "amount": zod.number().min(saveBidSheetResponseBidsItemAmountMin).max(saveBidSheetResponseBidsItemAmountMax),
+  "source": zod.string().max(saveBidSheetResponseBidsItemSourceMax),
+  "qualified": zod.boolean(),
+  "confirmed": zod.boolean(),
+  "notes": zod.string().max(saveBidSheetResponseBidsItemNotesMax),
+  "cells": zod.array(zod.object({
+  "status": zod.enum(['unknown', 'included', 'excluded']),
+  "plug": zod.number().min(saveBidSheetResponseBidsItemCellsItemPlugMin).max(saveBidSheetResponseBidsItemCellsItemPlugMax),
+  "basis": zod.string().max(saveBidSheetResponseBidsItemCellsItemBasisMax)
+})).max(saveBidSheetResponseBidsItemCellsMax)
+})).min(saveBidSheetResponseBidsMin).max(saveBidSheetResponseBidsMax),
+  "actor": zod.string().max(saveBidSheetResponseActorMax),
+  "selected": zod.string().max(saveBidSheetResponseSelectedMax),
+  "reason": zod.string().max(saveBidSheetResponseReasonMax),
+  "exception": zod.string().max(saveBidSheetResponseExceptionMax)
+})
+
+
 export const getHistoricalAdvicePathIdMin = 1;
 
 

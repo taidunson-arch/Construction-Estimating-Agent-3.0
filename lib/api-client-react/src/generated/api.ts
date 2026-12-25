@@ -35,6 +35,8 @@ import type {
   AuditOverrideInput,
   AuditReport,
   BacktestSuiteSummary,
+  BidSheet,
+  BidWorkspace,
   CommercialInputsUpdate,
   CostRate,
   CostRateInput,
@@ -128,6 +130,169 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetBidLevelingUrl = (id: number,) => {
+
+
+
+
+  return `/api/pursuits/${id}/bid-leveling`
+}
+
+export const getBidLeveling = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<BidWorkspace> => {
+
+  return customFetch<BidWorkspace>(getGetBidLevelingUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetBidLevelingQueryKey = (id: number,) => {
+    return [
+    `/api/pursuits/${id}/bid-leveling`
+    ] as const;
+    }
+
+
+export const getGetBidLevelingQueryOptions = <TData = Awaited<ReturnType<typeof getBidLeveling>>, TError = ErrorType<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBidLeveling>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetBidLevelingQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBidLeveling>>> = ({ signal }) => getBidLeveling(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBidLeveling>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetBidLevelingQueryResult = NonNullable<Awaited<ReturnType<typeof getBidLeveling>>>
+export type GetBidLevelingQueryError = ErrorType<unknown>
+
+
+export function useGetBidLeveling<TData = Awaited<ReturnType<typeof getBidLeveling>>, TError = ErrorType<unknown>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBidLeveling>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBidLeveling>>,
+          TError,
+          Awaited<ReturnType<typeof getBidLeveling>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBidLeveling<TData = Awaited<ReturnType<typeof getBidLeveling>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBidLeveling>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getBidLeveling>>,
+          TError,
+          Awaited<ReturnType<typeof getBidLeveling>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBidLeveling<TData = Awaited<ReturnType<typeof getBidLeveling>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBidLeveling>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetBidLeveling<TData = Awaited<ReturnType<typeof getBidLeveling>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBidLeveling>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetBidLevelingQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveBidSheetUrl = (id: number,) => {
+
+
+
+
+  return `/api/pursuits/${id}/bid-leveling`
+}
+
+export const saveBidSheet = async (id: number,
+    bidSheet: BidSheet, options?: Parameters<typeof customFetch>[1]): Promise<BidSheet> => {
+
+  return customFetch<BidSheet>(getSaveBidSheetUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(bidSheet)
+  }
+);}
+
+
+
+
+
+export const getSaveBidSheetMutationKey = () => ['saveBidSheet'] as const;
+
+export const getSaveBidSheetMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveBidSheet>>, TError,SaveBidSheetMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveBidSheet>>, TError,SaveBidSheetMutationVariables, TContext> => {
+
+const mutationKey = getSaveBidSheetMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveBidSheet>>, SaveBidSheetMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  saveBidSheet(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveBidSheetMutationResult = NonNullable<Awaited<ReturnType<typeof saveBidSheet>>>
+    export type SaveBidSheetMutationBody = BodyType<BidSheet>
+    export type SaveBidSheetMutationError = ErrorType<void>
+    export type SaveBidSheetMutationVariables = {id: number;data: BodyType<BidSheet>}
+
+    export const useSaveBidSheet = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveBidSheet>>, TError,SaveBidSheetMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof saveBidSheet>>,
+        TError,
+        SaveBidSheetMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveBidSheetMutationOptions(options), queryClient);
+    }
 
 export const getGetHistoricalAdviceUrl = (id: number,) => {
 

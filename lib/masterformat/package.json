@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./leveling": "./src/leveling.ts",
     "./history": "./src/history.ts",
     "./pricing": "./src/pricing.ts"
   }

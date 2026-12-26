@@ -76,11 +76,23 @@ async function insertEntry(params:AuditEntry, tx:AuditTransaction) {
 let proven = { id: 0, hash: GENESIS_HASH, count: 0, fullAt: 0 };
 const FULL_CHECK_MS = 10 * 60_000;
 
+let rechecking: Promise<unknown> | undefined;
+
 export async function verifyAuditChain(options: { full?: boolean } = {}): Promise<{
   chainValid: boolean;
   totalEntries: number;
 }> {
-  const full = options.full || Date.now() - proven.fullAt > FULL_CHECK_MS;
+  if (options.full || !proven.fullAt) return checkChain(true);
+  // The periodic full re-hash runs behind the request. If it fails it clears the proof,
+  // so the next read re-hashes in full and reports the break.
+  if (Date.now() - proven.fullAt > FULL_CHECK_MS && !rechecking)
+    rechecking = checkChain(true)
+      .catch(() => (proven = { id: 0, hash: GENESIS_HASH, count: 0, fullAt: 0 }))
+      .finally(() => (rechecking = undefined));
+  return checkChain(false);
+}
+
+async function checkChain(full: boolean) {
   let { id, hash, count } = full ? { id: 0, hash: GENESIS_HASH, count: 0 } : proven;
   let valid = true;
   for (;;) {

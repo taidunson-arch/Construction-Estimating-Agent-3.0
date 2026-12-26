@@ -5,7 +5,7 @@ import {
 } from "@workspace/masterformat/history";
 import { createHash, randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
-import { db } from "@workspace/db";
+import { db, recordRevisionsTable } from "@workspace/db";
 import { classifyCode } from "@workspace/masterformat";
 import {
   SaveCostRateResponse,
@@ -103,7 +103,7 @@ export const referenceRates = [
   ),
 ];
 
-function toRate(row: Awaited<ReturnType<typeof readRecords>>[number]) {
+function toRate(row: Parameters<Parameters<typeof readRecords>[2]>[0]) {
   return SaveCostRateResponse.parse({
     ...row.data,
     key: row.recordKey,
@@ -117,7 +117,7 @@ export async function listRates(
   client: typeof db | AuditTransaction = db,
   filter: { key?: string } = {},
 ) {
-  return (await readRecords(client, RATE_ENTITY, filter)).map(toRate);
+  return (await readRecords(client, RATE_ENTITY, toRate, filter)).map((r) => r.value);
 }
 const dateOK = (s: string) =>
   /^\d{4}-\d\d-\d\d$/.test(s) &&
@@ -162,11 +162,8 @@ export function rateError(input: CostRateInput) {
   if (r.kind === "reference") return "Published references are read-only.";
   return null;
 }
-export async function saveRate(
-  tx: AuditTransaction,
-  input: CostRateInput,
-  options: { audit?: boolean; isNew?: boolean } = {},
-) {
+/** Tidy and validate a rate in place before it is stored. */
+function prepare(input: CostRateInput) {
   const { item: r } = input;
   for (const k of [
     "market",
@@ -185,8 +182,17 @@ export async function saveRate(
       ? "%"
       : r.unit.toUpperCase();
   const error = rateError(input);
-  if (error) return { status: 400, error };
+  if (error) return error;
   if (r.section) r.section = classifyCode(r.section, "2018").code!;
+  return null;
+}
+export async function saveRate(
+  tx: AuditTransaction,
+  input: CostRateInput,
+) {
+  const error = prepare(input);
+  if (error) return { status: 400, error };
+  const { item: r } = input;
   await tx.execute(sql`select pg_advisory_xact_lock(593418)`);
   const current = input.key
     ? (await listRates(tx, { key: input.key }))[0]
@@ -207,8 +213,7 @@ export async function saveRate(
     actor: input.actor.trim(),
     data: { ...input, key },
   });
-  if (options.audit !== false)
-    await appendAuditEntry(
+  await appendAuditEntry(
       {
         entityType: RATE_ENTITY,
         action: input.archived
@@ -244,20 +249,29 @@ export async function importHistory(
       .filter((r) => historical(r.item.kind))
       .map((r) => historyKey(r.item)),
   );
+  const rows: (typeof recordRevisionsTable.$inferInsert)[] = [];
+  for (const item of items) {
+    const duplicate = historyKey(item);
+    if (seen.has(duplicate)) continue;
+    seen.add(duplicate);
+    const input = { actor, key: "", revision: 0, item, archived: false };
+    const error = prepare(input);
+    if (error) throw new RangeError(error);
+    const key = randomUUID();
+    rows.push({ entityType: RATE_ENTITY, recordKey: key, actor: actor.trim(), data: { ...input, key } });
+  }
+  // New records have no earlier revision to retire, so they can be written in bulk.
   const revisions: number[] = [];
   const hash = createHash("sha256");
-  for (const item of items) {
-    const key = historyKey(item);
-    if (seen.has(key)) continue;
-    const result = await saveRate(
-      tx,
-      { actor, key: "", revision: 0, item, archived: false },
-      { audit: false },
-    );
-    if (!result.rate) throw new RangeError(result.error);
-    seen.add(key);
-    revisions.push(result.rate.revision);
-    hash.update(JSON.stringify(result.rate.item));
+  for (let start = 0; start < rows.length; start += 500) {
+    const saved = await tx
+      .insert(recordRevisionsTable)
+      .values(rows.slice(start, start + 500))
+      .returning();
+    for (const row of saved) {
+      revisions.push(row.id);
+      hash.update(JSON.stringify(toRate(row).item));
+    }
   }
   // One chain entry for the batch, written last so the app-wide lock is held briefly.
   if (revisions.length)

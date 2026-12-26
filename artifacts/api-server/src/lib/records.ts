@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { db, recordRevisionsTable as records } from "@workspace/db";
 import type { AuditTransaction } from "./auditLog";
 
@@ -6,13 +6,30 @@ export const RATE_ENTITY = "regional_cost_rate";
 export const BID_ENTITY = "a6_bid_sheet";
 type Client = typeof db | AuditTransaction;
 
-export async function readRecords(
+type Filter = { pursuitId?: number; key?: string; history?: boolean };
+
+// A revision's content never changes once written (only is_current does), so each one is
+// read and validated once per process.
+const parsed = new Map<number, unknown>();
+const CACHE_LIMIT = 100_000;
+
+function freeze<T>(value: T): T {
+  if (value && typeof value === "object" && !(value instanceof Date)) {
+    Object.values(value).forEach(freeze);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+/** Newest first. The values are shared between requests and frozen: copy before changing. */
+export async function readRecords<T>(
   client: Client,
   entity: string,
-  filter: { pursuitId?: number; key?: string; history?: boolean } = {},
+  parse: (row: typeof records.$inferSelect) => T,
+  filter: Filter = {},
 ) {
-  return client
-    .select()
+  const found = await client
+    .select({ id: records.id, pursuitId: records.pursuitId })
     .from(records)
     .where(
       and(
@@ -23,6 +40,27 @@ export async function readRecords(
       ),
     )
     .orderBy(desc(records.id));
+  const values = new Map<number, T>();
+  const missing: number[] = [];
+  for (const { id } of found) {
+    const hit = parsed.get(id) as T | undefined;
+    if (hit === undefined) missing.push(id);
+    else values.set(id, hit);
+  }
+  for (let i = 0; i < missing.length; i += 5000) {
+    const rows = await client
+      .select()
+      .from(records)
+      .where(inArray(records.id, missing.slice(i, i + 5000)));
+    for (const row of rows) {
+      const value = freeze(parse(row));
+      values.set(row.id, value);
+      // A row written by a still-open transaction may be rolled back, but its id is never reused.
+      if (parsed.size >= CACHE_LIMIT) parsed.clear();
+      parsed.set(row.id, value);
+    }
+  }
+  return found.map(({ id, pursuitId }) => ({ id, pursuitId, value: values.get(id)! }));
 }
 
 /** Callers hold the entity's advisory lock, so revisions of one key never interleave. */

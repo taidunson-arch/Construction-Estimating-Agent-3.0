@@ -2,6 +2,7 @@ import app from "./app";
 import { logger } from "./lib/logger";
 import { ensureSeedData } from "./lib/seedData";
 import { runDataMigrations } from "./lib/migrations";
+import { verifyAuditChain } from "./lib/auditLog";
 
 const rawPort = process.env["PORT"];
 
@@ -27,6 +28,8 @@ runDataMigrations()
         process.exit(1);
       }
       logger.info({ port }, "Server listening");
+      // Hash the audit log now so the first person to open the dashboard does not wait.
+      void verifyAuditChain().catch((err) => logger.error({ err }, "Audit log check failed"));
     });
   })
   .catch((err) => {

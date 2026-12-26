@@ -23,7 +23,10 @@ export async function workspace(
   id: number,
   client: typeof db | AuditTransaction = db,
 ) {
-  const log = await readRecords(client, BID_ENTITY);
+  const log = await readRecords(client, BID_ENTITY, (row) => ({
+    ...SaveBidSheetBody.parse(row.data),
+    revision: row.id,
+  }));
   const pages = await client
     .select()
     .from(memoryPagesTable)
@@ -52,8 +55,7 @@ export async function workspace(
     }
   >();
   for (const row of log) {
-    const s = SaveBidSheetBody.parse(row.data);
-    s.revision = row.id;
+    const s = row.value;
     const key = `${row.pursuitId}:${s.key}`;
     if (seen.has(key)) continue;
     seen.add(key);

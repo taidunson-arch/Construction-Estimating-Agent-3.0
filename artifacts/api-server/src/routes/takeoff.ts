@@ -19,6 +19,7 @@ import {
 import { quantity, scale, units } from "@workspace/masterformat/takeoff";
 import { priceSection } from "@workspace/masterformat/pricing";
 import { appendAuditEntry, type AuditTransaction } from "../lib/auditLog";
+import { signers } from "../lib/identity";
 import { refreshPricing } from "../lib/quantityPricing";
 export async function approveDrawing(
   tx: AuditTransaction,
@@ -42,7 +43,7 @@ export async function approveDrawing(
   if (
     !c.confirmed ||
     !c.actor.trim() ||
-    ![p.estimatorOfRecord, p.principalApprover].includes(c.actor) ||
+    !signers(p).includes(c.actor) ||
     ![c.drawing, c.sheet, c.assembly, c.reason, c.revision].every((s) =>
       s.trim(),
     )
@@ -116,6 +117,7 @@ export async function approveDrawing(
     isAiUnconfirmed: false,
     laborRateOpenShop: null,
     laborRatePrevailing: null,
+    origin: "manual",
     updatedAt: new Date(),
   };
   const [saved] = existing

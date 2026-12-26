@@ -2,6 +2,8 @@ import { count, eq } from "drizzle-orm";
 import {
   db,
   pursuitsTable,
+  appMetaTable,
+  auditLogTable,
   estimateLineItemsTable,
   reviewGatesTable,
   auditReportsTable,
@@ -353,6 +355,11 @@ const INITIAL_SKILLS = [
   },
 ];
 
+async function ensureReadinessRow() {
+  const [existing] = await db.select().from(productionReadinessTable).limit(1);
+  if (!existing) await db.insert(productionReadinessTable).values({});
+}
+
 export async function ensureSeedData(): Promise<void> {
   try {
     // 1. Firm Settings
@@ -369,6 +376,19 @@ export async function ensureSeedData(): Promise<void> {
       .from(skillFilesTable);
     if (skillsCount === 0) {
       await db.insert(skillFilesTable).values(INITIAL_SKILLS);
+    }
+
+    // Demo records are added to a brand-new database once. An empty table later is a
+    // legitimate state and stays empty.
+    const [seeded] = await db.select().from(appMetaTable).where(eq(appMetaTable.key, "demo_seeded"));
+    const [{ value: pursuitsNow }] = await db.select({ value: count() }).from(pursuitsTable);
+    const [{ value: logNow }] = await db.select({ value: count() }).from(auditLogTable);
+    const fresh = !seeded && pursuitsNow === 0 && logNow === 0;
+    if (!seeded)
+      await db.insert(appMetaTable).values({ key: "demo_seeded", value: "yes" }).onConflictDoNothing();
+    if (!fresh) {
+      await ensureReadinessRow();
+      return;
     }
 
     // 3. Project Memory
@@ -786,6 +806,7 @@ export async function ensureSeedData(): Promise<void> {
 
         await db.insert(auditReportsTable).values({
           pursuitId: inserted.id,
+          estimateVersion: 1,
           primaryTotal: audit.primaryTotal,
           independentAuditorTotal: audit.independentAuditorTotal,
           recalculationVariance: audit.recalculationVariance,
@@ -917,8 +938,6 @@ export async function ensureSeedData(): Promise<void> {
           smeRubricGrade: "pass",
           smeNotes:
             "Agent diarized window sash rot & lead paint allowance accurately; circular CAT + bond matched human workbook to the dollar.",
-          latencyMs: 3920,
-          estimatedCostUsd: 0.15,
         },
         {
           pursuitId: 2,
@@ -930,8 +949,6 @@ export async function ensureSeedData(): Promise<void> {
           smeRubricGrade: "pass",
           smeNotes:
             "Flagged WA RCW 39.30.060 sub-listing and 15% apprenticeship automatically; tiered bond solver converged in 4 iterations.",
-          latencyMs: 4480,
-          estimatedCostUsd: 0.18,
         },
       ]);
     }

@@ -1,3 +1,4 @@
+import { useMe } from "@/lib/me";
 import { useState } from "react";
 import { Link } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
@@ -24,7 +25,8 @@ function PatchCard({ patch }: { patch: ProposedSkillPatch }) {
   const slug = patch.targetSkillSlug;
   const skill = useGetSkill(slug, { query: { enabled: !!slug, queryKey: getGetSkillQueryKey(slug) } });
   const upd = useUpdateSkill();
-  const [by, setBy] = useState("");
+  const me = useMe();
+  const [by] = useState(me.name);
   const [applied, setApplied] = useState(false);
 
   const apply = () => {
@@ -53,7 +55,7 @@ function PatchCard({ patch }: { patch: ProposedSkillPatch }) {
         <div><div className="label-caps">Proposed rule</div><pre className="whitespace-pre-wrap border-l-2 border-accent bg-accent/5 px-2.5 py-2 font-mono text-[11.5px] leading-relaxed">{patch.proposedRule}</pre></div>
         <div className="hatch border border-accent/40 px-2.5 py-1.5 text-xs"><b className="text-accent">Back-test reminder:</b> {patch.backtestReminder}</div>
         <div className="flex flex-wrap items-end gap-2 border-t border-card-border pt-3">
-          <div className="min-w-[180px] flex-1"><Field label="Applied by"><Input className="h-8" value={by} onChange={(e) => setBy(e.target.value)} placeholder="Your name" data-testid="input-patch-by" /></Field></div>
+          <div className="min-w-[180px] flex-1"><Field label="Applied by"><Input className="h-8" readOnly value={by} data-testid="input-patch-by" /></Field></div>
           <Button size="sm" disabled={!by.trim() || !skill.data || upd.isPending || applied} onClick={apply} data-testid="button-apply-patch">{applied ? "Applied" : upd.isPending ? "Applying..." : "Append rule to skill"}</Button>
         </div>
       </div>

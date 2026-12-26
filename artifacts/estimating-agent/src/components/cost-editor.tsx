@@ -1,3 +1,4 @@
+import { useMe } from "@/lib/me";
 import { historical } from "@workspace/masterformat/history";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -63,7 +64,8 @@ export function CostEditor({
           ...initial,
         },
   );
-  const [actor, by] = useState(""),
+  const me = useMe();
+  const [actor, by] = useState(me.name),
     [amount, value] = useState(f.amount || current ? String(f.amount) : "");
   const [hours, setHours] = useState(""),
     [quantity, setQuantity] = useState("");

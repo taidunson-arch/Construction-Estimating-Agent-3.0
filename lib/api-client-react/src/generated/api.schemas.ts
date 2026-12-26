@@ -756,6 +756,26 @@ export interface Pursuit {
   updatedAt: string;
 }
 
+export type MeRole = typeof MeRole[keyof typeof MeRole];
+
+
+export const MeRole = {
+  principal: 'principal',
+  estimator: 'estimator',
+  viewer: 'viewer',
+} as const;
+
+export interface Me {
+  /** @maxLength 200 */
+  email: string;
+  /**
+     * @minLength 2
+     * @maxLength 100
+     */
+  name: string;
+  role: MeRole;
+}
+
 export type PursuitInputProjectType = typeof PursuitInputProjectType[keyof typeof PursuitInputProjectType];
 
 
@@ -813,11 +833,20 @@ export interface PursuitInput {
   projectType: PursuitInputProjectType;
   locationState: PursuitInputLocationState;
   jurisdiction: string;
-  /** @minimum 1000 */
+  /**
+     * @minimum 1000
+     * @maximum 100000000
+     */
   gsf: number;
-  /** @minimum 0 */
+  /**
+     * @minimum 0
+     * @maximum 100000
+     */
   unitCount?: number;
-  /** @minimum 1 */
+  /**
+     * @minimum 1
+     * @maximum 200
+     */
   floorCount?: number;
   estimateClass: PursuitInputEstimateClass;
   deliveryMethod: PursuitInputDeliveryMethod;
@@ -873,6 +902,10 @@ export const PursuitUpdateLaborMode = {
 export interface PursuitUpdate {
   name?: string;
   clientName?: string;
+  /**
+     * @minimum 0
+     * @maximum 10
+     */
   stage?: number;
   estimateClass?: PursuitUpdateEstimateClass;
   goNoGoDecision?: PursuitUpdateGoNoGoDecision;
@@ -1021,17 +1054,49 @@ export const EstimateItemInputConfidenceGrade = {
 } as const;
 
 export interface EstimateItemInput {
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
   csiDivision: string;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
   csiCode: string;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
   description: string;
+  /**
+     * @minimum 0
+     * @maximum 1000000000
+     */
   quantity: number;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
   unit: string;
+  /**
+     * @minimum 0
+     * @maximum 100000000
+     */
   unitCost: number;
   /** @nullable */
   laborRateOpenShop?: number | null;
   /** @nullable */
   laborRatePrevailing?: number | null;
+  /**
+     * @minimum -50
+     * @maximum 100
+     */
   escalationPct?: number;
+  /**
+     * @minLength 1
+     * @maxLength 1500
+     */
   sourceRef: string;
   confidenceGrade: EstimateItemInputConfidenceGrade;
   /** @nullable */
@@ -1049,13 +1114,45 @@ export const EstimateItemUpdateConfidenceGrade = {
 } as const;
 
 export interface EstimateItemUpdate {
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
   csiDivision?: string;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
   csiCode?: string;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
   description?: string;
+  /**
+     * @minimum 0
+     * @maximum 1000000000
+     */
   quantity?: number;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
   unit?: string;
+  /**
+     * @minimum 0
+     * @maximum 100000000
+     */
   unitCost?: number;
+  /**
+     * @minimum -50
+     * @maximum 100
+     */
   escalationPct?: number;
+  /**
+     * @minLength 1
+     * @maxLength 1500
+     */
   sourceRef?: string;
   confidenceGrade?: EstimateItemUpdateConfidenceGrade;
   /** @nullable */
@@ -1083,15 +1180,51 @@ export interface CommercialInputs {
 }
 
 export interface CommercialInputsUpdate {
+  /**
+     * @minimum 0
+     * @maximum 50
+     */
   overheadPct?: number;
+  /**
+     * @minimum 0
+     * @maximum 50
+     */
   marginPct?: number;
+  /**
+     * @minimum 0
+     * @maximum 15
+     */
   bondRatePct?: number;
   bondTiered?: boolean;
+  /**
+     * @minimum 0
+     * @maximum 15
+     */
   insuranceRatePct?: number;
+  /**
+     * @minimum 0
+     * @maximum 15
+     */
   taxRatePct?: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
   designContingencyPct?: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
   constructionContingencyPct?: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
   escalationContingencyPct?: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
   ownerContingencyPct?: number;
   gmpMode?: boolean;
 }
@@ -1117,6 +1250,15 @@ export interface PricingScenario {
   iterations: number;
 }
 
+export interface GmpBreakdown {
+  costOfWork: number;
+  generalRequirements: number;
+  contingency: number;
+  fee: number;
+  bondInsuranceTax: number;
+  guaranteedMaximumPrice: number;
+}
+
 export type PursuitEstimateGradeBreakdown = {
   gradeAPct: number;
   gradeBPct: number;
@@ -1132,6 +1274,11 @@ export type PursuitEstimateIndicativeRange = {
 };
 
 export interface PursuitEstimate {
+  ownerContingencyAmount?: number;
+  ownerBudgetTotal?: number;
+  gmpBreakdown?: GmpBreakdown | null;
+  /** @nullable */
+  pricingError?: string | null;
   pursuitId: number;
   version: number;
   items: EstimateLineItem[];
@@ -1580,8 +1727,10 @@ export interface ShadowRun {
   variancePct: number;
   smeRubricGrade: ShadowRunSmeRubricGrade;
   smeNotes: string;
-  latencyMs: number;
-  estimatedCostUsd: number;
+  /** @nullable */
+  latencyMs: number | null;
+  /** @nullable */
+  estimatedCostUsd: number | null;
   createdAt: string;
 }
 
@@ -1727,11 +1876,31 @@ export const FirmSettingsUpdatePricingDisplayMode = {
 export interface FirmSettingsUpdate {
   firmName?: string;
   defaultProfile?: FirmSettingsUpdateDefaultProfile;
+  /**
+     * @minimum 0
+     * @maximum 50
+     */
   defaultOverheadPct?: number;
+  /**
+     * @minimum 0
+     * @maximum 50
+     */
   defaultMarginPct?: number;
   pricingDisplayMode?: FirmSettingsUpdatePricingDisplayMode;
+  /**
+     * @minimum 0
+     * @maximum 15
+     */
   defaultBondRatePct?: number;
+  /**
+     * @minimum 0
+     * @maximum 15
+     */
   defaultInsuranceRatePct?: number;
+  /**
+     * @minimum 0
+     * @maximum 15
+     */
   defaultTaxRatePct?: number;
   defaultEstimatorOfRecord?: string;
   defaultPrincipalApprover?: string;
@@ -1741,9 +1910,24 @@ export interface FirmSettingsUpdate {
   scheduledJobsEnabled?: boolean;
 }
 
+export type ListCostRatesParams = {
+  /** Return every revision of one record */
+  key?: string;
+};
+
 export type ListPursuitsParams = {
   status?: string;
   state?: string;
+};
+
+export type ListPursuitMessagesParams = {
+  /** Return messages older than this id */
+  before?: number;
+  /**
+   * @minimum 1
+   * @maximum 200
+   */
+  limit?: number;
 };
 
 export type ListMemoryPagesParams = {

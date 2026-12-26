@@ -1,6 +1,7 @@
 import app from "./app";
 import { logger } from "./lib/logger";
 import { ensureSeedData } from "./lib/seedData";
+import { runDataMigrations } from "./lib/migrations";
 
 const rawPort = process.env["PORT"];
 
@@ -16,12 +17,19 @@ if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
 
-app.listen(port, (err) => {
-  if (err) {
-    logger.error({ err }, "Error listening on port");
+// Fail closed: if existing records cannot be carried over, do not serve an empty library.
+runDataMigrations()
+  .then(() => ensureSeedData())
+  .then(() => {
+    app.listen(port, (err) => {
+      if (err) {
+        logger.error({ err }, "Error listening on port");
+        process.exit(1);
+      }
+      logger.info({ port }, "Server listening");
+    });
+  })
+  .catch((err) => {
+    logger.error({ err }, "Startup failed");
     process.exit(1);
-  }
-
-  logger.info({ port }, "Server listening");
-  void ensureSeedData();
-});
+  });

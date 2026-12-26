@@ -1,3 +1,4 @@
+import { useMe } from "@/lib/me";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { BookOpenText, Save } from "lucide-react";
@@ -20,7 +21,8 @@ export default function SkillsPage() {
   const skill = useGetSkill(slug, { query: { enabled: !!slug, queryKey: getGetSkillQueryKey(slug) } });
   const upd = useUpdateSkill();
   const [content, setContent] = useState("");
-  const [by, setBy] = useState("");
+  const me = useMe();
+  const [by] = useState(me.name);
   const [note, setNote] = useState("");
 
   useEffect(() => { if (!slug && list.data?.length) setSlug(list.data[0].slug); }, [list.data, slug]);
@@ -70,7 +72,7 @@ export default function SkillsPage() {
                 <div className="mb-2 font-mono text-[10px] text-muted-foreground">Last updated {dateTime(skill.data.updatedAt)} · {content.length.toLocaleString()} chars</div>
                 <Textarea value={content} onChange={(e) => setContent(e.target.value)} className="min-h-[440px] resize-y bg-background/60 font-mono text-[12.5px] leading-relaxed" spellCheck={false} data-testid="input-skill-content" />
                 <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-[200px_1fr_auto] md:items-end">
-                  <Field label="Updated by"><Input value={by} onChange={(e) => setBy(e.target.value)} placeholder="Your name" data-testid="input-skill-by" /></Field>
+                  <Field label="Updated by"><Input readOnly value={by} data-testid="input-skill-by" /></Field>
                   <Field label="Change note"><Input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Tightened sub-bid leveling exclusions" data-testid="input-skill-note" /></Field>
                   <div className="flex gap-2">
                     <Button variant="outline" disabled={!dirty} onClick={() => setContent(skill.data!.content)} data-testid="button-revert-skill">Revert</Button>

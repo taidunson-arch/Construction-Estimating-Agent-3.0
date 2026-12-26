@@ -1,3 +1,5 @@
+import { useClerk } from "@clerk/react";
+import { useMe } from "@/lib/me";
 import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { SlidersHorizontal, BookMarked, LayoutGrid, BookOpenText, Brain, Scale, ShieldCheck, Settings2, Rocket, Menu, X, BookOpen } from "lucide-react";
@@ -18,12 +20,25 @@ const NAV = [
 ];
 
 function Health() {
-  const { data, isError, isLoading } = useHealthCheck({ query: { queryKey: getHealthCheckQueryKey(), refetchInterval: 30000 } });
+  const { data, isError, isLoading } = useHealthCheck({ query: { queryKey: getHealthCheckQueryKey(), refetchOnWindowFocus: true } });
   const ok = !isError && data?.status;
   return (
     <div className="flex items-center gap-2 text-[11px] text-sidebar-foreground/70" data-testid="status-health">
       <span className={cn("h-1.5 w-1.5 rounded-full", isLoading ? "bg-sidebar-foreground/40" : ok ? "bg-[hsl(140_40%_60%)]" : "bg-destructive")} />
       {isLoading ? "Probing engine" : ok ? "Engine online" : "Engine offline"}
+    </div>
+  );
+}
+
+function Account() {
+  const me = useMe();
+  const { signOut } = useClerk();
+  return (
+    <div className="flex items-center justify-between gap-2 text-[11px] text-sidebar-foreground/75">
+      <span className="truncate" title={me.email}>{me.name} · {me.role}</span>
+      <button type="button" className="shrink-0 underline" onClick={() => signOut({ redirectUrl: import.meta.env.BASE_URL })} data-testid="button-sign-out">
+        Sign out
+      </button>
     </div>
   );
 }
@@ -86,6 +101,7 @@ export function Layout({ children }: { children: ReactNode }) {
             Agent prepares drafts only. Bid release requires named human sign-off.
           </p>
           <Health />
+          <Account />
         </div>
       </aside>
 
@@ -98,7 +114,7 @@ export function Layout({ children }: { children: ReactNode }) {
       {open && (
         <div className="fixed inset-x-0 top-[60px] max-h-[calc(100dvh-60px)] overflow-y-auto z-30 rounded-b-2xl bg-sidebar px-3 pb-4 shadow-xl reveal md:hidden">
           <NavItems onNav={() => setOpen(false)} />
-          <div className="px-3 pt-3"><Health /></div>
+          <div className="space-y-2 px-3 pt-3"><Health /><Account /></div>
         </div>
       )}
 

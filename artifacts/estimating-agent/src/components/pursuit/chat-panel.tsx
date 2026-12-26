@@ -1,8 +1,10 @@
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Send, FileSpreadsheet, FileText, Download, Sparkles, Square } from "lucide-react";
 import {
-  useListPursuitMessages,
+  useListPursuitMessages, listPursuitMessages,
   getListPursuitMessagesQueryKey,
   getGetPursuitEstimateQueryKey,
   getGetPursuitQueryKey,
@@ -16,6 +18,7 @@ import { Tag, Rows, ErrorState } from "@/components/kit";
 import { cn } from "@/lib/utils";
 import { dateTime } from "@/lib/format";
 
+const PAGE = 100;
 const QUICK = [
   {label:'Compare history',hint:'historical-pricing',prompt:'Compare our estimate with historical costs. Cite comparable projects and flag unit costs outside the range and possible scope gaps. Do not change the estimate.'},
   { label: "Go / No-Go", hint: "go-no-go", prompt: "Run a Go/No-Go assessment for this pursuit and give me a scored recommendation." },
@@ -54,7 +57,11 @@ function Bubble({ role, content, skills, attachments, at, streaming, msg, pursui
         <div className="flex flex-wrap gap-1">{skills.map((s) => <Tag key={s} tone="ink">{s}</Tag>)}</div>
       )}
       <div className={cn("max-w-[92%] whitespace-pre-wrap rounded-lg px-3 py-2 text-[13px] leading-relaxed", user ? "bg-primary text-primary-foreground" : "border border-card-border bg-background/70", streaming && "caret-blink")}>
-        {content || (streaming ? "" : "(empty)")}
+        {!content ? (streaming ? "" : "(empty)") : user ? content : (
+          <div className="prose prose-sm max-w-none whitespace-normal text-[13px] text-foreground [&_table]:block [&_table]:overflow-x-auto">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
+          </div>
+        )}
       </div>
       {live && <LiveTrace tools={live} />}
       {attachments.length > 0 && <div className="grid w-full max-w-[92%] gap-1.5">{attachments.map((a) => <Attachment key={a.url + a.label} a={a} />)}</div>}
@@ -66,7 +73,7 @@ function Bubble({ role, content, skills, attachments, at, streaming, msg, pursui
 
 export function ChatPanel({ pursuitId }: { pursuitId: number }) {
   const qc = useQueryClient();
-  const msgs = useListPursuitMessages(pursuitId, { query: { enabled: !!pursuitId, queryKey: getListPursuitMessagesQueryKey(pursuitId) } });
+  const msgs = useListPursuitMessages(pursuitId, undefined, { query: { enabled: !!pursuitId, queryKey: getListPursuitMessagesQueryKey(pursuitId) } });
   const [input, setInput] = useState("");
   const [hint, setHint] = useState<string | null>(null);
   const [streaming, setStreaming] = useState(false);
@@ -104,7 +111,10 @@ export function ChatPanel({ pursuitId }: { pursuitId: number }) {
         body: JSON.stringify({ content, skillHint }),
         signal: ctrl.signal,
       });
-      if (!res.ok || !res.body) throw new Error(`Agent responded ${res.status}`);
+      if (!res.ok || !res.body) {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(body?.error ?? `Agent responded ${res.status}`);
+      }
       const reader = res.body.getReader();
       const dec = new TextDecoder();
       let buf = "";
@@ -145,7 +155,23 @@ export function ChatPanel({ pursuitId }: { pursuitId: number }) {
     }
   };
 
-  const list = msgs.data ?? [];
+  const [older, setOlder] = useState<{ pursuitId: number; rows: AgentMessage[]; done: boolean }>({ pursuitId, rows: [], done: false });
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const recent = msgs.data ?? [];
+  const earlier = older.pursuitId === pursuitId ? older.rows.filter((m) => !recent.length || m.id < recent[0]!.id) : [];
+  const list = [...earlier, ...recent];
+  const mayHaveMore = recent.length >= PAGE && !(older.pursuitId === pursuitId && older.done);
+  const loadEarlier = async () => {
+    setLoadingOlder(true);
+    try {
+      const rows = await listPursuitMessages(pursuitId, { before: list[0]!.id, limit: PAGE });
+      setOlder({ pursuitId, rows: [...rows, ...earlier], done: rows.length < PAGE });
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setLoadingOlder(false);
+    }
+  };
 
   return (
     <div className="flex h-[calc(100dvh-220px)] min-h-[520px] flex-col overflow-hidden rounded-2xl border border-card-border bg-card shadow-sm">
@@ -162,6 +188,11 @@ export function ChatPanel({ pursuitId }: { pursuitId: number }) {
           </div>
         ) : (
           <>
+            {mayHaveMore && (
+              <button type="button" disabled={loadingOlder} onClick={loadEarlier} className="mx-auto block text-xs font-semibold text-primary underline" data-testid="button-load-earlier">
+                {loadingOlder ? "Loading…" : "Load earlier messages"}
+              </button>
+            )}
             {list.map((m) => <Bubble key={m.id} role={m.role} content={m.content} skills={m.loadedSkills} attachments={m.attachments} at={m.createdAt} msg={m.role === "assistant" ? m : undefined} pursuitId={pursuitId} />)}
             {pendingUser && <Bubble role="user" content={pendingUser} skills={[]} attachments={[]} />}
             {pendingUser && <Bubble role="assistant" content={draft} skills={skills} attachments={atts} streaming={streaming} live={tools} />}

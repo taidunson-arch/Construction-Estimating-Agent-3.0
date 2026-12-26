@@ -8,17 +8,49 @@
 import type { EstimateItemInputConfidenceGrade } from './estimateItemInputConfidenceGrade';
 
 export interface EstimateItemInput {
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
   csiDivision: string;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
   csiCode: string;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
   description: string;
+  /**
+     * @minimum 0
+     * @maximum 1000000000
+     */
   quantity: number;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
   unit: string;
+  /**
+     * @minimum 0
+     * @maximum 100000000
+     */
   unitCost: number;
   /** @nullable */
   laborRateOpenShop?: number | null;
   /** @nullable */
   laborRatePrevailing?: number | null;
+  /**
+     * @minimum -50
+     * @maximum 100
+     */
   escalationPct?: number;
+  /**
+     * @minLength 1
+     * @maxLength 1500
+     */
   sourceRef: string;
   confidenceGrade: EstimateItemInputConfidenceGrade;
   /** @nullable */

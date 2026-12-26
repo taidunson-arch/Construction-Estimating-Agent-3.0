@@ -3,9 +3,9 @@ import {
   historyError,
   historyKey,
 } from "@workspace/masterformat/history";
-import { randomUUID } from "node:crypto";
-import { desc, eq, sql } from "drizzle-orm";
-import { auditLogTable, db } from "@workspace/db";
+import { createHash, randomUUID } from "node:crypto";
+import { sql } from "drizzle-orm";
+import { db } from "@workspace/db";
 import { classifyCode } from "@workspace/masterformat";
 import {
   SaveCostRateResponse,
@@ -16,7 +16,7 @@ import {
 import { appendAuditEntry, type AuditTransaction } from "./auditLog";
 import book from "../../../../estimates/sitka-apartments-2026/boli-rates-2026-09-03.json" with { type: "json" };
 
-const entity = "regional_cost_rate";
+import { RATE_ENTITY, readRecords, writeRecord } from "./records";
 const reference = (
   key: string,
   actor: string,
@@ -103,20 +103,21 @@ export const referenceRates = [
   ),
 ];
 
-export async function listRates(client: typeof db | AuditTransaction = db) {
-  const rows = await client
-    .select()
-    .from(auditLogTable)
-    .where(eq(auditLogTable.entityType, entity))
-    .orderBy(desc(auditLogTable.id));
-  return rows.map((r) =>
-    SaveCostRateResponse.parse({
-      ...JSON.parse(r.detail),
-      actor: r.actor,
-      revision: r.id,
-      recorded: r.createdAt.toISOString(),
-    }),
-  );
+function toRate(row: Awaited<ReturnType<typeof readRecords>>[number]) {
+  return SaveCostRateResponse.parse({
+    ...row.data,
+    key: row.recordKey,
+    actor: row.actor,
+    revision: row.id,
+    recorded: row.createdAt.toISOString(),
+  });
+}
+/** Latest revision of each record. Pass a key to get that record's full history. */
+export async function listRates(
+  client: typeof db | AuditTransaction = db,
+  filter: { key?: string } = {},
+) {
+  return (await readRecords(client, RATE_ENTITY, filter)).map(toRate);
 }
 const dateOK = (s: string) =>
   /^\d{4}-\d\d-\d\d$/.test(s) &&
@@ -161,7 +162,11 @@ export function rateError(input: CostRateInput) {
   if (r.kind === "reference") return "Published references are read-only.";
   return null;
 }
-export async function saveRate(tx: AuditTransaction, input: CostRateInput) {
+export async function saveRate(
+  tx: AuditTransaction,
+  input: CostRateInput,
+  options: { audit?: boolean; isNew?: boolean } = {},
+) {
   const { item: r } = input;
   for (const k of [
     "market",
@@ -184,7 +189,7 @@ export async function saveRate(tx: AuditTransaction, input: CostRateInput) {
   if (r.section) r.section = classifyCode(r.section, "2018").code!;
   await tx.execute(sql`select pg_advisory_xact_lock(593418)`);
   const current = input.key
-    ? (await listRates(tx)).find((e) => e.key === input.key)
+    ? (await listRates(tx, { key: input.key }))[0]
     : undefined;
   if (
     input.key
@@ -196,28 +201,27 @@ export async function saveRate(tx: AuditTransaction, input: CostRateInput) {
       error: "Rate changed or unavailable. Refresh and reopen the record.",
     };
   const key = current?.key ?? randomUUID();
-  const event = await appendAuditEntry(
-    {
-      entityType: entity,
-      action: input.archived
-        ? "cost_rate_archived"
-        : current
-          ? "cost_rate_revised"
-          : "cost_rate_added",
-      actor: input.actor.trim(),
-      detail: JSON.stringify({ ...input, key }),
-    },
-    tx,
-  );
-  return {
-    rate: SaveCostRateResponse.parse({
-      ...input,
-      key,
-      actor: event.actor,
-      revision: event.id,
-      recorded: event.createdAt.toISOString(),
-    }),
-  };
+  const row = await writeRecord(tx, {
+    entityType: RATE_ENTITY,
+    recordKey: key,
+    actor: input.actor.trim(),
+    data: { ...input, key },
+  });
+  if (options.audit !== false)
+    await appendAuditEntry(
+      {
+        entityType: RATE_ENTITY,
+        action: input.archived
+          ? "cost_rate_archived"
+          : current
+            ? "cost_rate_revised"
+            : "cost_rate_added",
+        actor: row.actor,
+        detail: JSON.stringify({ ...input, key, revision: row.id }),
+      },
+      tx,
+    );
+  return { rate: toRate(row) };
 }
 
 // One lock covers deduplication and writes. Reject the entire batch on invalid data.
@@ -240,20 +244,35 @@ export async function importHistory(
       .filter((r) => historical(r.item.kind))
       .map((r) => historyKey(r.item)),
   );
-  let saved = 0;
+  const revisions: number[] = [];
+  const hash = createHash("sha256");
   for (const item of items) {
     const key = historyKey(item);
     if (seen.has(key)) continue;
-    const result = await saveRate(tx, {
-      actor,
-      key: "",
-      revision: 0,
-      item,
-      archived: false,
-    });
+    const result = await saveRate(
+      tx,
+      { actor, key: "", revision: 0, item, archived: false },
+      { audit: false },
+    );
     if (!result.rate) throw new RangeError(result.error);
     seen.add(key);
-    saved++;
+    revisions.push(result.rate.revision);
+    hash.update(JSON.stringify(result.rate.item));
   }
-  return { saved, duplicates: items.length - saved };
+  // One chain entry for the batch, written last so the app-wide lock is held briefly.
+  if (revisions.length)
+    await appendAuditEntry(
+      {
+        entityType: "cost_rate_batch",
+        action: "cost_history_imported",
+        actor: actor.trim(),
+        detail: JSON.stringify({
+          count: revisions.length,
+          revisions,
+          sha256: hash.digest("hex"),
+        }),
+      },
+      tx,
+    );
+  return { saved: revisions.length, duplicates: items.length - revisions.length };
 }

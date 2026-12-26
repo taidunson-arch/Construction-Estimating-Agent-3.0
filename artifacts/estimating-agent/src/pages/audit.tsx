@@ -19,7 +19,7 @@ export default function AuditPage() {
   const params = { limit: 200, ...(pid ? { pursuitId: Number(pid) } : {}) };
   const log = useListAuditLog(params, { query: { queryKey: getListAuditLogQueryKey(params) } });
   const pursuits = useListPursuits();
-  const bt = useListBacktests({query:{staleTime:0,refetchInterval:60000}});
+  const bt = useListBacktests({query:{staleTime:0,refetchOnWindowFocus:true}});
 
   const b = bt.data;
 

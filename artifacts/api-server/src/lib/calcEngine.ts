@@ -81,6 +81,17 @@ export interface ComputedEstimate {
     highPct: number;
     standard: string;
   };
+  ownerContingencyAmount?: number;
+  ownerBudgetTotal?: number;
+  gmpBreakdown?: {
+    costOfWork: number;
+    generalRequirements: number;
+    contingency: number;
+    fee: number;
+    bondInsuranceTax: number;
+    guaranteedMaximumPrice: number;
+  } | null;
+  pricingError?: string | null;
 }
 
 export function round2(n: number): number {
@@ -287,16 +298,39 @@ export function computeFullEstimate(
       escalationContingencyAmount
   );
 
-  const selectedScenario = solveCommercialPrice(
-    totalCostBasis,
-    commercial.marginPct,
-    commercial.bondRatePct,
-    commercial.bondTiered,
-    commercial.insuranceRatePct,
-    commercial.taxRatePct,
-    gsf,
-    unitCount
-  );
+  // A value saved before validation existed must not take down every page that lists
+  // pursuits. Report it instead; the audit blocks release while it stands.
+  let pricingError: string | undefined;
+  const solve = (margin: number) =>
+    solveCommercialPrice(
+      totalCostBasis,
+      margin,
+      commercial.bondRatePct,
+      commercial.bondTiered,
+      commercial.insuranceRatePct,
+      commercial.taxRatePct,
+      gsf,
+      unitCount
+    );
+  let selectedScenario: ComputedScenario;
+  try {
+    selectedScenario = solve(commercial.marginPct);
+  } catch (err) {
+    pricingError = err instanceof Error ? err.message : "Pricing inputs are invalid.";
+    selectedScenario = {
+      marginPct: commercial.marginPct,
+      equivalentMarkupPct: 0,
+      costBasis: totalCostBasis,
+      bondAmount: 0,
+      insuranceAmount: 0,
+      taxAmount: 0,
+      profitAmount: 0,
+      sellingPrice: 0,
+      pricePerGsf: 0,
+      pricePerUnit: 0,
+      iterations: 0,
+    };
+  }
 
   const scenarioMargins = [8, 10, 12, 15];
   if (!scenarioMargins.includes(commercial.marginPct)) {
@@ -304,18 +338,43 @@ export function computeFullEstimate(
     scenarioMargins.sort((a, b) => a - b);
   }
 
-  const scenarios = scenarioMargins.map((m) =>
-    solveCommercialPrice(
-      totalCostBasis,
-      m,
-      commercial.bondRatePct,
-      commercial.bondTiered,
-      commercial.insuranceRatePct,
-      commercial.taxRatePct,
-      gsf,
-      unitCount
-    )
+  const scenarios = scenarioMargins.flatMap((m) => {
+    try {
+      return [solve(m)];
+    } catch {
+      return [];
+    }
+  });
+
+  // Owner contingency sits outside the contractor's price: it is the owner's own reserve.
+  const ownerContingencyAmount = round2(
+    selectedScenario.sellingPrice * (commercial.ownerContingencyPct / 100)
   );
+  const generalRequirements = round2(
+    items
+      .filter((i) => i.csiDivision.trim().startsWith("01"))
+      .reduce((n, i) => n + i.extendedCost, 0)
+  );
+  // GMP presentation splits the same price; it never changes the total.
+  const contingency = round2(
+    designContingencyAmount + constructionContingencyAmount + escalationContingencyAmount
+  );
+  const gmpBreakdown = commercial.gmpMode
+    ? {
+        costOfWork: round2(directCostSubtotal - generalRequirements),
+        generalRequirements,
+        contingency,
+        fee: round2(overheadAmount + selectedScenario.profitAmount),
+        bondInsuranceTax: round2(
+          selectedScenario.sellingPrice -
+            directCostSubtotal -
+            contingency -
+            overheadAmount -
+            selectedScenario.profitAmount
+        ),
+        guaranteedMaximumPrice: selectedScenario.sellingPrice,
+      }
+    : null;
 
   const range = getAaceIndicativeRange(estimateClass);
   const indicativeRange = {
@@ -346,6 +405,10 @@ export function computeFullEstimate(
       gradeCPct: directCostSubtotal > 0 ? round2((gradeC / directCostSubtotal) * 100) : 0,
     },
     indicativeRange,
+    ownerContingencyAmount,
+    ownerBudgetTotal: round2(selectedScenario.sellingPrice + ownerContingencyAmount),
+    gmpBreakdown,
+    pricingError: pricingError ?? null,
   };
 }
 

@@ -8,11 +8,17 @@
 import type { CommercialInputs } from './commercialInputs';
 import type { DivisionRollup } from './divisionRollup';
 import type { EstimateLineItem } from './estimateLineItem';
+import type { GmpBreakdown } from './gmpBreakdown';
 import type { PricingScenario } from './pricingScenario';
 import type { PursuitEstimateGradeBreakdown } from './pursuitEstimateGradeBreakdown';
 import type { PursuitEstimateIndicativeRange } from './pursuitEstimateIndicativeRange';
 
 export interface PursuitEstimate {
+  ownerContingencyAmount?: number;
+  ownerBudgetTotal?: number;
+  gmpBreakdown?: GmpBreakdown | null;
+  /** @nullable */
+  pricingError?: string | null;
   pursuitId: number;
   version: number;
   items: EstimateLineItem[];

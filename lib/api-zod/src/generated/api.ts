@@ -576,6 +576,10 @@ export const ImportCostHistoryResponse = zod.object({
 })
 
 
+export const ListCostRatesQueryParams = zod.object({
+  "key": zod.coerce.string().optional().describe('Return every revision of one record')
+})
+
 export const listCostRatesResponseItemMarketMax = 80;
 
 export const listCostRatesResponseItemProjectMax = 120;
@@ -1293,10 +1297,13 @@ export const createPursuitBodyNameMin = 1;
 export const createPursuitBodyClientNameMin = 1;
 
 export const createPursuitBodyGsfMin = 1000;
+export const createPursuitBodyGsfMax = 100000000;
 
 export const createPursuitBodyUnitCountMin = 0;
+export const createPursuitBodyUnitCountMax = 100000;
 
 export const createPursuitBodyFloorCountMin = 1;
+export const createPursuitBodyFloorCountMax = 200;
 
 
 
@@ -1306,9 +1313,9 @@ export const CreatePursuitBody = zod.object({
   "projectType": zod.enum(['multifamily', 'mixed_use', 'adaptive_reuse', 'substantial_rehab']),
   "locationState": zod.enum(['OR', 'CA', 'WA']),
   "jurisdiction": zod.string(),
-  "gsf": zod.int().min(createPursuitBodyGsfMin),
-  "unitCount": zod.int().min(createPursuitBodyUnitCountMin).optional(),
-  "floorCount": zod.int().min(createPursuitBodyFloorCountMin).optional(),
+  "gsf": zod.int().min(createPursuitBodyGsfMin).max(createPursuitBodyGsfMax),
+  "unitCount": zod.int().min(createPursuitBodyUnitCountMin).max(createPursuitBodyUnitCountMax).optional(),
+  "floorCount": zod.int().min(createPursuitBodyFloorCountMin).max(createPursuitBodyFloorCountMax).optional(),
   "estimateClass": zod.enum(['class_5', 'class_4', 'class_3', 'class_2', 'class_1']),
   "deliveryMethod": zod.enum(['hard_bid', 'gmp', 'negotiated', 'budget']),
   "fundingSources": zod.array(zod.string()).optional(),
@@ -1393,10 +1400,15 @@ export const UpdatePursuitParams = zod.object({
   "id": zod.coerce.number().int()
 })
 
+export const updatePursuitBodyStageMin = 0;
+export const updatePursuitBodyStageMax = 10;
+
+
+
 export const UpdatePursuitBody = zod.object({
   "name": zod.string().optional(),
   "clientName": zod.string().optional(),
-  "stage": zod.int().optional(),
+  "stage": zod.int().min(updatePursuitBodyStageMin).max(updatePursuitBodyStageMax).optional(),
   "estimateClass": zod.enum(['class_5', 'class_4', 'class_3', 'class_2', 'class_1']).optional(),
   "goNoGoDecision": zod.enum(['pending', 'go', 'no_go']).optional(),
   "goNoGoScore": zod.int().nullish(),
@@ -1452,6 +1464,16 @@ export const DeletePursuitResponse = zod.void()
  */
 export const ListPursuitMessagesParams = zod.object({
   "id": zod.coerce.number().int()
+})
+
+export const listPursuitMessagesQueryLimitMin = 1;
+export const listPursuitMessagesQueryLimitMax = 200;
+
+
+
+export const ListPursuitMessagesQueryParams = zod.object({
+  "before": zod.coerce.number().int().optional().describe('Return messages older than this id'),
+  "limit": zod.coerce.number().int().min(listPursuitMessagesQueryLimitMin).max(listPursuitMessagesQueryLimitMax).optional()
 })
 
 export const ListPursuitMessagesResponseItem = zod.object({
@@ -1564,6 +1586,17 @@ export const GetPursuitEstimateParams = zod.object({
 })
 
 export const GetPursuitEstimateResponse = zod.object({
+  "ownerContingencyAmount": zod.number().optional(),
+  "ownerBudgetTotal": zod.number().optional(),
+  "gmpBreakdown": zod.union([zod.object({
+  "costOfWork": zod.number(),
+  "generalRequirements": zod.number(),
+  "contingency": zod.number(),
+  "fee": zod.number(),
+  "bondInsuranceTax": zod.number(),
+  "guaranteedMaximumPrice": zod.number()
+}),zod.null()]).optional(),
+  "pricingError": zod.string().nullish(),
   "pursuitId": zod.int(),
   "version": zod.int(),
   "items": zod.array(zod.object({
@@ -1657,17 +1690,43 @@ export const CreateEstimateItemParams = zod.object({
   "id": zod.coerce.number().int()
 })
 
+export const createEstimateItemBodyCsiDivisionMin = 1;
+export const createEstimateItemBodyCsiDivisionMax = 300;
+
+export const createEstimateItemBodyCsiCodeMin = 1;
+export const createEstimateItemBodyCsiCodeMax = 300;
+
+export const createEstimateItemBodyDescriptionMin = 1;
+export const createEstimateItemBodyDescriptionMax = 300;
+
+export const createEstimateItemBodyQuantityMin = 0;
+export const createEstimateItemBodyQuantityMax = 1000000000;
+
+export const createEstimateItemBodyUnitMin = 1;
+export const createEstimateItemBodyUnitMax = 300;
+
+export const createEstimateItemBodyUnitCostMin = 0;
+export const createEstimateItemBodyUnitCostMax = 100000000;
+
+export const createEstimateItemBodyEscalationPctMin = -50;
+export const createEstimateItemBodyEscalationPctMax = 100;
+
+export const createEstimateItemBodySourceRefMin = 1;
+export const createEstimateItemBodySourceRefMax = 1500;
+
+
+
 export const CreateEstimateItemBody = zod.object({
-  "csiDivision": zod.string(),
-  "csiCode": zod.string(),
-  "description": zod.string(),
-  "quantity": zod.number(),
-  "unit": zod.string(),
-  "unitCost": zod.number(),
+  "csiDivision": zod.string().min(createEstimateItemBodyCsiDivisionMin).max(createEstimateItemBodyCsiDivisionMax),
+  "csiCode": zod.string().min(createEstimateItemBodyCsiCodeMin).max(createEstimateItemBodyCsiCodeMax),
+  "description": zod.string().min(createEstimateItemBodyDescriptionMin).max(createEstimateItemBodyDescriptionMax),
+  "quantity": zod.number().min(createEstimateItemBodyQuantityMin).max(createEstimateItemBodyQuantityMax),
+  "unit": zod.string().min(createEstimateItemBodyUnitMin).max(createEstimateItemBodyUnitMax),
+  "unitCost": zod.number().min(createEstimateItemBodyUnitCostMin).max(createEstimateItemBodyUnitCostMax),
   "laborRateOpenShop": zod.number().nullish(),
   "laborRatePrevailing": zod.number().nullish(),
-  "escalationPct": zod.number().optional(),
-  "sourceRef": zod.string(),
+  "escalationPct": zod.number().min(createEstimateItemBodyEscalationPctMin).max(createEstimateItemBodyEscalationPctMax).optional(),
+  "sourceRef": zod.string().min(createEstimateItemBodySourceRefMin).max(createEstimateItemBodySourceRefMax),
   "confidenceGrade": zod.enum(['A', 'B', 'C']),
   "quoteValidUntil": zod.string().nullish(),
   "isAiUnconfirmed": zod.boolean().optional()
@@ -1701,15 +1760,41 @@ export const UpdateEstimateItemParams = zod.object({
   "itemId": zod.coerce.number().int()
 })
 
+export const updateEstimateItemBodyCsiDivisionMin = 1;
+export const updateEstimateItemBodyCsiDivisionMax = 300;
+
+export const updateEstimateItemBodyCsiCodeMin = 1;
+export const updateEstimateItemBodyCsiCodeMax = 300;
+
+export const updateEstimateItemBodyDescriptionMin = 1;
+export const updateEstimateItemBodyDescriptionMax = 300;
+
+export const updateEstimateItemBodyQuantityMin = 0;
+export const updateEstimateItemBodyQuantityMax = 1000000000;
+
+export const updateEstimateItemBodyUnitMin = 1;
+export const updateEstimateItemBodyUnitMax = 300;
+
+export const updateEstimateItemBodyUnitCostMin = 0;
+export const updateEstimateItemBodyUnitCostMax = 100000000;
+
+export const updateEstimateItemBodyEscalationPctMin = -50;
+export const updateEstimateItemBodyEscalationPctMax = 100;
+
+export const updateEstimateItemBodySourceRefMin = 1;
+export const updateEstimateItemBodySourceRefMax = 1500;
+
+
+
 export const UpdateEstimateItemBody = zod.object({
-  "csiDivision": zod.string().optional(),
-  "csiCode": zod.string().optional(),
-  "description": zod.string().optional(),
-  "quantity": zod.number().optional(),
-  "unit": zod.string().optional(),
-  "unitCost": zod.number().optional(),
-  "escalationPct": zod.number().optional(),
-  "sourceRef": zod.string().optional(),
+  "csiDivision": zod.string().min(updateEstimateItemBodyCsiDivisionMin).max(updateEstimateItemBodyCsiDivisionMax).optional(),
+  "csiCode": zod.string().min(updateEstimateItemBodyCsiCodeMin).max(updateEstimateItemBodyCsiCodeMax).optional(),
+  "description": zod.string().min(updateEstimateItemBodyDescriptionMin).max(updateEstimateItemBodyDescriptionMax).optional(),
+  "quantity": zod.number().min(updateEstimateItemBodyQuantityMin).max(updateEstimateItemBodyQuantityMax).optional(),
+  "unit": zod.string().min(updateEstimateItemBodyUnitMin).max(updateEstimateItemBodyUnitMax).optional(),
+  "unitCost": zod.number().min(updateEstimateItemBodyUnitCostMin).max(updateEstimateItemBodyUnitCostMax).optional(),
+  "escalationPct": zod.number().min(updateEstimateItemBodyEscalationPctMin).max(updateEstimateItemBodyEscalationPctMax).optional(),
+  "sourceRef": zod.string().min(updateEstimateItemBodySourceRefMin).max(updateEstimateItemBodySourceRefMax).optional(),
   "confidenceGrade": zod.enum(['A', 'B', 'C']).optional(),
   "quoteValidUntil": zod.string().nullish(),
   "isAiUnconfirmed": zod.boolean().optional()
@@ -1759,6 +1844,17 @@ export const GenerateParametricEstimateBody = zod.object({
 })
 
 export const GenerateParametricEstimateResponse = zod.object({
+  "ownerContingencyAmount": zod.number().optional(),
+  "ownerBudgetTotal": zod.number().optional(),
+  "gmpBreakdown": zod.union([zod.object({
+  "costOfWork": zod.number(),
+  "generalRequirements": zod.number(),
+  "contingency": zod.number(),
+  "fee": zod.number(),
+  "bondInsuranceTax": zod.number(),
+  "guaranteedMaximumPrice": zod.number()
+}),zod.null()]).optional(),
+  "pricingError": zod.string().nullish(),
   "pursuitId": zod.int(),
   "version": zod.int(),
   "items": zod.array(zod.object({
@@ -1852,21 +1948,61 @@ export const UpdateCommercialInputsParams = zod.object({
   "id": zod.coerce.number().int()
 })
 
+export const updateCommercialInputsBodyOverheadPctMin = 0;
+export const updateCommercialInputsBodyOverheadPctMax = 50;
+
+export const updateCommercialInputsBodyMarginPctMin = 0;
+export const updateCommercialInputsBodyMarginPctMax = 50;
+
+export const updateCommercialInputsBodyBondRatePctMin = 0;
+export const updateCommercialInputsBodyBondRatePctMax = 15;
+
+export const updateCommercialInputsBodyInsuranceRatePctMin = 0;
+export const updateCommercialInputsBodyInsuranceRatePctMax = 15;
+
+export const updateCommercialInputsBodyTaxRatePctMin = 0;
+export const updateCommercialInputsBodyTaxRatePctMax = 15;
+
+export const updateCommercialInputsBodyDesignContingencyPctMin = 0;
+export const updateCommercialInputsBodyDesignContingencyPctMax = 100;
+
+export const updateCommercialInputsBodyConstructionContingencyPctMin = 0;
+export const updateCommercialInputsBodyConstructionContingencyPctMax = 100;
+
+export const updateCommercialInputsBodyEscalationContingencyPctMin = 0;
+export const updateCommercialInputsBodyEscalationContingencyPctMax = 100;
+
+export const updateCommercialInputsBodyOwnerContingencyPctMin = 0;
+export const updateCommercialInputsBodyOwnerContingencyPctMax = 100;
+
+
+
 export const UpdateCommercialInputsBody = zod.object({
-  "overheadPct": zod.number().optional(),
-  "marginPct": zod.number().optional(),
-  "bondRatePct": zod.number().optional(),
+  "overheadPct": zod.number().min(updateCommercialInputsBodyOverheadPctMin).max(updateCommercialInputsBodyOverheadPctMax).optional(),
+  "marginPct": zod.number().min(updateCommercialInputsBodyMarginPctMin).max(updateCommercialInputsBodyMarginPctMax).optional(),
+  "bondRatePct": zod.number().min(updateCommercialInputsBodyBondRatePctMin).max(updateCommercialInputsBodyBondRatePctMax).optional(),
   "bondTiered": zod.boolean().optional(),
-  "insuranceRatePct": zod.number().optional(),
-  "taxRatePct": zod.number().optional(),
-  "designContingencyPct": zod.number().optional(),
-  "constructionContingencyPct": zod.number().optional(),
-  "escalationContingencyPct": zod.number().optional(),
-  "ownerContingencyPct": zod.number().optional(),
+  "insuranceRatePct": zod.number().min(updateCommercialInputsBodyInsuranceRatePctMin).max(updateCommercialInputsBodyInsuranceRatePctMax).optional(),
+  "taxRatePct": zod.number().min(updateCommercialInputsBodyTaxRatePctMin).max(updateCommercialInputsBodyTaxRatePctMax).optional(),
+  "designContingencyPct": zod.number().min(updateCommercialInputsBodyDesignContingencyPctMin).max(updateCommercialInputsBodyDesignContingencyPctMax).optional(),
+  "constructionContingencyPct": zod.number().min(updateCommercialInputsBodyConstructionContingencyPctMin).max(updateCommercialInputsBodyConstructionContingencyPctMax).optional(),
+  "escalationContingencyPct": zod.number().min(updateCommercialInputsBodyEscalationContingencyPctMin).max(updateCommercialInputsBodyEscalationContingencyPctMax).optional(),
+  "ownerContingencyPct": zod.number().min(updateCommercialInputsBodyOwnerContingencyPctMin).max(updateCommercialInputsBodyOwnerContingencyPctMax).optional(),
   "gmpMode": zod.boolean().optional()
 })
 
 export const UpdateCommercialInputsResponse = zod.object({
+  "ownerContingencyAmount": zod.number().optional(),
+  "ownerBudgetTotal": zod.number().optional(),
+  "gmpBreakdown": zod.union([zod.object({
+  "costOfWork": zod.number(),
+  "generalRequirements": zod.number(),
+  "contingency": zod.number(),
+  "fee": zod.number(),
+  "bondInsuranceTax": zod.number(),
+  "guaranteedMaximumPrice": zod.number()
+}),zod.null()]).optional(),
+  "pricingError": zod.string().nullish(),
   "pursuitId": zod.int(),
   "version": zod.int(),
   "items": zod.array(zod.object({
@@ -2727,8 +2863,8 @@ export const GetProductionReadinessResponse = zod.object({
   "variancePct": zod.number(),
   "smeRubricGrade": zod.enum(['pass', 'needs_revision', 'fail']),
   "smeNotes": zod.string(),
-  "latencyMs": zod.int(),
-  "estimatedCostUsd": zod.number(),
+  "latencyMs": zod.int().nullable(),
+  "estimatedCostUsd": zod.number().nullable(),
   "createdAt": zod.string()
 })),
   "shadowPassRatePct": zod.number(),
@@ -2779,8 +2915,8 @@ export const UpdateAcceptanceCriteriaResponse = zod.object({
   "variancePct": zod.number(),
   "smeRubricGrade": zod.enum(['pass', 'needs_revision', 'fail']),
   "smeNotes": zod.string(),
-  "latencyMs": zod.int(),
-  "estimatedCostUsd": zod.number(),
+  "latencyMs": zod.int().nullable(),
+  "estimatedCostUsd": zod.number().nullable(),
   "createdAt": zod.string()
 })),
   "shadowPassRatePct": zod.number(),
@@ -2811,8 +2947,8 @@ export const CreateShadowRunResponse = zod.object({
   "variancePct": zod.number(),
   "smeRubricGrade": zod.enum(['pass', 'needs_revision', 'fail']),
   "smeNotes": zod.string(),
-  "latencyMs": zod.int(),
-  "estimatedCostUsd": zod.number(),
+  "latencyMs": zod.int().nullable(),
+  "estimatedCostUsd": zod.number().nullable(),
   "createdAt": zod.string()
 })
 
@@ -2842,15 +2978,32 @@ export const GetFirmSettingsResponse = zod.object({
 /**
  * @summary Update Profile A firm defaults and sign-off matrix
  */
+export const updateFirmSettingsBodyDefaultOverheadPctMin = 0;
+export const updateFirmSettingsBodyDefaultOverheadPctMax = 50;
+
+export const updateFirmSettingsBodyDefaultMarginPctMin = 0;
+export const updateFirmSettingsBodyDefaultMarginPctMax = 50;
+
+export const updateFirmSettingsBodyDefaultBondRatePctMin = 0;
+export const updateFirmSettingsBodyDefaultBondRatePctMax = 15;
+
+export const updateFirmSettingsBodyDefaultInsuranceRatePctMin = 0;
+export const updateFirmSettingsBodyDefaultInsuranceRatePctMax = 15;
+
+export const updateFirmSettingsBodyDefaultTaxRatePctMin = 0;
+export const updateFirmSettingsBodyDefaultTaxRatePctMax = 15;
+
+
+
 export const UpdateFirmSettingsBody = zod.object({
   "firmName": zod.string().optional(),
   "defaultProfile": zod.enum(['profile_a', 'profile_b']).optional(),
-  "defaultOverheadPct": zod.number().optional(),
-  "defaultMarginPct": zod.number().optional(),
+  "defaultOverheadPct": zod.number().min(updateFirmSettingsBodyDefaultOverheadPctMin).max(updateFirmSettingsBodyDefaultOverheadPctMax).optional(),
+  "defaultMarginPct": zod.number().min(updateFirmSettingsBodyDefaultMarginPctMin).max(updateFirmSettingsBodyDefaultMarginPctMax).optional(),
   "pricingDisplayMode": zod.enum(['margin', 'markup']).optional(),
-  "defaultBondRatePct": zod.number().optional(),
-  "defaultInsuranceRatePct": zod.number().optional(),
-  "defaultTaxRatePct": zod.number().optional(),
+  "defaultBondRatePct": zod.number().min(updateFirmSettingsBodyDefaultBondRatePctMin).max(updateFirmSettingsBodyDefaultBondRatePctMax).optional(),
+  "defaultInsuranceRatePct": zod.number().min(updateFirmSettingsBodyDefaultInsuranceRatePctMin).max(updateFirmSettingsBodyDefaultInsuranceRatePctMax).optional(),
+  "defaultTaxRatePct": zod.number().min(updateFirmSettingsBodyDefaultTaxRatePctMin).max(updateFirmSettingsBodyDefaultTaxRatePctMax).optional(),
   "defaultEstimatorOfRecord": zod.string().optional(),
   "defaultPrincipalApprover": zod.string().optional(),
   "budgetPrincipalThreshold": zod.number().optional(),
@@ -3094,5 +3247,68 @@ export const RecordCalibrationResponse = zod.object({
 }),
   "factor": zod.number()
 })
+
+
+export const getMeResponseEmailMax = 200;
+
+export const getMeResponseNameMin = 2;
+export const getMeResponseNameMax = 100;
+
+
+
+export const GetMeResponse = zod.object({
+  "email": zod.email().max(getMeResponseEmailMax),
+  "name": zod.string().min(getMeResponseNameMin).max(getMeResponseNameMax),
+  "role": zod.enum(['principal', 'estimator', 'viewer'])
+})
+
+
+export const listUsersResponseEmailMax = 200;
+
+export const listUsersResponseNameMin = 2;
+export const listUsersResponseNameMax = 100;
+
+
+
+export const ListUsersResponseItem = zod.object({
+  "email": zod.email().max(listUsersResponseEmailMax),
+  "name": zod.string().min(listUsersResponseNameMin).max(listUsersResponseNameMax),
+  "role": zod.enum(['principal', 'estimator', 'viewer'])
+})
+export const ListUsersResponse = zod.array(ListUsersResponseItem)
+
+
+export const saveUserBodyEmailMax = 200;
+
+export const saveUserBodyNameMin = 2;
+export const saveUserBodyNameMax = 100;
+
+
+
+export const SaveUserBody = zod.object({
+  "email": zod.email().max(saveUserBodyEmailMax),
+  "name": zod.string().min(saveUserBodyNameMin).max(saveUserBodyNameMax),
+  "role": zod.enum(['principal', 'estimator', 'viewer'])
+})
+
+export const saveUserResponseEmailMax = 200;
+
+export const saveUserResponseNameMin = 2;
+export const saveUserResponseNameMax = 100;
+
+
+
+export const SaveUserResponse = zod.object({
+  "email": zod.email().max(saveUserResponseEmailMax),
+  "name": zod.string().min(saveUserResponseNameMin).max(saveUserResponseNameMax),
+  "role": zod.enum(['principal', 'estimator', 'viewer'])
+})
+
+
+export const RemoveUserParams = zod.object({
+  "email": zod.coerce.string()
+})
+
+export const RemoveUserResponse = zod.void()
 
 

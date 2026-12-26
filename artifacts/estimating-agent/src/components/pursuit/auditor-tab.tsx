@@ -1,3 +1,4 @@
+import { useMe } from "@/lib/me";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ShieldCheck, ShieldAlert, Play, UserCheck } from "lucide-react";
@@ -25,7 +26,8 @@ export function AuditorTab({ pursuitId, defaultApprover }: { pursuitId: number; 
   const run = useRunPursuitAudit();
   const ov = useOverrideAuditFinding();
   const [target, setTarget] = useState<AuditFinding | null>(null);
-  const [name, setName] = useState(defaultApprover);
+  const me = useMe();
+  const [name] = useState(me.name || defaultApprover);
   const [reason, setReason] = useState("");
 
   const refresh = () => {
@@ -95,7 +97,7 @@ export function AuditorTab({ pursuitId, defaultApprover }: { pursuitId: number; 
             <DialogDescription>{target?.checkName}. Overrides are permanent, attributed, and written to the hash-chained log.</DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
-            <Field label="Approver name"><Input value={name} onChange={(e) => setName(e.target.value)} data-testid="input-override-name" /></Field>
+            <Field label="Approver name"><Input readOnly value={name} data-testid="input-override-name" /></Field>
             <Field label="Written reason" hint="Minimum 5 characters. Be specific enough for a future auditor."><Textarea rows={4} value={reason} onChange={(e) => setReason(e.target.value)} data-testid="input-override-reason" /></Field>
           </div>
           <DialogFooter>

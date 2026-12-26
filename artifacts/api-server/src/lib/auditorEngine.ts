@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { type StoredAuditFinding } from "@workspace/db";
 import { DEFAULT_EDITION, classifyCode, editionInfo, type MasterFormatEditionId } from "@workspace/masterformat";
 import {
@@ -98,6 +99,7 @@ export function runIndependentAudit(params: {
   rawItems: CalcLineItemInput[];
   primaryEstimate: ComputedEstimate;
   existingOverrides?: Map<string, StoredAuditFinding>;
+  omittedSections?: string[];
   /** MasterFormat edition the coding-integrity check runs against. Defaults to the loaded 2018 list. */
   codingEdition?: MasterFormatEditionId;
 }): {
@@ -119,24 +121,41 @@ export function runIndependentAudit(params: {
   const codingEdition = params.codingEdition ?? DEFAULT_EDITION;
 
   const primaryTotal = primaryEstimate.selectedScenario.sellingPrice;
-  const independentAuditorTotal = independentRecalculateTotal(rawItems, primaryEstimate.commercial);
+  const independentAuditorTotal = primaryEstimate.pricingError
+    ? 0
+    : independentRecalculateTotal(rawItems, primaryEstimate.commercial);
   const recalculationVariance = Math.round((primaryTotal - independentAuditorTotal) * 100) / 100;
 
   const findings: StoredAuditFinding[] = [];
 
-  const applyExistingOverride = (finding: StoredAuditFinding): StoredAuditFinding => {
+  // An override covers one finding about specific content. Any change to what was
+  // flagged needs a new decision.
+  const applyExistingOverride = (
+    finding: StoredAuditFinding,
+    detail: unknown = null
+  ): StoredAuditFinding => {
+    const fingerprint = createHash("sha256")
+      .update(JSON.stringify([finding.id, finding.message, detail]))
+      .digest("hex");
     const prev = existingOverrides?.get(finding.id);
-    if (prev && prev.status === "overridden" && finding.status === "fail") {
+    const same = prev?.fingerprint ? prev.fingerprint === fingerprint : prev?.message === finding.message;
+    if (prev && same && prev.status === "overridden" && finding.status === "fail") {
       return {
         ...finding,
+        fingerprint,
         status: "overridden",
         overrideReason: prev.overrideReason,
         overriddenBy: prev.overriddenBy,
         overriddenAt: prev.overriddenAt,
       };
     }
-    return finding;
+    return { ...finding, fingerprint };
   };
+  const content = (items: CalcLineItemInput[]) =>
+    items
+      .map((i) => [i.csiCode, i.description, i.quantity, i.unit, i.unitCost, i.escalationPct, i.quoteValidUntil])
+      .map((v) => JSON.stringify(v))
+      .sort();
 
   // 1. Separate-path recalculation check (exact match required)
   findings.push(
@@ -177,8 +196,10 @@ export function runIndependentAudit(params: {
   // 3. Duplicate scope check
   const seen = new Map<string, number>();
   const duplicates: string[] = [];
+  const dupKey = (i: CalcLineItemInput) =>
+    `${i.csiCode.trim().toLowerCase()}::${i.description.trim().toLowerCase()}`;
   for (const item of rawItems) {
-    const key = `${item.csiCode.trim().toLowerCase()}::${item.description.trim().toLowerCase()}`;
+    const key = dupKey(item);
     const count = (seen.get(key) ?? 0) + 1;
     seen.set(key, count);
     if (count === 2) duplicates.push(`${item.csiCode} (${item.description.slice(0, 40)})`);
@@ -197,7 +218,7 @@ export function runIndependentAudit(params: {
       overrideReason: null,
       overriddenBy: null,
       overriddenAt: null,
-    })
+    }, content(rawItems.filter((i) => (seen.get(dupKey(i)) ?? 0) > 1)))
   );
 
   // 4. Unit validation check
@@ -216,7 +237,7 @@ export function runIndependentAudit(params: {
       overrideReason: null,
       overriddenBy: null,
       overriddenAt: null,
-    })
+    }, content(invalidUnits))
   );
 
   // 5. Quote validity check (no expired Grade A quotes)
@@ -238,7 +259,7 @@ export function runIndependentAudit(params: {
       overrideReason: null,
       overriddenBy: null,
       overriddenAt: null,
-    })
+    }, content(expiredGradeA))
   );
 
   // 6. Benchmark $/GSF range check
@@ -279,7 +300,7 @@ export function runIndependentAudit(params: {
       overrideReason: null,
       overriddenBy: null,
       overriddenAt: null,
-    })
+    }, content(missingSource))
   );
 
   // 8. Regulatory counsel flag check
@@ -335,6 +356,37 @@ export function runIndependentAudit(params: {
       overriddenAt: null,
     })
   );
+
+  if (primaryEstimate.pricingError) {
+    findings.push(
+      applyExistingOverride({
+        id: "pricing-inputs",
+        checkName: "Commercial Pricing Inputs",
+        severity: "critical",
+        status: "fail",
+        message: `No selling price can be calculated: ${primaryEstimate.pricingError}`,
+        owner: "A9 Commercial",
+        overrideReason: null,
+        overriddenBy: null,
+        overriddenAt: null,
+      })
+    );
+  }
+  if (params.omittedSections?.length) {
+    findings.push(
+      applyExistingOverride({
+        id: "parametric-coverage",
+        checkName: "Entered Lines Replacing Parametric Allowances",
+        severity: "warning",
+        status: "fail",
+        message: `No parametric allowance is carried for ${params.omittedSections.join(", ")} because entered lines use these sections. Confirm those lines cover the full scope.`,
+        owner: "A10 Auditor",
+        overrideReason: null,
+        overriddenBy: null,
+        overriddenAt: null,
+      })
+    );
+  }
 
   const releaseBlocked = findings.some((f) => f.severity === "critical" && f.status === "fail");
 

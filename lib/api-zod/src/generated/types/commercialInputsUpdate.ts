@@ -7,15 +7,51 @@
  */
 
 export interface CommercialInputsUpdate {
+  /**
+     * @minimum 0
+     * @maximum 50
+     */
   overheadPct?: number;
+  /**
+     * @minimum 0
+     * @maximum 50
+     */
   marginPct?: number;
+  /**
+     * @minimum 0
+     * @maximum 15
+     */
   bondRatePct?: number;
   bondTiered?: boolean;
+  /**
+     * @minimum 0
+     * @maximum 15
+     */
   insuranceRatePct?: number;
+  /**
+     * @minimum 0
+     * @maximum 15
+     */
   taxRatePct?: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
   designContingencyPct?: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
   constructionContingencyPct?: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
   escalationContingencyPct?: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
   ownerContingencyPct?: number;
   gmpMode?: boolean;
 }

@@ -25,11 +25,10 @@ import { today, kinds, latest, markets } from "@/lib/cost-rates";
 import { usd } from "@/lib/format";
 const ImportPanel = lazy(() => import("@/components/history/import-panel"));
 export default function HistoryPage() {
-  const q = useListCostRates({
+  const q = useListCostRates(undefined, {
     query: {
       queryKey: getListCostRatesQueryKey(),
-      refetchInterval: 60000,
-      refetchOnWindowFocus: true,
+            refetchOnWindowFocus: true,
     },
   });
   const search = useSearch();

@@ -18,6 +18,7 @@ import {
 } from "@workspace/api-zod";
 import { appendAuditEntry } from "../lib/auditLog";
 import { CLAUDE_MODEL } from "../lib/claudeHarness";
+import { currentUser } from "../lib/identity";
 
 const router: IRouter = Router();
 
@@ -170,6 +171,11 @@ router.post("/evals/hillclimb/analyze", async (req: Request, res: Response) => {
     ...failedBacktests.map((b) => `- Back-test Miss (${b.projectName}): ${b.notes ?? "Out of AACE range"}`),
   ].slice(0, 8);
 
+  if (!evidenceLines.length) {
+    res.status(409).json({ error: "There are no recorded failures to analyze." });
+    return;
+  }
+
   const skills = await db.select().from(skillFilesTable);
   const skillList = skills.map((s) => `${s.slug} (${s.agentCode} - ${s.title})`).join(", ");
 
@@ -183,7 +189,7 @@ router.post("/evals/hillclimb/analyze", async (req: Request, res: Response) => {
         {
           role: "user",
           content: `Failure cluster: ${targetMode}\nAvailable skill slugs: ${skillList}\nEvidence:\n${
-            evidenceLines.join("\n") || "- General scope diarization omission on adaptive reuse foundations."
+            evidenceLines.join("\n")
           }\n\nReturn strict JSON only, no markdown fences.`,
         },
       ],
@@ -199,35 +205,22 @@ router.post("/evals/hillclimb/analyze", async (req: Request, res: Response) => {
       .trim();
 
     const json = JSON.parse(rawText);
-    const validSlug = skills.some((s) => s.slug === json.targetSkillSlug)
-      ? json.targetSkillSlug
-      : "diarize-scope";
+    const complete = ["rootCause", "proposedRule", "backtestReminder"].every(
+      (k) => typeof json[k] === "string" && json[k].trim(),
+    );
+    if (!complete || !skills.some((s) => s.slug === json.targetSkillSlug))
+      throw new Error("The model reply did not contain a usable rule.");
 
     res.json({
       failureMode: String(json.failureMode ?? targetMode),
-      targetSkillSlug: validSlug,
-      rootCause: String(json.rootCause ?? "Clustered omission in scope diarization procedure."),
-      proposedRule: String(
-        json.proposedRule ??
-          "When diarizing pre-1950 adaptive reuse buildings, require a geotechnical/piling underpinning and contaminated-soils allowance check before Gate 1."
-      ),
-      backtestReminder: String(
-        json.backtestReminder ??
-          "Re-run both the Hillclimb and Held-Out eval sets after applying this rule; revert if Held-Out pass rate drops below 80%."
-      ),
+      targetSkillSlug: json.targetSkillSlug,
+      rootCause: json.rootCause,
+      proposedRule: json.proposedRule,
+      backtestReminder: json.backtestReminder,
     });
   } catch (err) {
-    req.log.error({ err }, "Hillclimb analysis fallback");
-    res.json({
-      failureMode: targetMode,
-      targetSkillSlug: "diarize-scope",
-      rootCause:
-        "Unforeseen subsurface conditions (piling underpinning and contaminated soils) were omitted during Stage 2 scope diarization on historic adaptive reuse projects.",
-      proposedRule:
-        "When diarizing any adaptive reuse or pre-1978 warehouse conversion, explicitly check geotechnical/piling underpinning and contaminated-soils abatement, log an allowance in Div 02/03, and raise an architect/geotech RFI before Gate 1 (learned from Tacoma Historic Cannery Conversion).",
-      backtestReminder:
-        "Re-run both the Hillclimb and Held-Out Golden Eval sets after saving this skill update; revert if Held-Out pass rate drops below 80%.",
-    });
+    req.log.error({ err }, "Hillclimb analysis failed");
+    res.status(502).json({ error: "Claude did not return a usable analysis. Nothing was changed." });
   }
 });
 
@@ -347,14 +340,12 @@ router.post("/readiness/shadow-runs", async (req: Request, res: Response) => {
       variancePct,
       smeRubricGrade: d.smeRubricGrade,
       smeNotes: d.smeNotes,
-      latencyMs: 3850,
-      estimatedCostUsd: 0.16,
     })
     .returning();
 
   await appendAuditEntry({
     pursuitId: d.pursuitId ?? null,
-    actor: "SME Shadow Reviewer",
+    actor: currentUser()?.name ?? "SME Shadow Reviewer",
     action: "SHADOW_RUN_LOGGED",
     entityType: "shadow_run",
     detail: `Logged shadow run for ${created.pursuitCode}: Agent vs Human variance ${variancePct}% (${created.smeRubricGrade}).`,

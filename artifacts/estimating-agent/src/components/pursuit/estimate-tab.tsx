@@ -283,7 +283,7 @@ export function EstimateTab({ pursuitId, estimate }: { pursuitId: number; estima
           </DialogHeader>
           <div className="space-y-3">
             <Field label="Escalation horizon (months)"><Input type="number" value={months} onChange={(e) => setMonths(e.target.value)} data-testid="input-escalation-months" /></Field>
-            <label className="flex items-center gap-2 text-sm"><Checkbox checked={replace} onCheckedChange={(v) => setReplace(v === true)} data-testid="checkbox-replace" /> Replace existing line items</label>
+            <label className="flex items-center gap-2 text-sm"><Checkbox checked={replace} onCheckedChange={(v) => setReplace(v === true)} data-testid="checkbox-replace" /> Replace previously generated lines (your entries are kept)</label>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setGenOpen(false)} data-testid="button-cancel-parametric">Cancel</Button>

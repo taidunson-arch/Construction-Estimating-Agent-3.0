@@ -8,13 +8,45 @@
 import type { EstimateItemUpdateConfidenceGrade } from './estimateItemUpdateConfidenceGrade';
 
 export interface EstimateItemUpdate {
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
   csiDivision?: string;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
   csiCode?: string;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
   description?: string;
+  /**
+     * @minimum 0
+     * @maximum 1000000000
+     */
   quantity?: number;
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
   unit?: string;
+  /**
+     * @minimum 0
+     * @maximum 100000000
+     */
   unitCost?: number;
+  /**
+     * @minimum -50
+     * @maximum 100
+     */
   escalationPct?: number;
+  /**
+     * @minLength 1
+     * @maxLength 1500
+     */
   sourceRef?: string;
   confidenceGrade?: EstimateItemUpdateConfidenceGrade;
   /** @nullable */

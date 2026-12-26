@@ -21,11 +21,10 @@ import {
   same,
 } from "@/lib/cost-rates";
 export default function CostLibrary() {
-  const q = useListCostRates({
+  const q = useListCostRates(undefined, {
     query: {
       queryKey: getListCostRatesQueryKey(),
-      refetchInterval: 60000,
-      refetchOnWindowFocus: true,
+            refetchOnWindowFocus: true,
     },
   });
   const [market, choose] = useState(""),
@@ -258,23 +257,7 @@ export default function CostLibrary() {
                       <p className="text-xs text-muted-foreground">
                         Source: {i.source}
                       </p>
-                      {!!r.revision && (
-                        <details>
-                          <summary className="cursor-pointer">
-                            Revision history
-                          </summary>
-                          {list
-                            .filter((x) => x.key === r.key)
-                            .map((x) => (
-                              <p className="mt-2 text-xs" key={x.revision}>
-                                #{x.revision} · {x.recorded.slice(0, 10)} ·{" "}
-                                {x.actor} ·{" "}
-                                {x.archived ? "Archived" : rateText(x.item)} ·{" "}
-                                {x.item.market} · {x.item.source}
-                              </p>
-                            ))}
-                        </details>
-                      )}
+                      {!!r.revision && <RevisionHistory recordKey={r.key} />}
                       <div className="flex gap-2">
                         {!!r.revision && (
                           <Button size="sm" onClick={() => edit({ base: r })}>
@@ -330,5 +313,25 @@ export default function CostLibrary() {
         />
       )}
     </div>
+  );
+}
+
+function RevisionHistory({ recordKey }: { recordKey: string }) {
+  const [shown, show] = useState(false);
+  const params = { key: recordKey };
+  const history = useListCostRates(params, {
+    query: { queryKey: getListCostRatesQueryKey(params), enabled: shown },
+  });
+  return (
+    <details onToggle={(e) => show(e.currentTarget.open)}>
+      <summary className="cursor-pointer">Revision history</summary>
+      {history.isError && <p className="mt-2 text-xs">History could not be loaded.</p>}
+      {history.data?.map((x) => (
+        <p className="mt-2 text-xs" key={x.revision}>
+          #{x.revision} · {x.recorded.slice(0, 10)} · {x.actor} ·{" "}
+          {x.archived ? "Archived" : rateText(x.item)} · {x.item.market} · {x.item.source}
+        </p>
+      ))}
+    </details>
   );
 }

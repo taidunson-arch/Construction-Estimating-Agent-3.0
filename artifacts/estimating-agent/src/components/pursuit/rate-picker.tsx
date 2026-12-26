@@ -46,12 +46,11 @@ export function RatePicker({
     [origin, choose] = useState("");
   const [start, from] = useState(today()),
     [end, to] = useState(bidDate || today());
-  const q = useListCostRates({
+  const q = useListCostRates(undefined, {
     query: {
       queryKey: getListCostRatesQueryKey(),
       enabled: open,
       refetchOnWindowFocus: true,
-      refetchInterval: open ? 60000 : false,
       staleTime: 0,
     },
   });

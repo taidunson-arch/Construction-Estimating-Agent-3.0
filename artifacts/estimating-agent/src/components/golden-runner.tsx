@@ -1,3 +1,4 @@
+import { useMe } from "@/lib/me";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -12,8 +13,9 @@ import { errMsg } from "@/components/kit";
 export function GoldenRunner({ b }: { b: BacktestSuiteSummary }) {
   const qc = useQueryClient(),
     run = useRunBacktestSuite();
+  const me = useMe();
   const [inputs, preview] = useState<GoldenInput[]>([]),
-    [reviewer, sign] = useState(""),
+    [reviewer, sign] = useState(me.name),
     [msg, say] = useState(""),
     [busy, wait] = useState(false);
   async function download() {
@@ -45,11 +47,11 @@ export function GoldenRunner({ b }: { b: BacktestSuiteSummary }) {
       {
         onSuccess: (d) => {
           preview([]);
-          sign("");
+          sign(me.name);
           say(
             `${d.replays.length} of ${d.totalProjects} historical estimates regenerated. ${d.controls.length} live arithmetic checks. ${d.replayRate == null ? "No full accuracy score yet." : ""}`,
           );
-          qc.invalidateQueries();
+          void qc.invalidateQueries({ predicate: (query) => /^\/api\/(backtests|dashboard|audit-log|readiness)/.test(String(query.queryKey[0])) });
         },
         onError: (e) => say(errMsg(e)),
       },
@@ -170,6 +172,7 @@ export function GoldenRunner({ b }: { b: BacktestSuiteSummary }) {
           <Input
             placeholder="Reviewer confirming original inputs"
             value={reviewer}
+            readOnly
             onChange={(e) => sign(e.target.value)}
           />
           <button onClick={() => preview([])}>Clear import</button>

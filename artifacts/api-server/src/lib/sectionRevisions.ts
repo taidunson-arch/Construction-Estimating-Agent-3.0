@@ -15,6 +15,7 @@ import {
 import { allocateAllowances, classifyCode } from "@workspace/masterformat";
 import { computeLineExtendedCost, type ComputedEstimate } from "./calcEngine";
 import type { AuditTransaction } from "./auditLog";
+import { signers } from "./identity";
 
 type Pursuit = typeof pursuitsTable.$inferSelect;
 type Line = typeof estimateLineItemsTable.$inferSelect;
@@ -128,13 +129,7 @@ export async function allocationState(
   return GetAllocationsResponse.parse({
     history,
     sources,
-    approvers: [
-      ...new Set(
-        [p.estimatorOfRecord, p.principalApprover]
-          .map((n) => n.trim())
-          .filter(Boolean),
-      ),
-    ],
+    approvers: signers(p),
   });
 }
 export function revisionError(state: AllocationState, c: AllocationInput) {

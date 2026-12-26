@@ -19,11 +19,20 @@ export interface PursuitInput {
   projectType: PursuitInputProjectType;
   locationState: PursuitInputLocationState;
   jurisdiction: string;
-  /** @minimum 1000 */
+  /**
+     * @minimum 1000
+     * @maximum 100000000
+     */
   gsf: number;
-  /** @minimum 0 */
+  /**
+     * @minimum 0
+     * @maximum 100000
+     */
   unitCount?: number;
-  /** @minimum 1 */
+  /**
+     * @minimum 1
+     * @maximum 200
+     */
   floorCount?: number;
   estimateClass: PursuitInputEstimateClass;
   deliveryMethod: PursuitInputDeliveryMethod;

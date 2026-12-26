@@ -1,3 +1,5 @@
+import { refreshPursuit } from "@/lib/refresh";
+import { useMe } from "@/lib/me";
 import { useState } from "react";
 import { Link } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
@@ -31,7 +33,7 @@ export function HistoryAssistant({
   showEstimate: () => void;
 }) {
   const query = useGetHistoricalAdvice(id, {
-    query: { staleTime: 0, refetchInterval: 60000 },
+    query: { staleTime: 0, refetchOnWindowFocus: true },
   });
   const [receipt, saved] = useState<HistoricalReceipt>();
   const [text, search] = useState("");
@@ -223,7 +225,8 @@ function Proposal({
   const [open, review] = useState(false);
   const [scenario, pick] = useState<HistoricalSignoffScenario>("base");
   const [qty, quantity] = useState("");
-  const [actor, sign] = useState("");
+  const me = useMe();
+  const [actor, sign] = useState(me.name);
   const [reason, explain] = useState("");
   const [confirmed, check] = useState(false);
   const options = g.matches.filter((m) => !m.protectedLine);
@@ -432,7 +435,7 @@ function Proposal({
                       review(false);
                       check(false);
                       saved(r);
-                      client.invalidateQueries();
+                      void refreshPursuit(client, id);
                     },
                   },
                 )

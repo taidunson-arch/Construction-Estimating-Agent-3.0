@@ -1,3 +1,4 @@
+import { useMe } from "@/lib/me";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ChevronRight, Wrench, CircleCheck, CircleX, Loader2, ClipboardCheck } from "lucide-react";
@@ -81,7 +82,8 @@ export function SmeReview({ m, pursuitId }: { m: AgentMessage; pursuitId: number
   const [open, setOpen] = useState(false);
   const [grade, setGrade] = useState<"pass" | "fail">("pass");
   const [mode, setMode] = useState(FAILURE_MODES[0]);
-  const [name, setName] = useState("");
+  const me = useMe();
+  const [name, setName] = useState(me.name);
   const [why, setWhy] = useState("");
   const [promote, setPromote] = useState(false);
 
@@ -119,7 +121,7 @@ export function SmeReview({ m, pursuitId }: { m: AgentMessage; pursuitId: number
         ))}
       </div>
       {grade === "fail" && <NativeSelect className="h-8 text-xs" value={mode} onChange={(e) => setMode(e.target.value)} options={FAILURE_MODES.map((f) => ({ value: f, label: humanize(f) }))} data-testid={`select-failure-mode-${m.id}`} />}
-      <Input className="h-8 text-xs" value={name} onChange={(e) => setName(e.target.value)} placeholder="Reviewer name" data-testid={`input-reviewer-${m.id}`} />
+      <Input className="h-8 text-xs" readOnly value={name} onChange={(e) => setName(e.target.value)} placeholder="Reviewer name" data-testid={`input-reviewer-${m.id}`} />
       <Textarea rows={2} className="min-h-0 text-xs" value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Rationale in plain language" data-testid={`input-rationale-${m.id}`} />
       <div className="flex items-center justify-between gap-2">
         <label className="flex items-center gap-1.5 text-[11px]"><Checkbox checked={promote} onCheckedChange={(v) => setPromote(v === true)} data-testid={`checkbox-promote-${m.id}`} />Log as an evaluation candidate</label>

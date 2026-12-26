@@ -1,3 +1,4 @@
+import { useMe } from "@/lib/me";
 import { useState } from "react";
 import { Download, FileSpreadsheet, Check, ArrowRight } from "lucide-react";
 import {
@@ -44,12 +45,13 @@ export default function ImportPanel({
     [idx, pick] = useState(0),
     [header, setHeader] = useState(0),
     [map, setMap] = useState(mapping([]));
+  const me = useMe();
   const [defaults, setDefaults] = useState<Partial<Record<Key, string>>>({}),
     [rows, review] = useState<Staged[]>([]),
     [name, fileName] = useState(""),
     [error, report] = useState(""),
     [busy, working] = useState(false),
-    [actor, sign] = useState(""),
+    [actor, sign] = useState(me.name),
     [page, turn] = useState(0),
     [focus, edit] = useState<number>(),
     [confirmed, confirm] = useState(false);

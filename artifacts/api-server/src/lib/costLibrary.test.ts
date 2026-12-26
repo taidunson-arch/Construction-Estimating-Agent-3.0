@@ -68,9 +68,10 @@ test(
           archived: false,
         });
         assert.equal(restored.rate?.archived, false);
-        const rows = (await listRates(tx)).filter(
-          (r) => r.key === added.rate?.key,
-        );
+        // The library lists current revisions; a key returns that record's history.
+        const current = (await listRates(tx)).filter((r) => r.key === added.rate?.key);
+        assert.equal(current.length, 1);
+        const rows = await listRates(tx, { key: added.rate.key });
         assert.deepEqual(
           rows.map((r) => r.item.amount),
           [12, 12, 12, 7.5],

@@ -7,6 +7,7 @@ import {
   boolean,
   timestamp,
   jsonb,
+  index,
 } from "drizzle-orm/pg-core";
 
 export const pursuitsTable = pgTable("pursuits", {
@@ -69,7 +70,9 @@ export const estimateLineItemsTable = pgTable("estimate_line_items", {
   isAiUnconfirmed: boolean("is_ai_unconfirmed").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+  // parametric | manual | agent. Null on rows created before this column existed.
+  origin: text("origin"),
+}, (t) => [index("line_items_pursuit_idx").on(t.pursuitId)]);
 
 export interface StoredToolCall {
   id: string;
@@ -101,7 +104,7 @@ export const agentMessagesTable = pgTable("agent_messages", {
   smeFailureMode: text("sme_failure_mode"),
   smeRationale: text("sme_rationale"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (t) => [index("messages_pursuit_idx").on(t.pursuitId, t.id)]);
 
 export const reviewGatesTable = pgTable("review_gates", {
   id: serial("id").primaryKey(),
@@ -116,7 +119,7 @@ export const reviewGatesTable = pgTable("review_gates", {
   approvedAt: timestamp("approved_at"),
   notes: text("notes"),
   estimateVersion: integer("estimate_version").notNull().default(1),
-});
+}, (t) => [index("gates_pursuit_idx").on(t.pursuitId, t.gateNumber)]);
 
 export interface StoredAuditFinding {
   id: string;
@@ -128,6 +131,7 @@ export interface StoredAuditFinding {
   overrideReason: string | null;
   overriddenBy: string | null;
   overriddenAt: string | null;
+  fingerprint?: string;
 }
 
 export const auditReportsTable = pgTable("audit_reports", {
@@ -141,7 +145,8 @@ export const auditReportsTable = pgTable("audit_reports", {
   recalculationVariance: doublePrecision("recalculation_variance").notNull(),
   releaseBlocked: boolean("release_blocked").notNull().default(false),
   findings: jsonb("findings").$type<StoredAuditFinding[]>().notNull().default([]),
-});
+  estimateVersion: integer("estimate_version"),
+}, (t) => [index("audit_reports_pursuit_idx").on(t.pursuitId, t.id)]);
 
 export const skillFilesTable = pgTable("skill_files", {
   slug: text("slug").primaryKey(),
@@ -177,7 +182,8 @@ export const auditLogTable = pgTable("audit_log", {
   prevHash: text("prev_hash").notNull(),
   entryHash: text("entry_hash").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (t) => [index("audit_log_entity_idx").on(t.entityType, t.id),
+  index("audit_log_pursuit_idx").on(t.pursuitId, t.id)]);
 
 export const backtestRecordsTable = pgTable("backtest_records", {
   id: serial("id").primaryKey(),
@@ -268,8 +274,8 @@ export const shadowRunsTable = pgTable("shadow_runs", {
   variancePct: doublePrecision("variance_pct").notNull(),
   smeRubricGrade: text("sme_rubric_grade").notNull(), // pass | needs_revision | fail
   smeNotes: text("sme_notes").notNull(),
-  latencyMs: integer("latency_ms").notNull().default(4200),
-  estimatedCostUsd: doublePrecision("estimated_cost_usd").notNull().default(0.14),
+  latencyMs: integer("latency_ms"),
+  estimatedCostUsd: doublePrecision("estimated_cost_usd"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -289,4 +295,32 @@ export const firmSettingsTable = pgTable("firm_settings", {
   hardBidSecondReviewerThreshold: doublePrecision("hard_bid_second_reviewer_threshold").notNull().default(25000000),
   counselContact: text("counsel_contact").notNull().default("Pacific Construction Counsel LLP (Prevailing Wage & BABA)"),
   scheduledJobsEnabled: boolean("scheduled_jobs_enabled").notNull().default(false),
+});
+
+// Current and past versions of shared records (cost rates, bid sheets). The audit log
+// records that a change happened; reads come from here.
+export const recordRevisionsTable = pgTable("record_revisions", {
+  id: serial("id").primaryKey(),
+  entityType: text("entity_type").notNull(),
+  recordKey: text("record_key").notNull(),
+  pursuitId: integer("pursuit_id"),
+  actor: text("actor").notNull(),
+  data: jsonb("data").$type<Record<string, unknown>>().notNull(),
+  isCurrent: boolean("is_current").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (t) => [
+  index("record_current_idx").on(t.entityType, t.isCurrent, t.pursuitId),
+  index("record_key_idx").on(t.entityType, t.recordKey, t.id),
+]);
+
+export const appUsersTable = pgTable("app_users", {
+  email: text("email").primaryKey(),
+  name: text("name").notNull(),
+  role: text("role").notNull().default("estimator"), // principal | estimator | viewer
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const appMetaTable = pgTable("app_meta", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
 });

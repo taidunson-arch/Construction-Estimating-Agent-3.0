@@ -1,3 +1,4 @@
+import { useMe } from "@/lib/me";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Lock, Check, Ban, Stamp } from "lucide-react";
@@ -25,6 +26,7 @@ export function GatesTab({ pursuitId, eor, principal }: { pursuitId: number; eor
   const gates = useListPursuitGates(pursuitId, { query: { enabled: !!pursuitId, queryKey: getListPursuitGatesQueryKey(pursuitId) } });
   const approve = useApprovePursuitGate();
   const [target, setTarget] = useState<ReviewGate | null>(null);
+  const me = useMe();
   const [name, setName] = useState("");
   const [role, setRole] = useState("Estimator of Record");
   const [notes, setNotes] = useState("");
@@ -33,7 +35,7 @@ export function GatesTab({ pursuitId, eor, principal }: { pursuitId: number; eor
     setTarget(g);
     const r = g.requiredSignoffs[0] ?? "Estimator of Record";
     setRole(r);
-    setName(/principal/i.test(r) ? principal : eor);
+    setName(me.name);
     setNotes("");
   };
 
@@ -77,10 +79,8 @@ export function GatesTab({ pursuitId, eor, principal }: { pursuitId: number; eor
             <DialogDescription>{target?.title}. This records a human decision; the agent cannot perform it.</DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
-            <Field label="Approver name"><Input value={name} onChange={(e) => setName(e.target.value)} data-testid="input-gate-name" /></Field>
-            <Field label="Role">
-              <NativeSelect value={role} onChange={(e) => setRole(e.target.value)} options={Array.from(new Set([...(target?.requiredSignoffs ?? []), "Estimator of Record", "Principal"])).map((r) => ({ value: r, label: r }))} data-testid="select-gate-role" />
-            </Field>
+            <Field label="Approver name"><Input readOnly value={name} data-testid="input-gate-name" /></Field>
+            <Field label="Signing as"><Input readOnly value={me.role === "principal" ? "Principal" : "Estimator of Record"} data-testid="select-gate-role" /></Field>
             <Field label="Notes"><Textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} data-testid="input-gate-notes" /></Field>
           </div>
           <DialogFooter>

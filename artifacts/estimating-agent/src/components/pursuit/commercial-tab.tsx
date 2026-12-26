@@ -77,12 +77,36 @@ export function CommercialTab({ pursuitId, estimate }: { pursuitId: number; esti
       </Panel>
 
       <div className="space-y-5">
+        {estimate.pricingError && (
+          <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+            No selling price can be calculated: {estimate.pricingError}
+          </div>
+        )}
         <Panel code="C.2" title="Cost basis build-up">
           <div className="text-[13px] tabular-nums">
             {stack.map(([l, v]) => <div key={l} className="flex justify-between border-b border-card-border py-1.5"><span className="text-muted-foreground">{l}</span><span className="font-mono">{usd(v)}</span></div>)}
             <div className="flex justify-between border-t-2 border-primary pt-2 text-sm font-semibold text-primary"><span>Total cost basis</span><span className="font-mono">{usd(estimate.totalCostBasis)}</span></div>
           </div>
         </Panel>
+        {!!estimate.ownerContingencyAmount && (
+          <Panel code="C.2a" title="Owner budget">
+            <MoneyRows rows={[["Contract price", estimate.selectedScenario.sellingPrice], ["Owner contingency (owner held, not in price)", estimate.ownerContingencyAmount]]} total={["Owner budget", estimate.ownerBudgetTotal ?? 0]} />
+          </Panel>
+        )}
+        {estimate.gmpBreakdown && (
+          <Panel code="C.2b" title="Guaranteed maximum price">
+            <MoneyRows
+              rows={[
+                ["Cost of work", estimate.gmpBreakdown.costOfWork],
+                ["General requirements (Div 01)", estimate.gmpBreakdown.generalRequirements],
+                ["Contingency", estimate.gmpBreakdown.contingency],
+                ["Fee (overhead and margin)", estimate.gmpBreakdown.fee],
+                ["Bond, insurance and tax", estimate.gmpBreakdown.bondInsuranceTax],
+              ]}
+              total={["Guaranteed maximum price", estimate.gmpBreakdown.guaranteedMaximumPrice]}
+            />
+          </Panel>
+        )}
         <Panel code="C.3" title="Circular-solved margin scenarios" bodyClass="p-0" actions={<span className="text-[11.5px] text-muted-foreground">bond, insurance and tax solved on the selling price</span>}>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
@@ -109,6 +133,23 @@ export function CommercialTab({ pursuitId, estimate }: { pursuitId: number; esti
             </table>
           </div>
         </Panel>
+      </div>
+    </div>
+  );
+}
+
+function MoneyRows({ rows, total }: { rows: [string, number][]; total: [string, number] }) {
+  return (
+    <div className="text-[13px] tabular-nums">
+      {rows.map(([label, value]) => (
+        <div key={label} className="flex justify-between gap-3 border-b border-card-border py-1.5">
+          <span className="text-muted-foreground">{label}</span>
+          <span className="font-mono">{usd(value)}</span>
+        </div>
+      ))}
+      <div className="flex justify-between gap-3 border-t-2 border-primary pt-2 text-sm font-semibold text-primary">
+        <span>{total[0]}</span>
+        <span className="font-mono">{usd(total[1])}</span>
       </div>
     </div>
   );

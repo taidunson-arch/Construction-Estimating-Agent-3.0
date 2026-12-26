@@ -167,6 +167,27 @@ export function buildEstimateWorkbookBuffer(params: {
     [`Tax (${estimate.commercial.taxRatePct}%)`, estimate.selectedScenario.taxAmount, "", ""],
     [`Profit (${estimate.commercial.marginPct}% Margin)`, estimate.selectedScenario.profitAmount, "", ""],
     ["SELECTED SELLING PRICE", estimate.selectedScenario.sellingPrice, estimate.selectedScenario.pricePerGsf, estimate.selectedScenario.pricePerUnit],
+    ...(estimate.ownerContingencyAmount
+      ? [
+          [],
+          ["OWNER BUDGET (owner contingency is not part of the price)", "AMOUNT ($)"],
+          ["Contract price", estimate.selectedScenario.sellingPrice],
+          [`Owner contingency (${estimate.commercial.ownerContingencyPct}%)`, estimate.ownerContingencyAmount],
+          ["Owner budget", estimate.ownerBudgetTotal],
+        ]
+      : []),
+    ...(estimate.gmpBreakdown
+      ? [
+          [],
+          ["GUARANTEED MAXIMUM PRICE", "AMOUNT ($)"],
+          ["Cost of work", estimate.gmpBreakdown.costOfWork],
+          ["General requirements (Div 01)", estimate.gmpBreakdown.generalRequirements],
+          ["Contingency", estimate.gmpBreakdown.contingency],
+          ["Fee (overhead and margin)", estimate.gmpBreakdown.fee],
+          ["Bond, insurance and tax", estimate.gmpBreakdown.bondInsuranceTax],
+          ["Guaranteed maximum price", estimate.gmpBreakdown.guaranteedMaximumPrice],
+        ]
+      : []),
     [],
     ["AACE 56R-08 INDICATIVE RANGE", estimate.indicativeRange.standard],
     [`Low (${estimate.indicativeRange.lowPct}%)`, estimate.indicativeRange.lowAmount],

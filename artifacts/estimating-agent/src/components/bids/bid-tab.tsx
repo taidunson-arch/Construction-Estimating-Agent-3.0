@@ -1,3 +1,4 @@
+import { useMe } from "@/lib/me";
 import { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -21,9 +22,10 @@ import { usd } from "@/lib/format";
 import { download, empty, proposal } from "./proposals";
 import { ImportBids } from "./import-bids";
 import { Matrix } from "./matrix";
-export function BidTab({ id, people }: { id: number; people: string[] }) {
+export function BidTab({ id }: { id: number; people: string[] }) {
+  const me = useMe();
   const query = useGetBidLeveling(id, {
-      query: { staleTime: 0, refetchInterval: 60000 },
+      query: { staleTime: 0, refetchOnWindowFocus: true },
     }),
     save = useSaveBidSheet(),
     client = useQueryClient();
@@ -49,7 +51,8 @@ export function BidTab({ id, people }: { id: number; people: string[] }) {
   const { sheets, memory } = query.data;
   const original =
     key === undefined ? sheets[0] : sheets.find((t) => t.key === key);
-  const s = draft ?? original ?? empty();
+  // The reviewer is whoever is signed in; the server records that name.
+  const s = draft ?? { ...(original ?? empty()), actor: me.name };
   const result = level(s);
   function change(k: string) {
     if ((draft || importing) && !confirm("Discard unsaved comparison changes?"))
@@ -357,15 +360,7 @@ export function BidTab({ id, people }: { id: number; people: string[] }) {
             />
           </Field>
         )}
-        <NativeSelect
-          aria-label="Reviewer"
-          options={[
-            { value: "", label: "Assigned reviewer" },
-            ...people.map((value) => ({ value, label: value })),
-          ]}
-          value={s.actor}
-          onChange={(e) => edit((d) => (d.actor = e.target.value), true)}
-        />
+        <Input readOnly aria-label="Reviewer" value={s.actor} />
         <NativeSelect
           aria-label="Selected bidder"
           options={[

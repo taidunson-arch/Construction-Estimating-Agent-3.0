@@ -1,3 +1,4 @@
+import { useMe } from "@/lib/me";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Lock, Unlock, Save, Plus, ShieldAlert, Rocket, OctagonX } from "lucide-react";
@@ -77,7 +78,8 @@ export default function ReadinessPage() {
   const q = useGetProductionReadiness();
   const upd = useUpdateAcceptanceCriteria();
   const [c, setC] = useState<Crit | null>(null);
-  const [locker, setLocker] = useState("");
+  const me = useMe();
+  const [locker] = useState(me.name);
   const [shadowOpen, setShadowOpen] = useState(false);
   const r = q.data;
 
@@ -97,7 +99,8 @@ export default function ReadinessPage() {
   const set = <K extends keyof Crit>(k: K, v: Crit[K]) => setC((p) => (p ? { ...p, [k]: v } : p));
   const body = (): AcceptanceCriteriaUpdate => ({ techOwner: c.techOwner, smeOwner: c.smeOwner, accuracyTargetClass45Pct: Number(c.accuracyTargetClass45Pct), maxCriticalErrorsAllowed: Number(c.maxCriticalErrorsAllowed), maxCostPerCaseUsd: Number(c.maxCostPerCaseUsd), rollbackTrigger: c.rollbackTrigger, rolloutPhase: c.rolloutPhase });
   const phaseIdx = PHASES.indexOf(r.rolloutPhase);
-  const avgCost = r.shadowRuns.length ? r.shadowRuns.reduce((s, x) => s + x.estimatedCostUsd, 0) / r.shadowRuns.length : 0;
+  const costs = r.shadowRuns.flatMap((x) => (x.estimatedCostUsd == null ? [] : [x.estimatedCostUsd]));
+  const avgCost = costs.length ? costs.reduce((s, x) => s + x, 0) / costs.length : null;
   const levelTone = { read: "default", draft_write: "signal", human_only: "bad" } as const;
 
   return (
@@ -145,7 +148,7 @@ export default function ReadinessPage() {
             ) : (
               <>
                 <Button variant="outline" disabled={upd.isPending} onClick={() => mutate(body(), "Criteria saved")} data-testid="button-save-criteria"><Save className="mr-1.5 h-4 w-4" />Save draft</Button>
-                <Input className="h-9 w-[180px]" value={locker} onChange={(e) => setLocker(e.target.value)} placeholder="Locked by (name)" data-testid="input-locked-by" />
+                <Input className="h-9 w-[180px]" readOnly value={locker} aria-label="Locked by" data-testid="input-locked-by" />
                 <Button disabled={!locker.trim() || upd.isPending} onClick={() => mutate({ ...body(), criteriaLocked: true, lockedBy: locker }, "Criteria locked")} data-testid="button-lock-criteria"><Lock className="mr-1.5 h-4 w-4" />Save & lock</Button>
               </>
             )}
@@ -185,7 +188,7 @@ export default function ReadinessPage() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Kpi label="Shadow runs" value={r.shadowRuns.length} testId="kpi-shadow-count" />
         <Kpi label="Shadow pass rate" value={pct(r.shadowPassRatePct)} tone={r.shadowPassRatePct >= r.accuracyTargetClass45Pct ? "good" : "bad"} hint={`Target ${pct(r.accuracyTargetClass45Pct)}`} testId="kpi-shadow-pass" />
-        <Kpi label="Avg cost / case" value={`$${avgCost.toFixed(3)}`} tone={avgCost <= r.maxCostPerCaseUsd ? "good" : "bad"} hint={`Ceiling $${r.maxCostPerCaseUsd.toFixed(2)}`} testId="kpi-shadow-cost" />
+        <Kpi label="Avg cost / case" value={avgCost == null ? "Not measured" : `$${avgCost.toFixed(3)}`} tone={avgCost == null ? "warn" : avgCost <= r.maxCostPerCaseUsd ? "good" : "bad"} hint={`Ceiling $${r.maxCostPerCaseUsd.toFixed(2)}`} testId="kpi-shadow-cost" />
         <Kpi label="Rollback trigger" value={<span className="line-clamp-2 font-sans text-xs font-normal text-foreground">{r.rollbackTrigger || "—"}</span>} testId="kpi-rollback" />
       </div>
 
@@ -202,8 +205,8 @@ export default function ReadinessPage() {
                     <td className="px-3 py-2 text-right font-mono">{usd(s.agentEstimate)}</td>
                     <td className={cn("px-3 py-2 text-right font-mono font-semibold", Math.abs(s.variancePct) > 15 ? "text-destructive" : "text-primary")}>{s.variancePct > 0 ? "+" : ""}{pct(s.variancePct, 2)}</td>
                     <td className="px-3 py-2"><Tag tone={s.smeRubricGrade === "pass" ? "good" : s.smeRubricGrade === "fail" ? "bad" : "warn"}>{humanize(s.smeRubricGrade)}</Tag></td>
-                    <td className="px-3 py-2 text-right font-mono">{(s.latencyMs / 1000).toFixed(1)}s</td>
-                    <td className="px-3 py-2 text-right font-mono">${s.estimatedCostUsd.toFixed(3)}</td>
+                    <td className="px-3 py-2 text-right font-mono">{s.latencyMs == null ? "Not measured" : `${(s.latencyMs / 1000).toFixed(1)}s`}</td>
+                    <td className="px-3 py-2 text-right font-mono">{s.estimatedCostUsd == null ? "Not measured" : `$${s.estimatedCostUsd.toFixed(3)}`}</td>
                     <td className="max-w-[260px] px-3 py-2 text-muted-foreground">{s.smeNotes}</td>
                     <td className="px-3 py-2 font-mono text-[10px] whitespace-nowrap text-muted-foreground">{dateTime(s.createdAt)}</td>
                   </tr>

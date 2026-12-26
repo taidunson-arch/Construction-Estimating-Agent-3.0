@@ -11,11 +11,31 @@ import type { FirmSettingsUpdatePricingDisplayMode } from './firmSettingsUpdateP
 export interface FirmSettingsUpdate {
   firmName?: string;
   defaultProfile?: FirmSettingsUpdateDefaultProfile;
+  /**
+     * @minimum 0
+     * @maximum 50
+     */
   defaultOverheadPct?: number;
+  /**
+     * @minimum 0
+     * @maximum 50
+     */
   defaultMarginPct?: number;
   pricingDisplayMode?: FirmSettingsUpdatePricingDisplayMode;
+  /**
+     * @minimum 0
+     * @maximum 15
+     */
   defaultBondRatePct?: number;
+  /**
+     * @minimum 0
+     * @maximum 15
+     */
   defaultInsuranceRatePct?: number;
+  /**
+     * @minimum 0
+     * @maximum 15
+     */
   defaultTaxRatePct?: number;
   defaultEstimatorOfRecord?: string;
   defaultPrincipalApprover?: string;

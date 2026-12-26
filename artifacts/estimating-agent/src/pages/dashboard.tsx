@@ -328,22 +328,25 @@ export default function Dashboard() {
   const [, setLocation] = useLocation();
   const qc = useQueryClient();
   const { toast } = useToast();
-  const params = { ...(status ? { status } : {}), ...(state ? { state } : {}) };
   const summary = useGetDashboardSummary();
-  const pursuits = useListPursuits(params, { query: { queryKey: getListPursuitsQueryKey(params) } });
-  const allActive = useListPursuits({ status: "active" }, { query: { queryKey: getListPursuitsQueryKey({ status: "active" }) } });
+  // One request; the filters work on the same list the summary cards use.
+  const pursuits = useListPursuits();
   const del = useDeletePursuit();
   const today = todayKey();
 
+  const activeList = useMemo(() => (pursuits.data ?? []).filter((p) => p.status === "active"), [pursuits.data]);
   const filtered = useMemo(() => {
-    const list = pursuits.data ?? [];
     const s = q.trim().toLowerCase();
-    if (!s) return list;
-    return list.filter((p) => [p.name, p.code, p.clientName, p.jurisdiction].some((x) => x.toLowerCase().includes(s)));
-  }, [pursuits.data, q]);
+    return (pursuits.data ?? []).filter(
+      (p) =>
+        (!status || p.status === status) &&
+        (!state || p.locationState === state) &&
+        (!s || [p.name, p.code, p.clientName, p.jurisdiction].some((x) => x.toLowerCase().includes(s))),
+    );
+  }, [pursuits.data, q, status, state]);
   const shownTotal = filtered.reduce((a, p) => a + p.estimatedTotal, 0);
 
-  const active = useMemo(() => allActive.data ?? [], [allActive.data]);
+  const active = useMemo(() => activeList ?? [], [activeList]);
   const upcoming = useMemo(
     () => active.filter((p) => p.bidDate && daysBetween(today, p.bidDate) >= 0).sort((a, b) => a.bidDate!.localeCompare(b.bidDate!)),
     [active, today],
@@ -402,7 +405,7 @@ export default function Dashboard() {
       {/* Calendar and the decision queue */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
         <Panel title="Bid calendar" actions={<span className="text-[11.5px] text-muted-foreground">{plural(upcoming.length, "bid")} ahead</span>}>
-          {allActive.isLoading ? <Rows n={1} h="h-[180px]" /> : allActive.isError ? <ErrorState onRetry={() => allActive.refetch()} /> : (
+          {pursuits.isLoading ? <Rows n={1} h="h-[180px]" /> : pursuits.isError ? <ErrorState onRetry={() => pursuits.refetch()} /> : (
             <>
               <BidCalendar active={active} today={today} />
               <div className="mt-5 border-t border-card-border pt-4">

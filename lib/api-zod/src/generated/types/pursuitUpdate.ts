@@ -13,6 +13,10 @@ import type { PursuitUpdateStatus } from './pursuitUpdateStatus';
 export interface PursuitUpdate {
   name?: string;
   clientName?: string;
+  /**
+     * @minimum 0
+     * @maximum 10
+     */
   stage?: number;
   estimateClass?: PursuitUpdateEstimateClass;
   goNoGoDecision?: PursuitUpdateGoNoGoDecision;

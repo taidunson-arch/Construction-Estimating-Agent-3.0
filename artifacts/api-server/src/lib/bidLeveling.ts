@@ -1,6 +1,5 @@
 import {
   db,
-  auditLogTable,
   memoryPagesTable,
   pursuitsTable,
 } from "@workspace/db";
@@ -9,7 +8,7 @@ import {
   type SubHistory,
   SaveBidSheetBody,
 } from "@workspace/api-zod";
-import { eq, desc } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import {
   level,
@@ -18,16 +17,13 @@ import {
   clean,
 } from "@workspace/masterformat/leveling";
 import { appendAuditEntry, type AuditTransaction } from "./auditLog";
-const entity = "a6_bid_sheet";
+import { BID_ENTITY, readRecords, writeRecord } from "./records";
+import { signers } from "./identity";
 export async function workspace(
   id: number,
   client: typeof db | AuditTransaction = db,
 ) {
-  const log = await client
-    .select()
-    .from(auditLogTable)
-    .where(eq(auditLogTable.entityType, entity))
-    .orderBy(desc(auditLogTable.id));
+  const log = await readRecords(client, BID_ENTITY);
   const pages = await client
     .select()
     .from(memoryPagesTable)
@@ -56,7 +52,7 @@ export async function workspace(
     }
   >();
   for (const row of log) {
-    const s = SaveBidSheetBody.parse(JSON.parse(row.detail));
+    const s = SaveBidSheetBody.parse(row.data);
     s.revision = row.id;
     const key = `${row.pursuitId}:${s.key}`;
     if (seen.has(key)) continue;
@@ -126,7 +122,7 @@ export async function saveSheet(
     input.selected &&
     (p.stage >= 7 ||
       p.status !== "active" ||
-      ![p.estimatorOfRecord, p.principalApprover].includes(input.actor))
+      !signers(p).includes(input.actor))
   )
     throw new RangeError(
       "Selection requires an assigned reviewer on an active, unsubmitted pursuit.",
@@ -151,17 +147,24 @@ export async function saveSheet(
   )
     throw new RangeError("Two bidders refer to the same subcontractor.");
   const sheet = { ...input, key: input.key || randomUUID() };
-  const entry = await appendAuditEntry(
+  const row = await writeRecord(tx, {
+    entityType: BID_ENTITY,
+    recordKey: sheet.key,
+    pursuitId: id,
+    actor: sheet.actor,
+    data: sheet,
+  });
+  await appendAuditEntry(
     {
       pursuitId: id,
       actor: sheet.actor,
       action: sheet.selected
         ? "bid_selection_recorded"
         : "bid_comparison_saved",
-      entityType: entity,
-      detail: JSON.stringify(sheet),
+      entityType: BID_ENTITY,
+      detail: JSON.stringify({ ...sheet, revision: row.id }),
     },
     tx,
   );
-  return { ...sheet, revision: entry.id };
+  return { ...sheet, revision: row.id };
 }

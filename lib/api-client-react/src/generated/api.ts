@@ -59,11 +59,14 @@ import type {
   HistoryBatch,
   HistoryReceipt,
   ListAuditLogParams,
+  ListCostRatesParams,
   ListMemoryPagesParams,
+  ListPursuitMessagesParams,
   ListPursuitsParams,
   LookupMasterFormatCodeParams,
   MasterFormatClassification,
   MasterFormatEdition,
+  Me,
   MemoryPage,
   MemoryPageInput,
   MemoryPageUpdate,
@@ -598,17 +601,24 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getImportCostHistoryMutationOptions(options), queryClient);
     }
 
-export const getListCostRatesUrl = () => {
+export const getListCostRatesUrl = (params?: ListCostRatesParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/cost-library`
+  return stringifiedParams.length > 0 ? `/api/cost-library?${stringifiedParams}` : `/api/cost-library`
 }
 
-export const listCostRates = async ( options?: Parameters<typeof customFetch>[1]): Promise<CostRate[]> => {
+export const listCostRates = async (params?: ListCostRatesParams, options?: Parameters<typeof customFetch>[1]): Promise<CostRate[]> => {
 
-  return customFetch<CostRate[]>(getListCostRatesUrl(),
+  return customFetch<CostRate[]>(getListCostRatesUrl(params),
   {
     ...options,
     method: 'GET'
@@ -621,23 +631,23 @@ export const listCostRates = async ( options?: Parameters<typeof customFetch>[1]
 
 
 
-export const getListCostRatesQueryKey = () => {
+export const getListCostRatesQueryKey = (params?: ListCostRatesParams,) => {
     return [
-    `/api/cost-library`
+    `/api/cost-library`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListCostRatesQueryOptions = <TData = Awaited<ReturnType<typeof listCostRates>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCostRates>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export const getListCostRatesQueryOptions = <TData = Awaited<ReturnType<typeof listCostRates>>, TError = ErrorType<unknown>>(params?: ListCostRatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCostRates>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListCostRatesQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getListCostRatesQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCostRates>>> = ({ signal }) => listCostRates({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCostRates>>> = ({ signal }) => listCostRates(params, { signal, ...requestOptions });
 
 
 
@@ -651,7 +661,7 @@ export type ListCostRatesQueryError = ErrorType<unknown>
 
 
 export function useListCostRates<TData = Awaited<ReturnType<typeof listCostRates>>, TError = ErrorType<unknown>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCostRates>>, TError, TData>> & Pick<
+ params: undefined |  ListCostRatesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCostRates>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listCostRates>>,
           TError,
@@ -661,7 +671,7 @@ export function useListCostRates<TData = Awaited<ReturnType<typeof listCostRates
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useListCostRates<TData = Awaited<ReturnType<typeof listCostRates>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCostRates>>, TError, TData>> & Pick<
+ params?: ListCostRatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCostRates>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listCostRates>>,
           TError,
@@ -671,15 +681,15 @@ export function useListCostRates<TData = Awaited<ReturnType<typeof listCostRates
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useListCostRates<TData = Awaited<ReturnType<typeof listCostRates>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCostRates>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ params?: ListCostRatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCostRates>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useListCostRates<TData = Awaited<ReturnType<typeof listCostRates>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCostRates>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ params?: ListCostRatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCostRates>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getListCostRatesQueryOptions(options)
+  const queryOptions = getListCostRatesQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -1551,20 +1561,29 @@ export const useDeletePursuit = <TError = ErrorType<unknown>,
       return useMutation(getDeletePursuitMutationOptions(options), queryClient);
     }
 
-export const getListPursuitMessagesUrl = (id: number,) => {
+export const getListPursuitMessagesUrl = (id: number,
+    params?: ListPursuitMessagesParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/pursuits/${id}/messages`
+  return stringifiedParams.length > 0 ? `/api/pursuits/${id}/messages?${stringifiedParams}` : `/api/pursuits/${id}/messages`
 }
 
 /**
  * @summary List Claude estimating agent conversation messages for a pursuit
  */
-export const listPursuitMessages = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<AgentMessage[]> => {
+export const listPursuitMessages = async (id: number,
+    params?: ListPursuitMessagesParams, options?: Parameters<typeof customFetch>[1]): Promise<AgentMessage[]> => {
 
-  return customFetch<AgentMessage[]>(getListPursuitMessagesUrl(id),
+  return customFetch<AgentMessage[]>(getListPursuitMessagesUrl(id,params),
   {
     ...options,
     method: 'GET'
@@ -1577,23 +1596,25 @@ export const listPursuitMessages = async (id: number, options?: Parameters<typeo
 
 
 
-export const getListPursuitMessagesQueryKey = (id: number,) => {
+export const getListPursuitMessagesQueryKey = (id: number,
+    params?: ListPursuitMessagesParams,) => {
     return [
-    `/api/pursuits/${id}/messages`
+    `/api/pursuits/${id}/messages`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListPursuitMessagesQueryOptions = <TData = Awaited<ReturnType<typeof listPursuitMessages>>, TError = ErrorType<unknown>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPursuitMessages>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+export const getListPursuitMessagesQueryOptions = <TData = Awaited<ReturnType<typeof listPursuitMessages>>, TError = ErrorType<unknown>>(id: number,
+    params?: ListPursuitMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPursuitMessages>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListPursuitMessagesQueryKey(id);
+  const queryKey =  queryOptions?.queryKey ?? getListPursuitMessagesQueryKey(id,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPursuitMessages>>> = ({ signal }) => listPursuitMessages(id, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPursuitMessages>>> = ({ signal }) => listPursuitMessages(id,params, { signal, ...requestOptions });
 
 
 
@@ -1608,7 +1629,8 @@ export type ListPursuitMessagesQueryError = ErrorType<unknown>
 
 /** @summary List Claude estimating agent conversation messages for a pursuit */
 export function useListPursuitMessages<TData = Awaited<ReturnType<typeof listPursuitMessages>>, TError = ErrorType<unknown>>(
- id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPursuitMessages>>, TError, TData>> & Pick<
+ id: number,
+    params: undefined |  ListPursuitMessagesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPursuitMessages>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listPursuitMessages>>,
           TError,
@@ -1619,7 +1641,8 @@ export function useListPursuitMessages<TData = Awaited<ReturnType<typeof listPur
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List Claude estimating agent conversation messages for a pursuit */
 export function useListPursuitMessages<TData = Awaited<ReturnType<typeof listPursuitMessages>>, TError = ErrorType<unknown>>(
- id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPursuitMessages>>, TError, TData>> & Pick<
+ id: number,
+    params?: ListPursuitMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPursuitMessages>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listPursuitMessages>>,
           TError,
@@ -1630,16 +1653,18 @@ export function useListPursuitMessages<TData = Awaited<ReturnType<typeof listPur
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List Claude estimating agent conversation messages for a pursuit */
 export function useListPursuitMessages<TData = Awaited<ReturnType<typeof listPursuitMessages>>, TError = ErrorType<unknown>>(
- id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPursuitMessages>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ id: number,
+    params?: ListPursuitMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPursuitMessages>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary List Claude estimating agent conversation messages for a pursuit */
 export function useListPursuitMessages<TData = Awaited<ReturnType<typeof listPursuitMessages>>, TError = ErrorType<unknown>>(
- id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPursuitMessages>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ id: number,
+    params?: ListPursuitMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPursuitMessages>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getListPursuitMessagesQueryOptions(id,options)
+  const queryOptions = getListPursuitMessagesQueryOptions(id,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -4814,3 +4839,328 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getRecordCalibrationMutationOptions(options), queryClient);
     }
+
+export const getGetMeUrl = () => {
+
+
+
+
+  return `/api/me`
+}
+
+export const getMe = async ( options?: Parameters<typeof customFetch>[1]): Promise<Me> => {
+
+  return customFetch<Me>(getGetMeUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMeQueryKey = () => {
+    return [
+    `/api/me`
+    ] as const;
+    }
+
+
+export const getGetMeQueryOptions = <TData = Awaited<ReturnType<typeof getMe>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMeQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMe>>> = ({ signal }) => getMe({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetMeQueryResult = NonNullable<Awaited<ReturnType<typeof getMe>>>
+export type GetMeQueryError = ErrorType<unknown>
+
+
+export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMe>>,
+          TError,
+          Awaited<ReturnType<typeof getMe>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMe>>,
+          TError,
+          Awaited<ReturnType<typeof getMe>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetMeQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListUsersUrl = () => {
+
+
+
+
+  return `/api/users`
+}
+
+export const listUsers = async ( options?: Parameters<typeof customFetch>[1]): Promise<Me[]> => {
+
+  return customFetch<Me[]>(getListUsersUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListUsersQueryKey = () => {
+    return [
+    `/api/users`
+    ] as const;
+    }
+
+
+export const getListUsersQueryOptions = <TData = Awaited<ReturnType<typeof listUsers>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListUsersQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listUsers>>> = ({ signal }) => listUsers({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListUsersQueryResult = NonNullable<Awaited<ReturnType<typeof listUsers>>>
+export type ListUsersQueryError = ErrorType<unknown>
+
+
+export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listUsers>>,
+          TError,
+          Awaited<ReturnType<typeof listUsers>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listUsers>>,
+          TError,
+          Awaited<ReturnType<typeof listUsers>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListUsers<TData = Awaited<ReturnType<typeof listUsers>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listUsers>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListUsersQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveUserUrl = () => {
+
+
+
+
+  return `/api/users`
+}
+
+export const saveUser = async (me: Me, options?: Parameters<typeof customFetch>[1]): Promise<Me> => {
+
+  return customFetch<Me>(getSaveUserUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(me)
+  }
+);}
+
+
+
+
+
+export const getSaveUserMutationKey = () => ['saveUser'] as const;
+
+export const getSaveUserMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveUser>>, TError,SaveUserMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveUser>>, TError,SaveUserMutationVariables, TContext> => {
+
+const mutationKey = getSaveUserMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveUser>>, SaveUserMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveUser(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveUserMutationResult = NonNullable<Awaited<ReturnType<typeof saveUser>>>
+    export type SaveUserMutationBody = BodyType<Me>
+    export type SaveUserMutationError = ErrorType<unknown>
+    export type SaveUserMutationVariables = {data: BodyType<Me>}
+
+    export const useSaveUser = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveUser>>, TError,SaveUserMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof saveUser>>,
+        TError,
+        SaveUserMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveUserMutationOptions(options), queryClient);
+    }
+
+export const getRemoveUserUrl = (email: string,) => {
+
+
+
+
+  return `/api/users/${email}`
+}
+
+export const removeUser = async (email: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getRemoveUserUrl(email),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getRemoveUserMutationKey = () => ['removeUser'] as const;
+
+export const getRemoveUserMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeUser>>, TError,RemoveUserMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof removeUser>>, TError,RemoveUserMutationVariables, TContext> => {
+
+const mutationKey = getRemoveUserMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof removeUser>>, RemoveUserMutationVariables> = (props) => {
+          const {email} = props ?? {};
+
+          return  removeUser(email,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RemoveUserMutationResult = NonNullable<Awaited<ReturnType<typeof removeUser>>>
+
+    export type RemoveUserMutationError = ErrorType<unknown>
+    export type RemoveUserMutationVariables = {email: string}
+
+    export const useRemoveUser = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeUser>>, TError,RemoveUserMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof removeUser>>,
+        TError,
+        RemoveUserMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRemoveUserMutationOptions(options), queryClient);
+    }
+

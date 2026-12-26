@@ -18,7 +18,9 @@ export interface ShadowRun {
   variancePct: number;
   smeRubricGrade: ShadowRunSmeRubricGrade;
   smeNotes: string;
-  latencyMs: number;
-  estimatedCostUsd: number;
+  /** @nullable */
+  latencyMs: number | null;
+  /** @nullable */
+  estimatedCostUsd: number | null;
   createdAt: string;
 }

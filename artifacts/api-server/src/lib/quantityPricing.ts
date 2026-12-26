@@ -1,15 +1,9 @@
-import { and, eq, inArray } from "drizzle-orm";
-import {
-  pursuitsTable,
-  estimateLineItemsTable as lines,
-  reviewGatesTable,
-  auditReportsTable,
-} from "@workspace/db";
+import { and, eq } from "drizzle-orm";
+import { pursuitsTable, estimateLineItemsTable as lines } from "@workspace/db";
 import { divisionLabel } from "@workspace/masterformat";
 import { priceSection } from "@workspace/masterformat/pricing";
 import type { AllocationInput, AllocationSource } from "@workspace/api-zod";
-import { computeFullEstimate } from "./calcEngine";
-import { runIndependentAudit } from "./auditorEngine";
+import { estimateFor, linesOf, runAudit, touchEstimate } from "./pursuitState";
 import type { AuditTransaction } from "./auditLog";
 
 type Line = typeof lines.$inferSelect;
@@ -60,7 +54,7 @@ export async function applyPricing(
   const inputs = sectionInputs(source, change);
   const [first] = await tx
     .update(lines)
-    .set({ ...inputs[0]!, updatedAt: new Date() })
+    .set({ ...inputs[0]!, origin: "manual", updatedAt: new Date() })
     .where(and(eq(lines.id, original.id), eq(lines.pursuitId, p.id)))
     .returning();
   if (!first) throw new Error("Missing source line");
@@ -68,7 +62,7 @@ export async function applyPricing(
     inputs.length > 1
       ? await tx
           .insert(lines)
-          .values(inputs.slice(1).map((i) => ({ ...i, pursuitId: p.id })))
+          .values(inputs.slice(1).map((i) => ({ ...i, pursuitId: p.id, origin: "manual" })))
           .returning()
       : [];
   const applied = [first, ...more];
@@ -78,77 +72,15 @@ export async function applyPricing(
 export async function refreshPricing(
   tx: AuditTransaction,
   p: Pursuit,
-  updated: Line[],
+  // Lines are re-read from the database; callers have already written them.
+  _updated?: Line[],
 ) {
-  const rawItems = updated.map((r) => ({
-    ...r,
-    confidenceGrade: r.confidenceGrade as "A" | "B" | "C",
-  }));
-  const version = p.estimateVersion + 1;
-  const primaryEstimate = computeFullEstimate(
-    p.id,
-    version,
-    p.estimateClass,
-    p.gsf,
-    p.unitCount,
-    rawItems,
-    p,
-  );
-  const audit = runIndependentAudit({
-    pursuitId: p.id,
-    estimateClass: p.estimateClass,
-    projectType: p.projectType,
-    gsf: p.gsf,
-    bidDate: p.bidDate,
-    fundingSources: p.fundingSources,
-    rawItems,
-    primaryEstimate,
-  });
-  await tx.insert(auditReportsTable).values({
-    pursuitId: p.id,
-    primaryTotal: audit.primaryTotal,
-    independentAuditorTotal: audit.independentAuditorTotal,
-    recalculationVariance: audit.recalculationVariance,
-    releaseBlocked: audit.releaseBlocked,
-    findings: audit.findings,
-  });
-  await tx
-    .update(pursuitsTable)
-    .set({
-      estimateVersion: version,
-      updatedAt: new Date(),
-      stage: Math.min(p.stage, 4),
-    })
-    .where(eq(pursuitsTable.id, p.id));
-  await tx
-    .update(reviewGatesTable)
-    .set({
-      status: "pending",
-      approvedBy: null,
-      approvedAt: null,
-      estimateVersion: version,
-      notes: `Pricing revised in v${version}. Review again before release.`,
-    })
-    .where(
-      and(
-        eq(reviewGatesTable.pursuitId, p.id),
-        inArray(reviewGatesTable.gateNumber, [2, 3]),
-      ),
-    );
-  if (audit.releaseBlocked)
-    await tx
-      .update(reviewGatesTable)
-      .set({ status: "blocked" })
-      .where(
-        and(
-          eq(reviewGatesTable.pursuitId, p.id),
-          eq(reviewGatesTable.gateNumber, 3),
-        ),
-      );
+  const current = await touchEstimate(tx, p.id);
+  const audit = await runAudit(tx, current);
   return {
-    version,
-    directCost: primaryEstimate.directCostSubtotal,
-    sellingPrice: primaryEstimate.selectedScenario.sellingPrice,
+    version: current.estimateVersion,
+    directCost: estimateFor(current, await linesOf(tx, p.id)).directCostSubtotal,
+    sellingPrice: audit.primaryTotal,
     variance: audit.recalculationVariance,
   };
 }

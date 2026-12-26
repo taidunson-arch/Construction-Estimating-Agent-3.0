@@ -5,12 +5,16 @@ import {
 import { importHistory } from "../lib/costLibrary";
 import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
-import { ListCostRatesResponse, SaveCostRateBody } from "@workspace/api-zod";
+import { SaveCostRateBody } from "@workspace/api-zod";
 import { referenceRates, listRates, saveRate } from "../lib/costLibrary";
 const router: IRouter = Router();
-router.get("/cost-library", async (_req, res): Promise<void> => {
+router.get("/cost-library", async (req, res): Promise<void> => {
+  const key = typeof req.query.key === "string" ? req.query.key : undefined;
+  // Records are validated as they are read; validating the list again doubles the work.
   res.json(
-    ListCostRatesResponse.parse([...(await listRates()), ...referenceRates]),
+    key
+      ? await listRates(db, { key })
+      : [...(await listRates()), ...referenceRates],
   );
 });
 router.post("/cost-library", async (req, res): Promise<void> => {

@@ -1,3 +1,4 @@
+import { useMe } from "@/lib/me";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -51,7 +52,8 @@ function Sign({
   input: Omit<CalibrationDecision, "actor" | "reason" | "action">;
   actions: CalibrationDecision["action"][];
 }) {
-  const [actor, who] = useState(""),
+  const me = useMe();
+  const [actor, who] = useState(me.name),
     [reason, why] = useState("");
   const mutation = useRecordCalibration(),
     qc = useQueryClient();
@@ -68,7 +70,9 @@ function Sign({
           { data: { ...input, actor, reason, action } },
           {
             onSuccess: () => {
-              qc.invalidateQueries();
+              void qc.invalidateQueries({
+                predicate: (query) => /^\/api\/(calibration|cost-library|audit-log|dashboard)/.test(String(query.queryKey[0])),
+              });
               why("");
             },
           },

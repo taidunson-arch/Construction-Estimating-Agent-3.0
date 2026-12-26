@@ -20,6 +20,7 @@ import {
   evaluateRegulatoryDeterminations,
 } from "../lib/regulatoryEngine";
 import { appendAuditEntry, verifyAuditChain } from "../lib/auditLog";
+import { currentUser } from "../lib/identity";
 
 const router: IRouter = Router();
 
@@ -139,7 +140,7 @@ router.post("/memory", async (req: Request, res: Response) => {
 
   await appendAuditEntry({
     pursuitId: null,
-    actor: "Estimator",
+    actor: currentUser()?.name ?? "Estimator",
     action: "MEMORY_PAGE_CREATED",
     entityType: "memory_page",
     detail: `Added [${created.entityType}] memory page: ${created.title} (Source: ${created.sourceRef}).`,
@@ -175,7 +176,7 @@ router.patch("/memory/:id", async (req: Request, res: Response) => {
 
   await appendAuditEntry({
     pursuitId: null,
-    actor: "Estimator",
+    actor: currentUser()?.name ?? "Estimator",
     action: "MEMORY_PAGE_UPDATED",
     entityType: "memory_page",
     detail: `Updated memory page '${updated.title}'.`,
@@ -204,7 +205,7 @@ router.delete("/memory/:id", async (req: Request, res: Response) => {
 
   await appendAuditEntry({
     pursuitId: null,
-    actor: "Estimator",
+    actor: currentUser()?.name ?? "Estimator",
     action: "MEMORY_PAGE_DELETED",
     entityType: "memory_page",
     detail: `Deleted memory page '${deleted.title}'.`,
@@ -241,15 +242,17 @@ router.get("/audit-log", async (req: Request, res: Response) => {
 
   const { chainValid, totalEntries } = await verifyAuditChain();
 
-  let rows = await db
+  // Filter in the query, so a quiet pursuit is not pushed out by a busy one.
+  const rows = await db
     .select()
     .from(auditLogTable)
+    .where(
+      pursuitIdParam !== undefined && Number.isInteger(pursuitIdParam)
+        ? eq(auditLogTable.pursuitId, pursuitIdParam)
+        : undefined,
+    )
     .orderBy(desc(auditLogTable.id))
-    .limit(limit);
-
-  if (pursuitIdParam !== undefined && !Number.isNaN(pursuitIdParam)) {
-    rows = rows.filter((r) => r.pursuitId === pursuitIdParam);
-  }
+    .limit(Math.trunc(limit));
 
   res.json({
     chainValid,

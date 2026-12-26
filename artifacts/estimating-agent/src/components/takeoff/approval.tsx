@@ -1,3 +1,5 @@
+import { refreshPursuit } from "@/lib/refresh";
+import { useMe } from "@/lib/me";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -33,7 +35,8 @@ export function Approval({
 }) {
   const mutation = useApproveDrawingTakeoff(),
     client = useQueryClient();
-  const [actor, sign] = useState(""),
+  const me = useMe();
+  const [actor, sign] = useState(me.name),
     [reason, explain] = useState(""),
     [target, choose] = useState(""),
     [approved, check] = useState("");
@@ -195,7 +198,7 @@ export function Approval({
                   onSuccess: () => {
                     check("");
                     choose("");
-                    client.invalidateQueries();
+                    void refreshPursuit(client, p.id);
                   },
                 },
               )

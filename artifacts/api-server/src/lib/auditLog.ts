@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { desc, sql } from "drizzle-orm";
+import { asc, desc, gt, sql } from "drizzle-orm";
 import { db, auditLogTable } from "@workspace/db";
 
 const GENESIS_HASH = "0000000000000000000000000000000000000000000000000000000000000000";
@@ -71,33 +71,34 @@ async function insertEntry(params:AuditEntry, tx:AuditTransaction) {
   return inserted;
 }
 
-export async function verifyAuditChain(): Promise<{
+// Rows already proven intact. A full re-hash runs at start and then every ten minutes, so
+// routine reads only check what was appended since.
+let proven = { id: 0, hash: GENESIS_HASH, count: 0, fullAt: 0 };
+const FULL_CHECK_MS = 10 * 60_000;
+
+export async function verifyAuditChain(options: { full?: boolean } = {}): Promise<{
   chainValid: boolean;
   totalEntries: number;
 }> {
-  const rows = await db
-    .select()
-    .from(auditLogTable)
-    .orderBy(auditLogTable.id);
-
-  let expectedPrev = GENESIS_HASH;
-  for (const row of rows) {
-    if (row.prevHash !== expectedPrev) {
-      return { chainValid: false, totalEntries: rows.length };
+  const full = options.full || Date.now() - proven.fullAt > FULL_CHECK_MS;
+  let { id, hash, count } = full ? { id: 0, hash: GENESIS_HASH, count: 0 } : proven;
+  let valid = true;
+  for (;;) {
+    const rows = await db
+      .select()
+      .from(auditLogTable)
+      .where(gt(auditLogTable.id, id))
+      .orderBy(asc(auditLogTable.id))
+      .limit(1000);
+    for (const row of rows) {
+      if (row.prevHash !== hash || computeHash(row) !== row.entryHash) valid = false;
+      hash = row.entryHash;
+      id = row.id;
+      count += 1;
     }
-    const recomputed = computeHash({
-      pursuitId: row.pursuitId,
-      actor: row.actor,
-      action: row.action,
-      entityType: row.entityType,
-      detail: row.detail,
-      prevHash: row.prevHash,
-    });
-    if (recomputed !== row.entryHash) {
-      return { chainValid: false, totalEntries: rows.length };
-    }
-    expectedPrev = row.entryHash;
+    if (rows.length < 1000) break;
   }
-
-  return { chainValid: true, totalEntries: rows.length };
+  if (valid) proven = { id, hash, count, fullAt: full ? Date.now() : proven.fullAt };
+  else proven = { id: 0, hash: GENESIS_HASH, count: 0, fullAt: 0 };
+  return { chainValid: valid, totalEntries: count };
 }

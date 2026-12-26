@@ -1,3 +1,5 @@
+import { refreshPursuit } from "@/lib/refresh";
+import { useMe } from "@/lib/me";
 import { priceSection } from "@workspace/masterformat/pricing";
 import { PricingFields } from "./section-pricing";
 import { useState } from "react";
@@ -85,7 +87,7 @@ function HistoryList({ events }: { events: AllocationEvent[] }) {
 export function AllocationsTab({ id }: { id: number }) {
   const key = getGetAllocationsQueryKey(id);
   const query = useGetAllocations(id, {
-    query: { queryKey: key, refetchInterval: 30000, staleTime: 0 },
+    query: { queryKey: key, refetchOnWindowFocus: true, staleTime: 0 },
   });
   const { toast } = useToast();
   const [selected, select] = useState<number>();
@@ -206,7 +208,8 @@ function Editor({
     revision: number;
     key: string;
   }>();
-  const [actor, name] = useState(""),
+  const me = useMe();
+  const [actor, name] = useState(me.name),
     [reason, note] = useState(""),
     [signedRevision, confirm] = useState<number>();
   const signing = signedRevision !== undefined;
@@ -216,7 +219,7 @@ function Editor({
     (edit && (edit.revision !== rev || edit.key !== source.sourceKey));
   const change = (r: typeof rows) => {
     if (signing) {
-      name("");
+      name(me.name);
       note("");
     }
     setEdit({ rows: r, revision: rev, key: source.sourceKey });
@@ -227,7 +230,7 @@ function Editor({
     setEdit(undefined);
     setDirty(false);
     note("");
-    name("");
+    name(me.name);
     confirm(undefined);
     save.reset();
   };
@@ -295,7 +298,7 @@ function Editor({
           reset();
           if (action === "approve" && measured) {
             onApplied(source.parentId);
-            void qc.invalidateQueries();
+            void refreshPursuit(qc, id);
             return;
           }
           toast({
@@ -503,7 +506,7 @@ function Editor({
                     checked={signing}
                     onChange={(e) => {
                       confirm(e.target.checked ? rev : undefined);
-                      name("");
+                      name(me.name);
                       note("");
                     }}
                   />{" "}

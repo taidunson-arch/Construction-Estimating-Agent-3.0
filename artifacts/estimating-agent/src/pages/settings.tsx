@@ -1,3 +1,4 @@
+import { TeamAccess } from "@/components/team-access";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Save } from "lucide-react";
@@ -74,8 +75,9 @@ export default function SettingsPage() {
             {n("budgetPrincipalThreshold", "Principal sign-off above ($)", "Budgets above this need the principal.")}
             {n("hardBidSecondReviewerThreshold", "Second reviewer above ($)", "Hard bids above this need a second reviewer.")}
           </div>
-          <p className="mt-4 border-l-2 border-accent pl-3 text-xs text-muted-foreground">These names pre-fill gate dialogs only. The agent never signs on anyone's behalf.</p>
+          <p className="mt-4 border-l-2 border-accent pl-3 text-xs text-muted-foreground">These names are assigned to new pursuits. Sign-offs record the signed-in person. The agent never signs on anyone's behalf.</p>
         </Panel>
+        <TeamAccess />
       </div>
     </div>
   );

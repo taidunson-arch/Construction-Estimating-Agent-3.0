@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import {
   useListCostRates,
+  getListCostRatesQueryKey,
   useListCalibrationEvents,
   useListBacktests,
   type CostRate,
@@ -122,10 +123,9 @@ export default function Calibration() {
   const [notice, tell] = useState("");
   const query = {
     staleTime: 0,
-    refetchInterval: 30000,
     refetchOnWindowFocus: true,
   };
-  const rates = useListCostRates({ query }),
+  const rates = useListCostRates(undefined, { query: { ...query, queryKey: getListCostRatesQueryKey() } }),
     reviews = useListCalibrationEvents({ query }),
     golden = useListBacktests({ query });
   useEffect(() => {

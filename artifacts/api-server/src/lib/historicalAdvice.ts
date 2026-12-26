@@ -14,6 +14,7 @@ import {
 } from "@workspace/masterformat";
 import { historical } from "@workspace/masterformat/history";
 import { listRates } from "./costLibrary";
+import { signers } from "./identity";
 
 export type TargetPursuit = typeof pursuitsTable.$inferSelect;
 export type TargetLine = typeof estimateLineItemsTable.$inferSelect;
@@ -290,13 +291,7 @@ export function compareHistory(
     projects: projects.size,
     prices,
     editable: p.status === "active" && p.stage < 7,
-    approvers: Array.from(
-      new Set(
-        [p.estimatorOfRecord, p.principalApprover]
-          .map((v) => v.trim())
-          .filter(Boolean),
-      ),
-    ),
+    approvers: signers(p),
   };
 }
 export async function historicalAdvice(p: TargetPursuit) {

@@ -126,6 +126,8 @@ paths:
   /cost-library:
     get:
       operationId: listCostRates
+      parameters:
+        - {name: key, in: query, required: false, schema: {type: string}, description: Return every revision of one record}
       responses:
         '200':
           description: Company revisions and dated reference rates
@@ -314,6 +316,8 @@ paths:
           required: true
           schema:
             type: integer
+        - {name: before, in: query, required: false, schema: {type: integer}, description: Return messages older than this id}
+        - {name: limit, in: query, required: false, schema: {type: integer, minimum: 1, maximum: 200}}
       responses:
         "200":
           description: Messages list
@@ -1068,6 +1072,44 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/CalibrationEvent'}
+  /me:
+    get:
+      operationId: getMe
+      responses:
+        '200':
+          description: The signed-in, approved user
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Me'}
+  /users:
+    get:
+      operationId: listUsers
+      responses:
+        '200':
+          description: People who may sign in
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Me'}}
+    post:
+      operationId: saveUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Me'}
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Me'}
+  /users/{email}:
+    delete:
+      operationId: removeUser
+      parameters:
+        - {name: email, in: path, required: true, schema: {type: string}}
+      responses:
+        '204': {description: Removed}
 components:
   schemas:
     DrawingPoint:
@@ -1583,6 +1625,13 @@ components:
         updatedAt:
           type: string
 
+    Me:
+      type: object
+      required: [email, name, role]
+      properties:
+        email: {type: string, format: email, maxLength: 200}
+        name: {type: string, minLength: 2, maxLength: 100}
+        role: {type: string, enum: [principal, estimator, viewer]}
     PursuitInput:
       type: object
       required:
@@ -1612,12 +1661,15 @@ components:
           type: string
         gsf:
           type: integer
+          maximum: 100000000
           minimum: 1000
         unitCount:
           type: integer
+          maximum: 100000
           minimum: 0
         floorCount:
           type: integer
+          maximum: 200
           minimum: 1
         estimateClass:
           type: string
@@ -1650,6 +1702,8 @@ components:
           type: string
         stage:
           type: integer
+          minimum: 0
+          maximum: 10
         estimateClass:
           type: string
           enum: [class_5, class_4, class_3, class_2, class_1]
@@ -1838,24 +1892,40 @@ components:
       properties:
         csiDivision:
           type: string
+          minLength: 1
+          maxLength: 300
         csiCode:
           type: string
+          minLength: 1
+          maxLength: 300
         description:
           type: string
+          minLength: 1
+          maxLength: 300
         quantity:
           type: number
+          minimum: 0
+          maximum: 1000000000
         unit:
           type: string
+          minLength: 1
+          maxLength: 300
         unitCost:
           type: number
+          minimum: 0
+          maximum: 100000000
         laborRateOpenShop:
           type: ["number", "null"]
         laborRatePrevailing:
           type: ["number", "null"]
         escalationPct:
           type: number
+          minimum: -50
+          maximum: 100
         sourceRef:
           type: string
+          minLength: 1
+          maxLength: 1500
         confidenceGrade:
           type: string
           enum: [A, B, C]
@@ -1869,20 +1939,36 @@ components:
       properties:
         csiDivision:
           type: string
+          minLength: 1
+          maxLength: 300
         csiCode:
           type: string
+          minLength: 1
+          maxLength: 300
         description:
           type: string
+          minLength: 1
+          maxLength: 300
         quantity:
           type: number
+          minimum: 0
+          maximum: 1000000000
         unit:
           type: string
+          minLength: 1
+          maxLength: 300
         unitCost:
           type: number
+          minimum: 0
+          maximum: 100000000
         escalationPct:
           type: number
+          minimum: -50
+          maximum: 100
         sourceRef:
           type: string
+          minLength: 1
+          maxLength: 1500
         confidenceGrade:
           type: string
           enum: [A, B, C]
@@ -1942,24 +2028,42 @@ components:
       properties:
         overheadPct:
           type: number
+          minimum: 0
+          maximum: 50
         marginPct:
           type: number
+          minimum: 0
+          maximum: 50
         bondRatePct:
           type: number
+          minimum: 0
+          maximum: 15
         bondTiered:
           type: boolean
         insuranceRatePct:
           type: number
+          minimum: 0
+          maximum: 15
         taxRatePct:
           type: number
+          minimum: 0
+          maximum: 15
         designContingencyPct:
           type: number
+          minimum: 0
+          maximum: 100
         constructionContingencyPct:
           type: number
+          minimum: 0
+          maximum: 100
         escalationContingencyPct:
           type: number
+          minimum: 0
+          maximum: 100
         ownerContingencyPct:
           type: number
+          minimum: 0
+          maximum: 100
         gmpMode:
           type: boolean
 
@@ -2014,6 +2118,16 @@ components:
         iterations:
           type: integer
 
+    GmpBreakdown:
+      type: object
+      required: [costOfWork, generalRequirements, contingency, fee, bondInsuranceTax, guaranteedMaximumPrice]
+      properties:
+        costOfWork: {type: number}
+        generalRequirements: {type: number}
+        contingency: {type: number}
+        fee: {type: number}
+        bondInsuranceTax: {type: number}
+        guaranteedMaximumPrice: {type: number}
     PursuitEstimate:
       type: object
       required:
@@ -2033,6 +2147,16 @@ components:
         - gradeBreakdown
         - indicativeRange
       properties:
+        ownerContingencyAmount:
+          type: number
+        ownerBudgetTotal:
+          type: number
+        gmpBreakdown:
+          oneOf:
+            - $ref: "#/components/schemas/GmpBreakdown"
+            - type: "null"
+        pricingError:
+          type: ["string", "null"]
         pursuitId:
           type: integer
         version:
@@ -2714,9 +2838,9 @@ components:
         smeNotes:
           type: string
         latencyMs:
-          type: integer
+          type: ["integer", "null"]
         estimatedCostUsd:
-          type: number
+          type: ["number", "null"]
         createdAt:
           type: string
 
@@ -2897,17 +3021,27 @@ components:
           enum: [profile_a, profile_b]
         defaultOverheadPct:
           type: number
+          minimum: 0
+          maximum: 50
         defaultMarginPct:
           type: number
+          minimum: 0
+          maximum: 50
         pricingDisplayMode:
           type: string
           enum: [margin, markup]
         defaultBondRatePct:
           type: number
+          minimum: 0
+          maximum: 15
         defaultInsuranceRatePct:
           type: number
+          minimum: 0
+          maximum: 15
         defaultTaxRatePct:
           type: number
+          minimum: 0
+          maximum: 15
         defaultEstimatorOfRecord:
           type: string
         defaultPrincipalApprover:

@@ -99,6 +99,7 @@ export async function signOff(
     sourceRef,
     confidenceGrade: price.sources.length > 1 ? "B" : "C",
     isAiUnconfirmed: false,
+    origin: "manual",
     updatedAt: new Date(),
   };
   const [saved] = previous
